@@ -1,0 +1,16 @@
+# Build output (one build/ per document)
+build/
+
+# LaTeX auxiliary files
+*.aux
+*.log
+*.bbl
+*.bcf
+*.blg
+*.run.xml
+*.fdb_latexmk
+*.fls
+*.synctex.gz
+
+# OS
+.DS_Store
