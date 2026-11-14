@@ -1,0 +1,599 @@
+%\bibliographystyle{alpha}
+\chapter{Introduction}
+\ochap{D}{ans} le domaine des approches fondées sur les services, les
+processus métier permettent de décrire le procédé de création
+d'un bien, ou d'un service, à partir de biens et/ou de services plus
+élémentaires. Ils ont été pensés pour réfléchir, analyser et
+communiquer. Ils sont donc des descriptions de haut niveau d'abstraction
+ne traitant pas des problèmes de mise en \noeuvre. 
+
+A l'autre bout du spectre, les services Web sont des technologies et
+normes permettant d'offrir des services dans le cadre
+d'une architecture orientée services (SOA). 
+Ils peuvent être regroupés au sein d'une composition de services pour
+effectuer des tâches plus complexes.
+
+Ainsi les services Web et plus généralement la SOA offrent une
+fondation technique intéressante pour la mise en \oeuvre des
+processus métier du domaine informatique. Le rapprochement de ces deux
+mondes a déjà été effectué: des initiatives comme la gestion de
+processus métier (Business Process Management) du côté métier, ou
+les langages comme le Business Process Execution Language du côté SOA
+ont déjà posé les bases pour une collaboration de ces deux
+domaines.
+
+Nous proposons dans cette thèse, effectuée dans un cadre industriel,
+une solution de bout-en-bout pour la
+mise en \oeuvre automatique des processus métier dans une
+architecture SOA. Pour ce faire nous avons dû répondre à deux
+problèmes bloquants peu traités jusqu'à maintenant dans la
+littérature.
+Le premier problème est \emph{la
+  synthèse automatique d'adaptateurs de données pour l'intégration
+  de services Web hétérogènes}: lorsqu'un processus métier est
+matérialisé par une composition de services, certains d'entre eux
+peuvent se retrouver à collaborer alors qu'ils sont
+hétérogènes, c'est-à-dire développés par des organismes différents
+pour des domaines potentiellement différents. Au-delà des problèmes
+de compatibilité sémantique et logique, les services
+communiquent au travers d'envois de messages XML. Ces derniers
+peuvent être sémantiquement équivalents tout en ayant une
+structure différente. Nous proposons deux solutions pour générer
+automatiquement les transformations afin d'assurer la bonne conversion
+et ainsi réaliser l'intégration des services d'un point de vue fonctionnel.
+Une première solution s'inspire de travaux du domaine des bases de
+données réparties hétérogènes en les adaptant à notre problème. 
+Nous avons identifié plusieurs limitations, dont l'absence de garanties
+sur les types produits par les adaptateurs. Ces limitations sont
+traitées dans une seconde proposition qui repose sur une modélisation formelle
+des adatapteurs de données et sur leur mécanisme de génération.
+
+Le second problème est intimement lié au premier. 
+Il porte sur \emph{la sélection de services sur critères de qualité
+  de composition}.
+Si nous disposons
+d'un ensemble de services pour la mise en \oeuvre des
+processus métier, une sélection doit être effectuée. Nous proposons
+une solution permettant de diminuer les risques d'erreur en sélectionnant
+les services échangeant des messages proches sémantiquement et
+syntaxiquement, c'est-à-dire sollicitant peu d'adaptations. Après
+avoir bien défini le problème d'optimisation sous-jacent, nous
+proposons et comparons plusieurs algorithmes pour la résolution dont
+le plus abouti est une approche hybride entre un branch and bound et
+de la programmation dynamique.
+
+Ces deux contributions ont été mises en \oeuvre dans un prototype opérationnel
+réutilisant également les travaux à la pointe de la recherche dans
+le domaine pour offrir un atelier complet de projection de processus
+métier dans une architecture SOA. Ce prototype extensible et
+modulaire a servi de base pour
+des recherches connexes.
+
+Enfin nous rapportons des expériences qui ont été menées pour dépasser
+le cadre de l'atelier de création statique de composition de services
+et amener les premières briques de résolution à l'exécution des
+problèmes d'adaptation et de sélection.
+
+Dans cette introduction nous explicitons en
+section~\ref{sec:demarche} la démarche générale  et le
+but que nous nous sommes fixés dans cette thèse, à savoir la mise en
+\oeuvre automatique des processus métier abstraits. Nous en tirons trois
+axes de développement dont les verrous associés sont présentés en
+section~\ref{sec:verrous}. Ces difficultés sont traitées
+dans ce manuscrit, un résumé des résultats est présenté en
+section~\ref{sec:resultats}
+
+\section{Démarche}
+\label{sec:demarche}
+
+\subsection*{Mise en \oeuvre d'un processus métier sur une architecture
+  orientée services}
+L'objectif de cette thèse est de proposer une solution de bout-en-bout
+de mise en \oeuvre automatique des processus métier sur une
+architecture SOA. Nous nous plaçons sous la contrainte industrielle des réductions des
+coûts nécessaires pour la réalisation technique des processus métier dans
+une entreprise.
+Actuellement le temps de mise sur le marché, ou \emph{time to
+  market}, est beaucoup trop
+long~\cite{BPMIntalio}. Cela est dû en partie à une étape de réalisation
+technique trop consommatrice de ressources. Le cycle de vie d'un
+processus métier peut être vue en quatre étapes:
+\begin{enumerate}
+  \item Modélisation abstraite par les utilisateurs métier dans un
+    outil. Le modèle résultant peut aller du simple dessin à un modèle
+    d'analyse fin reposant sur des formalismes mathématiques.
+  \item Nouvelle modélisation par l'équipe technique, le modèle
+    abstrait précédent est généralement utilisé comme documentation
+    aidant à la création de cette vue plus proche de la plate-forme
+    cible. Selon le type de
+    modèle métier, l'équipe technique peut capitaliser plus ou moins
+    sur le travail d'analyse.
+  \item Une phase de mise en \oeuvre où la majorité du code est
+    réalisée à la main. Encore une fois selon les outils de
+    modélisation utilisés à
+    l'étape précédente, ce travail est plus ou moins aisé.
+  \item Déploiement du code.
+\end{enumerate}
+Les étapes~2 et~3 sont longues et fastidieuses, soulignant le fossé
+existant entre la description métier et les détails techniques de la
+cible.
+
+Pour faciliter le transfert entre les différentes étapes, la
+définition même
+des processus métier est modélisée. Certains langages comme BPMN
+prennent le parti de garder une grande expressivité graphique, 
+proche de l'écriture sur papier, en ne contraignant que très peu
+l'écriture d'un processus métier. Malgré cette liberté, ils offrent
+tout de même un cadre assez précis et bien défini pour être modélisé
+numériquement.
+
+En proposant les architectures orientées services comme
+cibles pour la réalisation des processus métier, nous nous débarrassons
+dès le début de détails trop techniques liés aux plate-formes. En
+effet, ces solutions proposent une abstraction reposant sur la
+notion de services et s'inscrivant dans un cadre de travail normalisé.
+L'un des apports de cette architecture, outre des interfaces
+bien définies et des protocoles de communication, est la définition de langages spécifiques au domaine
+décrivant les compositions de services. Ces langages, dont BPEL (pour
+Business Process Execution Language) fait partie, permettent alors d'exécuter
+des <<processus métier>> sur une architecture orientée services.
+
+Mais le fossé entre la vision métier de l'analyste et l'écriture d'un
+programme en langage BPEL reste conséquent. 
+Les tâches identifiées doivent être liées à des services concrets, la
+logique métier doit être convertie en code exécutable. Les données,
+parfois implicites dans les modèles d'analyse, doivent être stockées,
+copiées, modifiées et échangées à travers des messages. Finalement le
+service composite résultant doit être robuste en anticipant, détectant
+et récupérant les erreurs éventuelles. L'ensemble de ces réalisations
+est à la charge de l'équipe technique et dépend de la plate-forme
+cible, à savoir une SOA dans notre approche. Il est maintenant
+détaillé dans la section suivante.
+% Le travail de
+% cette thèse est de le combler et ceci de deux manières différentes:
+% 1) la sélection et l'intégration de travaux existantes , 2)
+% l'élaboration de nouvelles solutions lorsqu'il  n'y a pas de solutions
+% satisfaisantes.
+
+\subsection*{Étude du travail de mise en \oeuvre des processus métier}
+\label{sec:processus2comp}
+Le but est d'exécuter un processus métier décrit dans un langage tel
+que BPMN sur des services Web. Pour cela, le processus métier abstrait
+n'est pas directement interprété mais un programme écrit en BPEL est
+généré automatiquement sur la base du processus métier.
+
+Le fossé entre le modèle métier (BPMN) et le modèle technique (BPEL) est comblé
+méthodiquement, en analysant dans un
+premier temps la démarche non automatique que suivent les
+ingénieurs chargés de la réalisation.
+Ceux-ci~\cite{BPMIntalio} découpent la mise en \oeuvre des
+processus métier en cinq étapes :
+\begin{enumerate}
+  \item Gestion du flot de contrôle. \label{item:flot}
+  \item Gestion des participants. \label{item:participants}
+  \item Manipulation des données. \label{item:donnees}
+  \item Gestion des transactions. \label{item:transactions}
+  \item Gestion des erreurs. \label{item:erreurs}
+\end{enumerate}
+
+Ces étapes correspondent aux types d'informations dont est constitué
+un processus métier. Ces préoccupations sont également isolées par
+Sadiq et Orlowska~\cite{Sadiq1999} sous les termes : structure,
+données, exécution, temps et transactions. La gestion du flot de
+contrôle, à l'étape~\ref{item:flot}, est la transposition des
+dépendances de contrôle entre les sous-parties du processus métier, la
+gestion des participants, à l'étape~\ref{item:participants}, est la
+découverte et la création de liens vers des <<sous-traitants>> au
+processus métier qui offrent les services plus élémentaires. La
+manipulation des données, à l'étape~\ref{item:donnees} assure le
+transport d'une donnée d'un participant à un autre avec éventuellement
+des transformations sur cette dernière.  Une transaction peut être
+considérée comme un regroupement de traitements formant une unité :
+soit l'ensemble des activités réussissent et le résultat est publié,
+soit une des ces activités échoue et toutes les autres doivent être
+annulées. La gestion des transactions, à l'étape~\ref{item:transactions} permet de s'assurer de l'intégrité et de la cohérence des données. Enfin la gestion des erreurs, à l'étape~\ref{item:erreurs}, gère les
+comportements sortant de la <<normalité>> pour le processus, par
+exemple les exceptions. Elle se pose la question de quoi faire lorsqu'une
+erreur intervient.
+
+Il faut noter que la gestion des transactions ainsi que la gestion des
+erreurs, même si elles sont \emph{primordiales} dans un cadre réaliste,
+ne sont pas techniquement nécessaires à l'exécution d'un processus
+métier.  Or nous nous sommes focalisés sur
+la production de processus exécutables. Pour élaguer le travail, nous
+avons choisi de ne pas approfondir ces deux dernières étapes.
+En contrepartie, les compositions de services ainsi obtenues n'offrent
+pas toutes les garanties qu'on est
+en droit d'attendre d'un tel procédé. Elles sont sensibles aux
+erreurs et ne vérifient pas la cohérence des données par le biais d'une
+vérification transactionnelle.
+
+L'objectif initial de cette thèse consiste alors à étudier, sélectionner, proposer
+et intégrer dans un prototype des solutions pour la gestion du flot
+de contrôle, la
+gestion des participants et la manipulation des données. Nous allons
+présenter rapidement dans la section suivante les enjeux et les
+verrous scientifiques et techniques de ces étapes.
+
+\section{Verrous scientifiques et technologiques}
+\label{sec:verrous}
+Dans cette section nous exposons les difficultés rencontrées lors de
+la mise en \oeuvre d'un processus métier sur une architecture orientée
+services classées selon les trois grands axes que nous venons
+d'identifier, soient : les données, le contrôle, les participants.
+
+
+\subsection*{Déséquilibre flot de contrôle/flot de données dans les
+  langages de processus métier}
+\label{sec:eadataflow}
+Actuellement les travaux sur les processus métier s'orientent
+principalement sur le flot de contrôle modélisant la logique
+d'enchaînement des activités.
+Au contraire, peu d'études on été faites au niveau du flot de
+données. Il faut remonter aux travaux sur les flots de travail
+ou \emph{workflow} pour retrouver des modélisations et des solutions
+intéressantes.
+Ce déséquilibre dans les processus métier actuels se ressent dans les
+nouvelles normes telles que BPMN où la gestion des données est
+mal assurée. Des nouveaux travaux cherchent à combler ce
+déséquilibre~\cite{xBPMN}. La recherche sur les flots de
+contrôle portent par exemple sur la sémantique comportementale, la réparation par
+l'échange de services, la génération automatique de processus et la
+réorganisation de processus~\cite{fab2007}.
+Mais dans chacune des ces recherches, le problème de la gestion des
+données est mis à l'écart. Or il reste un point bloquant pour la
+génération de processus exécutables, rendant irréalisable en l'état certaines de
+ces solutions.
+
+% A un moment parler de types
+Même si le flot de contrôle est central, la prise en compte des
+données manipulées par un processus métier reste un aspect fondamental
+des processus métier~\cite{lr1999workf}. C'est une préoccupation
+orthogonale mais pas sans relation avec la gestion du flot de contrôle : une
+dépendance de données peut
+exister entre deux tâches qui n'ont pas de dépendance de contrôle mais
+le contrôle peut s'appuyer sur des données pour faire des choix.
+Nous identifions deux niveaux pour la manipulation de données : la gestion du flot de données et
+l'adaptation des données.
+
+Le premier, relatif à la gestion du flot de données, est une préocupation
+métier. Il identifie les données produites et consommées par les
+activités d'un processus métier et décrit le flot de l'information
+pendant l'exécution d'un processus. Ce niveau est parfois manquant ou
+incomplet dans les modèles métier.
+Le second niveau, relatif à l'adaptation des données, procure des
+\emph{adaptateurs} pour résoudre un problème d'intégration de données
+dû à l'hétérogénéité des services Web. C'est un problème lié à 
+la concrétisation en BPEL.
+La figure~\ref{fig:dataManip} récapitule ces deux niveaux de la
+manipulation des données.
+\begin{figure}
+  \includegraphics[width=1.\linewidth]{dataManip}
+  \caption{Deux niveaux de manipulation des données.}
+  \label{fig:dataManip}
+\end{figure}
+
+La manipulation des données à ces deux niveaux est prise en charge
+par notre solution. Le flot de données repose sur des modèles connus
+que nous avons étendus et intégrés à notre prototype. L'adaptation de
+données est résolue de deux manières différentes.
+\begin{itemize}
+\item Une première approche réutilise des travaux provenant du domaine des bases des données pour
+générer des adaptateurs. Nous voyons que, malgré son adoption dans des prototypes industriels, peu de garanties sur la qualité
+et le typage des transformations sont apportées. Nous pensons que cette
+approche n'est pas satisfaisante et nous nous sommes efforcés de
+proposer une solution remédiant à ces problèmes. 
+\item La seconde approche est une solution entièrement originale
+  s'appuyant sur une formalisation rigoureuse des protagonistes, XML,
+  XML Schema, traducteurs, etc. Cette solution garantit le bon
+  typage des transformations. En contrepartie, la solution reste
+  théorique car elle n'a pas
+  encore été intégrée au prototype final.
+\end{itemize}
+
+\subsection*{Gestion du flot de contrôle}
+Même si nous nous sommes particulièrement concentrés sur le flot de
+données, la gestion du flot de contrôle est loin d'être triviale.
+Les processus métier sont modélisés plus
+naturellement à l'aide d'un
+graphe non-structuré. La logique du processus ne s'exprime qu'a
+travers des liens de dépendance entre les activités le
+constituant. Les structures plus complexes que la simple séquence tels
+que les boucles ou les branches conditionnelles sont exprimées
+également sur le graphe.
+
+En revanche, les langages de composition de services
+au niveau SOA adoptent le plus souvent une approche langage de
+programmation spécifique au domaine ou DSL pour <<\emph{Domain Specific
+  Language}>>. Inspiré de la programmation structuré, ils disposent de blocs
+logiques classique comme les \code{if}, \code{while}, \code{for}, etc.
+Il sont ainsi appelés bloc-structurés.
+L'effort de BPMN pour se rapprocher de BPEL avec
+l'élaboration au sein même du document normatif d'une mise en
+correspondance des deux modèles (Annexe~A~\cite{BPMN}) est un échec,
+comme le démontrent les travaux de Recker et
+Mendling~\cite{BPMN2BPELConcept}. Ce n'est pas sans rappeler les
+débats~\cite{1243381, Jacopini66flowdiagrams,1243380} des années
+soixante et soixante-dix autour de la programmation
+structurée qui s'impose progressivement devant les approches à base de
+diagramme de flot dont
+s'inspire BPMN.
+
+Nous réutilisons les travaux de Ouyang, van der Aalst, Dumas et ter
+Hofsede~\cite{ouyang2006bpm} que nous intégrons à notre prototype pour
+effectuer  la conversion d'un modèle non-structuré à un langage
+bloc-structuré. Le but de cette approche est de fournir un code
+exécutable lisible par un humain. En effet, les auteurs avaient déjà
+proposé des solutions~\cite{conf/caise/OuyangDBH06}, mais celles-ci
+généraient du code BPEL
+incompréhensible. En adoptant trois méthodes de génération de code,
+ils couvrent l'ensemble des modèles non-structurés. La première
+effectue une reconnaissance de patron dans le graphe afin d'identifier
+des structures connues et génère le code correspondant. La seconde
+méthode s'appuie sur une sémantique formelle des modèles de processus
+métier non-structurés en utilisant les réseaux de
+Petri~\cite{petriNet2} et ne traite que les constructions ayant de
+bonnes propriétés. Enfin la dernière méthode est capable de convertir
+l'ensemble des processus métier non-structurés à l'aide des exceptions
+de BPEL au détriment de la lisibilité du code. Ces travaux s'appuient
+sur une connaissance poussée de leurs auteurs sur le domaine des flots
+de travail et des processus métier.
+
+
+\label{sec:eacontrolflow}
+% Le travail de gestion de la structure / du flot de controle
+% Le flot de contrôle est considéré comme
+% central~\cite{Kiepuszewski2003} aux processus métier. Comme nous
+% l'avons déjà vu la définition du flot de contrôle se fait en amont de
+% la mise en \oeuvre avec la modélisation du processus dit
+% abstrait~\cite{BPMIntalio}. C'est un travail d'analyse et non pas de
+% mise en \noeuvre.
+% Nous n'étudions pas ici les processus métier qui pourrait être généré
+% automatiquement avec la création d'un flot de contrôle
+% automatique. Nous nous intéressons bien qu'a l'étape de mise en
+% \noeuvre. Seulement même là des problèmes peuvent intervenir selon les
+% langages utilisé pour la modélisation et celui de l'exécution.
+% Pour guider l'étude du flot de contrôle nous pouvons nous appuyer sur
+% les travaux de W. M. P. Van Der Aalst et al~\cite{640516} qui
+% identifie des patrons pour la conception du flot de contrôle. Cette
+% étude nous permet de comparer comme dans la figure~\ref{fig:vanComp}
+% les différentes normes.
+
+% Par exemple, Recker et Mendling~\cite{BPMN2BPELConcept} montrent
+% l'existence d'ambiguïtés et de décallage entre la définition du flot
+% de contrôle dans BPMN et dans BPEL. Entre autre nous pouvons noter le
+% problème de la différence de stratégie de modélisation des deux normes
+% à savoir une approche orienté graphe pour le BPMN et une approche
+% orienté plutôt bloque pour le BPEL. En effet BPEL dispose de bloc de
+% contrôle plus évolués que les langages de processus métier et plus
+% proche des langages de programmation conventionnels. Ainsi BPEL
+% dispose par exemple de boucles ou de conditions.  Pour ce problème
+% Ouyang et al.~\cite{ouyang2006bpm} proposent d'utiliser trois étapes
+% pour structurer un graphe BPMN.
+
+% Les processus métier sont très proche du calcul distribué, si bien
+% qu'il est intéressant de réutiliser des outils tel que les réseau de
+% Petri~\cite{petriNet, petriNet2} pour formaliser les processus métier.
+% Ainsi les diagrammes d'activités~\cite{Campos2006} ou les diagrammes
+% BPMN~\cite{ouyang2006bpm} se sont vu doté d'une sémantique formelle.
+% Cette modélisation permet de vérifier des propriétés sur la logique
+% des processus métier de façon systématique.
+% Du coté de la SOA, le flot de contrôle des composition en BPEL peuvent
+% être également modélisés par des réseaux de Petri~\cite{bpelSem}. 
+% Ainsi il existe un support formel pour la vérification de la cohérence
+% entre le processus métier et sa mise en \oeuvre sur une architecture
+% orienté service utilisant BPEL.
+
+% \begin{figure}
+% \scriptsize
+% \begin{center}
+% \begin{tabular}{p{6cm}cccc}
+% Patrons & UML & BPMN & XPDL & BPEL \\
+% \hline
+% Sequence  & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$\\
+% Parallel Split & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Synchronization & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Exclusive Choice & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Simple Merge & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Multi-Choice & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Structured Synchronizing Merge & $\circ$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Multi-Merge & $\bullet$ & $\bullet$ & $\bullet$ & $\circ$\\
+% Structured Discriminator & $\star$ & $\star$ & $\star$ & $\circ$\\
+% Arbitrary Cycles & $\bullet$ & $\bullet$ & $\bullet$ & $\circ$\\
+% Implicit Termination & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Multiple Instances without Synchronization & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Multiple Instances with a Priori Design-Time Knowledge & $\bullet$ & $\bullet$ & $\bullet$ & $\circ$\\
+% Multiple Instances with a Priori Run-Time Knowledge & $\bullet$ & $\bullet$ & $\bullet$ & $\circ$\\
+% Multiple Instances without a Priori Run-Time Knowledge & $\circ$ & $\circ$ & $\circ$ & $\circ$\\
+% Deferred Choice & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Interleaved Parallel Routing & $\circ$ & $\circ$ & $\circ$ & $\star$\\
+% Milestone & $\circ$ & $\circ$ & $\circ$ & $\circ$\\
+% Cancel Activity & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Cancel Case & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Structured Loop & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Recursion & $\circ$ & $\circ$ & $\circ$ & $\circ$\\
+% Transient Trigger & $\bullet$ & $\circ$ & $\circ$ & $\circ$\\
+% Persistent Trigger & $\bullet$ & $\bullet$ & $\bullet$ & $\bullet$ \\
+% Cancel Region & $\bullet$ & $\star$ & $\star$ & $\star$\\
+% Cancel Multiple Instance Activity & $\bullet$ & $\bullet$ & $\bullet$ & $\circ$\\
+% Complete Multiple Instance Activity & $\circ$ & $\circ$ & $\circ$ & $\circ$\\
+% Blocking Discriminator & $\star$ & $\star$ & $\star$ & $\circ$\\
+% Cancelling Discriminator & $\bullet$ & $\bullet$ & $\bullet$ & $\circ$\\
+% Structured Partial Join & $\star$ & $\star$ & $\star$ & $\circ$\\
+% Blocking Partial Join & $\star$ & $\star$ & $\star$ & $\circ$\\
+% Cancelling Partial Join & $\bullet$ & $\star$ & $\star$ & $\circ$\\
+% Generalised AND-Join & $\circ$ & $\bullet$ & $\bullet$ & $\circ$\\
+% Static Partial Join for Multiple Instances & $\circ$ & $\star$ & $\star$ & $\circ$\\
+% Cancelling Partial Join for Multiple Instances & $\circ$ & $\star$ & $\star$ & $\circ$\\
+% Dynamic Partial Join for Multiple Instances & $\circ$ & $\circ$ & $\circ$ & $\circ$\\
+% Local Synchronizing Merge & $\star$ & $\circ$ & $\circ$ & $\bullet$ \\
+% General Synchronizing Merge & $\circ$ & $\circ$ & $\circ$ & $\circ$\\
+% Critical Section & $\circ$ & $\circ$ & $\circ$ & $\bullet$ \\
+% Interleaved Routing & $\circ$ & $\star$ & $\star$ & $\bullet$ \\
+% Thread Merge & $\bullet$ & $\bullet$ & $\bullet$ & $\star$\\
+% Thread Split & $\bullet$ & $\bullet$ & $\bullet$ & $\star$\\
+% Explicit Termination  & $\bullet$ & $\bullet$ & $\bullet$ & $\circ$\\
+% \end{tabular}
+% \end{center}
+% \caption{Comparaison de différents langages selon des patrons de flot
+%   de contrôle}
+% \label{fig:vanComp}
+% \end{figure}
+
+
+\subsection*{Gestion des participants}
+La gestion des participants traite de la sélection des
+services concrets pour remplir les activités identifiées dans le processus
+métier. Cette sélection sous-entend plusieurs problèmes, comme leur
+découverte, la signature de contrats (possiblement électroniques), ou
+encore le test, etc.
+
+Lorsque plusieurs services sont disponibles pour supporter une
+activité, se pose alors le problème du
+choix. De nombreux travaux apportent des solutions lorsque le critère
+de choix est la qualité de service. Nous proposons une nouvelle
+approche reposant sur un nouveau critère appelé qualité de composition (QdC).
+Ce dernier reflète la volonté de choisir des services qui vont
+nécessiter peu d'efforts d'adaptation de données lors de la mise en
+\noeuvre. Nous proposons une solution pour optimiser globalement sur
+l'ensemble du processus métier cette mesure de QdC.
+
+
+\section{Résultats}
+\label{sec:resultats}
+
+Pour récapituler, nous proposons une intégration verticale des
+solutions pour la mise en \oeuvre de processus métier sur une
+architecture orientée services. 
+\begin{description}
+  \item[Manipulation des données] : Au niveau métier, nous avons intégré et étendu
+    les travaux de Leymann et Roller~\cite{lr1999workf} pour la
+    modélisation du flot de données afin de remédier au manque
+    d'expressivité de certains langages et par là même de servir de
+    modèle pivot. Au niveau mise en \noeuvre, nous proposons deux
+    solutions pour la génération automatique
+    d'adaptateurs : l'une adaptée des travaux de Boukottata~\cite{1096629} et
+    l'autre originale fondée sur les automates de transformation d'arbres
+    et garantissant de bonnes propriétés.
+  \item[Gestion des participants] : Nous proposons un algorithme
+    permettant de sélectionner des services parmi un ensemble en se
+    basant sur un critère de qualité de composition directement lié à
+    la difficulté d'adaptation. Cet algorithme effectue
+    une optimisation globale sur l'ensemble du processus métier et
+    assure donc un choix optimal des services minimisant la quantité
+    totale de travail d'adaptation.
+  \item[Gestion du flot de contrôle] : Pour passer du flôt de contrôle
+    non-structuré du modèle à la BPMN à un programme structuré à la
+    BPEL, nous avons intégré les solutions
+    de Ouyang, van der Aalst, Dumas et ter
+    Hofsede~\cite{ouyang2006bpm}.
+\end{description}
+L'ensemble constitue un prototype se nommant ProcessShop et s'appuyant sur l'ingénierie des
+modèles. Les composants libres de ce dernier sont disponibles sous
+licence LGPL à l'adresse
+suivante: \href{http://code.google.com/p/processshop/}{http://code.google.com/p/processshop/}.
+Ce prototype est réutilisé comme base pour le développement de
+nouvelles solutions comme la synthèse de qualité de service dans les
+compositions de services~\cite{dorsaf08}.
+La sous-partie des travaux sur la génération automatique d'adaptateurs
+a été réutilisée dans un prototype industriel au sein du groupe Orange.
+Finalement, certaines de nos solutions ont été validées sur la scène
+scientifique à travers différentes publications et présentations dans
+des conférences et groupes de travail :
+
+\begin{center}
+\begin{tabular}{lm{0.8\textwidth}}
+  ICIW09  & Aurélien Moreau, Jacques Malenfant et Michel Dao:
+    \emph{Data Flow Repair in Web Service Orchestration at
+      Runtime}. Dans les actes de Conference On Internet an Web
+    Application (ICIW), Venise, Italie, mai 2009.\\
+    %, pages ??-??, mai 2009. \\
+    \\
+  ICWS08 &Freddy Lécué, Aurélien Moreau, Samie Salibi et
+    Philippe Bron: \emph{Semantic and Syntactic Data Flow in Web
+      Service Composition}. Dans les acte de IEEE International
+    Conference on Web Services (ICWS), Pékin, Chine, pages 211-218,
+    septembre 2008. \\
+    \\
+  SWAE08 & Aurélien Moreau et Jacques
+    Malenfant:\emph{Syntax-Directed Data Integration in Semantic Web
+      Services Orchestrations}. Dans les actes de DEXA Workshops,
+    Turin, Italie, pages 744-748, septembre 2008. \\
+%     \\
+%   OCM05 & Aurélien Moreau et Michel Dao: \emph{Position de
+%     l'héritage multiple dans l'IDM - Transformation de hiérarchies à
+%       héritage multiple en hiérarchies à héritage simple}. Dans les
+%     actes de la Journée du groupe Objets, Composants et Modèles (OCM),
+%     Berne, Suisse, janvier 2005. \\
+\end{tabular}
+\end{center}
+
+% Faire une pyramide de l'intéropérabilité:~\cite{Sheth1999}, mise en
+% correspondance avec les technos
+% \begin{enumerate}
+%   \item Semantic (Sémantique SAWSDL)
+%   \item Structural ( XML Schema ) 
+%   \item Syntactic (SOAP - XML)
+%   \item System (WEB- HTTP...)
+% \end{enumerate}
+
+% Le problème principal traité dans cette thèse est la gestion de bout
+% en bout du
+% flot de données dans les compositions de services généré à partir de
+% processus métier.
+% Nous isolons deux niveaux de difficultés/ travail à effectuer:
+% \begin{description}
+%   \item[un métier], du même niveau que les langages de processus
+%     métier. Certain langage comme BPMN n'ont qu'une description très
+%     pauvre du flot de données métier 
+    
+%   \item[implémentatoire], une fois les services web choisis problème
+%     de l'hétérogénéité des données. Besoin de créer des adaptateurs
+%     spécialisé dans les services concrets appelés.
+% \end{description}
+
+% \begin{figure}
+%   \begin{center}
+%   \includegraphics[width=.7\linewidth]{adapt}
+%   \caption{Intégration d'adaptation dans les compositions de services}
+%   \label{fig:iDataBpel}
+%   \end{center}
+% \end{figure}
+
+
+%\section{Terminologie}
+% \subsection{Processus métier}
+%  processus métier (attention définir la sous-classe des
+%     processus supporté ceux destinés à la
+%     SOA),\cite{books/sp/Weske2007}
+%     \textit{A business process consits of a set of activities that are
+%       performed in coordination in an organizational and technical
+%       environment. These activities jointly realize a business
+%       goal. Each business process is enacted by a single organization,
+%       but it may interact with business process performed by other
+%       organizations.}
+% \subsection{Service Web}
+% Il existe plusieurs définition des services web selon ce qu'on
+%     cherche à exhiber. On peut ainsi définir un service web sous
+%     différents angles.
+%     Nous choisissons de définir nous même ce que nous entendons par
+%     service web dans la suite de la thèse.
+%     \textit{Un service web est un service utilisable et visible sur le web à
+%       travers des messages XML et exposant son interface à l'aide d'un
+%       document WSDL}
+%     Quelques précisions:
+%     \begin{itemize}
+%     \item La notion de service présuppose un couplage léger entre
+%     application, en effet le service n'est pas mis en place pour une
+%     seule collaboration mais peut être aborder par une ensemble
+%     d'utilisateur (humain ou d'autre application).
+%     \item Le fait qu'il soit utilisable et visible sur le Web présuppose
+%     l'utilisation des protocoles de communication en vigueur sur ce
+%     réseau (HTTP, FTP, HTTPS).
+%     \end{itemize}
+%     Par abus de language et quand cela ne porte pas à confusion dans
+%     le discours nous appellerons <<service web>> la l'opération d'un
+%     PortType d'un document WSDL. 
+
+
+%\bibliography{these}

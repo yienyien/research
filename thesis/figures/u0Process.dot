@@ -1,0 +1,8 @@
+digraph G {
+	rankdir=LR;
+	margin=0;
+
+	pDot[shape=none, label="...", width=0.5];	
+
+	p0->p1->pDot->pn;
+}

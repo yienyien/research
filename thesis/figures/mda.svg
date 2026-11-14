@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Creator: fig2dev Version 3.2.9a -->
+<!-- CreationDate: 2026-11-15 00:11:58 -->
+<!-- Magnification: 1.05 -->
+<svg	xmlns="http://www.w3.org/2000/svg"
+	xmlns:xlink="http://www.w3.org/1999/xlink"
+	width="320pt" height="316pt"
+	viewBox="2465 1508 5072 5001">
+<g fill="none">
+<!-- Text -->
+<text xml:space="preserve" x="3090" y="5881" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="333" text-anchor="start">MDP</text>
+<!-- Text -->
+<text xml:space="preserve" x="5910" y="2538" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="333" text-anchor="start">modèle</text>
+<!-- Text -->
+<text xml:space="preserve" x="2862" y="4103" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="333" text-anchor="start">Fusion de</text>
+<!-- Text -->
+<text xml:space="preserve" x="2922" y="4413" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="333" text-anchor="start">modèles</text>
+<!-- Line -->
+<rect x="2520" y="1530" width="2025" height="1440" rx="105"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<rect x="5490" y="1530" width="2025" height="1440" rx="105"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<polyline points=" 5310,2970 5355,3195 5625,3240 4230,3915"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<polyline points=" 5310,2970 4066,3800"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<polyline points=" 3726,3733 3816,3058 3456,3193"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<polyline points=" 3195,3735 3105,3060 3465,3195"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<polyline points=" 3330,4725 3195,4635 3465,4950"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<polyline points=" 3600,4725 3735,4635 3465,4950"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<polyline points=" 3311,4577 3331,4716"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<polyline points=" 3627,4586 3600,4713"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<rect x="2487" y="5047" width="2025" height="1440" rx="105"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<polyline points=" 3188,3729 3185,3729 3179,3730 3170,3730 3157,3732 3143,3734
+ 3126,3738 3105,3743 3079,3751 3049,3761 3026,3770 3006,3778 2989,3785 2977,3790
+ 2969,3793 2962,3796 2957,3798 2953,3800 2946,3803 2938,3808 2926,3814 2909,3823
+ 2889,3834 2866,3847 2841,3862 2820,3875 2805,3885 2796,3891 2790,3894 2787,3896
+ 2783,3898 2778,3902 2771,3908 2759,3919 2744,3933 2727,3951 2709,3973 2696,3990
+ 2688,4001 2685,4007 2683,4010 2682,4014 2680,4020 2676,4032 2669,4049 2662,4072
+ 2656,4095 2653,4112 2652,4123 2651,4129 2651,4132 2652,4135 2653,4141 2654,4151
+ 2656,4168 2659,4190 2664,4212 2667,4228 2670,4238 2671,4243 2671,4246 2671,4248
+ 2674,4253 2679,4263 2689,4279 2703,4300 2717,4318 2729,4333 2739,4344 2745,4351
+ 2750,4355 2753,4358 2756,4361 2761,4365 2769,4372 2782,4382 2800,4396 2822,4412
+ 2845,4427 2865,4440 2881,4449 2891,4454 2899,4458 2905,4460 2910,4462 2918,4465
+ 2928,4470 2943,4476 2962,4485 2984,4495 3007,4505 3023,4512 3030,4515 3027,4514
+ 3025,4513 3026,4513 3035,4516 3053,4520 3082,4528 3106,4534 3131,4540 3154,4545
+ 3177,4550 3199,4555 3220,4560 3241,4564 3260,4568 3277,4571 3291,4574 3301,4576
+ 3307,4577 3310,4578"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="bevel"/>
+<!-- Line -->
+<polyline points=" 3729,3705 3730,3705 3733,3705 3740,3706 3751,3707 3764,3708
+ 3780,3710 3797,3712 3816,3715 3838,3719 3862,3723 3885,3728 3902,3731 3912,3734
+ 3917,3735 3919,3736 3922,3736 3926,3738 3936,3741 3951,3746 3972,3753 3993,3761
+ 4011,3768 4027,3775 4040,3781 4052,3787 4062,3792 4070,3796 4075,3799 4078,3800
+"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="bevel"/>
+<!-- Line -->
+<polyline points=" 4247,3904 4250,3906 4255,3911 4263,3917 4272,3926 4283,3936
+ 4294,3947 4305,3960 4318,3975 4330,3992 4343,4013 4350,4026 4353,4033 4354,4037
+ 4355,4040 4356,4047 4360,4061 4365,4081 4369,4101 4371,4114 4372,4120 4373,4121
+ 4373,4123 4373,4129 4372,4144 4368,4167 4363,4187 4359,4204 4356,4215 4355,4222
+ 4353,4227 4352,4232 4349,4239 4344,4251 4336,4267 4324,4288 4311,4307 4300,4322
+ 4292,4331 4288,4335 4284,4337 4281,4340 4275,4343 4267,4351 4254,4362 4238,4377
+ 4222,4391 4210,4401 4204,4407 4201,4409 4200,4410 4199,4411 4196,4413 4188,4419
+ 4174,4427 4155,4439 4137,4449 4122,4457 4110,4463 4102,4467 4097,4470 4093,4472
+ 4089,4474 4084,4476 4075,4480 4062,4485 4045,4493 4025,4501 4001,4510 3983,4517
+ 3972,4521 3967,4523 3964,4524 3961,4524 3955,4526 3945,4529 3927,4534 3904,4540
+ 3881,4546 3864,4550 3853,4553 3848,4554 3846,4555 3844,4556 3839,4557 3828,4559
+ 3808,4562 3782,4566 3758,4569 3736,4572 3716,4574 3697,4576 3680,4577 3664,4578
+ 3650,4579 3638,4580 3628,4581 3623,4581 3620,4581"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="bevel"/>
+<!-- Text -->
+<text xml:space="preserve" x="3160" y="2351" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="333" text-anchor="start">MIP</text>
+<!-- Text -->
+<text xml:space="preserve" x="5910" y="2148" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="333" text-anchor="start">Un autre</text>
+</g>
+</svg>

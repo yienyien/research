@@ -1,0 +1,27 @@
+digraph G {
+	rankdir=LR;
+	margin=0;
+	orderig=true;
+
+	start;
+	p0Dot[shape=none, label="...", width=0.5];	
+	p1Dot[shape=none, label="...", width=0.5];	
+	p2Dot[shape=none, label="...", width=0.5];	
+	p3Dot[shape=none, label="...", width=0.5];	
+	
+
+	a[shape=point, label="", width=0.01, height=0.01];
+
+
+	start->p00->p0Dot->p0n;
+	start->p10->p1Dot->p1n;
+	start->p20->p2Dot->p2n;
+	start->p30->p3Dot->p3n;
+
+	p0n->a[arrowhead=none];
+	p1n->a[arrowhead=none];
+	p2n->a[arrowhead=none];
+	p3n->a[arrowhead=none];
+
+	a->end;
+}

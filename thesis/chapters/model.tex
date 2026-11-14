@@ -1,0 +1,1641 @@
+%\bibliographystyle{alpha}
+
+% POur chacun de ces niveaux nous allons nous intéresser aux travaux
+% connexes.
+
+
+% Alors que la gestion du flot de données est encore du niveau de
+% l'analyse du processus, l'intégration des données est un problème
+% rencontré lors de la mise en \noeuvre.  Les services Web s'échange des
+% données structurées à l'aide de la technologie XML. Comme l'a
+% identifié Sadiq et al.~\cite{Sadiq2004} ou encore
+% Nagarajan~\cite{DBLP:journals/jwsr/NagarajanVSM07}, l'hétéogénéité des
+% données échangées par les services nécessite l'utilisation d'adapteurs
+% de données supportant les transformations nécessaires. Une alternative
+% serait envisageable avec la création de formats de donnée centralisés.
+% Mais ceci est extrèmement difficile dû en particulier à l'autonomie
+% des fournisseurs de services, nous pensons, tout comme les travaux
+% d'Omelayenko~\cite{Omelayenko2001} le laisse penser, que cette
+% approche est un échec et nous pensons qu'une approche plus
+% décentralisé est mieux adapté.
+
+
+% %
+% % Problème: définition d'intégration des données:
+% % ??? Une prise de recule sur l'intégration de
+% %    donnée~\cite{Seligman2002}, le même ?.
+
+% Le problème de l'intégration des données dans des contextes
+% hétérogènes n'est pas nouveau. Cette question a particulièrement été
+% étudiée dans le domaine des bases de données réparties
+% hétérogènes~\cite{Sheth1990}. L'intéropérabilité entre différentes
+% base de données hétérogènes à donner lieu à bon nombre de
+% travaux~\cite{Litwin1986,Sheth1999}, en particulier un bilan très
+% intéressant a été dressé par Doucet et al.~\cite{cnc:vsd02},
+% récapitulant les concepts et techniques.  
+
+% Dans ce contexte le focus
+% est souvent mis sur les bases de données relationnelles. Nous pouvons
+% citer entre autres les travaux de formalisation de
+% Lenzerini~\cite{Lenzerini2002} détaillant les approches habituelles de
+% l'intégration de données dans le modèle relationnel. Certain de ces
+% travaux~\cite{levy99combining} proposent d'utiliser les techniques
+% d'intelligence artificielle pour partiellement automatiser la tâche de
+% création des médiateurs.
+% Le problème d'intégration des données dans les bases de données est
+% d'une certain manière plus générale que ce que nous voulons traiter
+% dans notre thèse. En effet nous pouvons résumer l'intégration de
+% données dans les bases de données hétérogènes par les étapes
+% suivantes:
+% \begin{enumerate}
+%   \item Rapprochement de schémas.
+%   \item Génération de médiateur.
+%     \begin{itemize}
+%       \item Transformation des données.
+%       \item Traduction des reqêtes.
+%     \end{itemize}
+% \end{enumerate}
+% Or dans notre cas la traduction des requêtes ne nous intéresse pas,
+% seul la transformation des données est utilisée.
+
+% Plus récemment les bases de données XML ont fait leur
+% apparition. Utilisant les mêmes technologies que les services web (XML),
+% elles amènent le problème d'intégration encore plus proche du notre.
+% Zamboulis~\cite{Zamboulis2003} introduit le rapprochement de schémas
+% dans le monde Web et particulièrement XML. Nous proposons de continuer
+% l'étude des travaux connexes en nous
+% intéressant tout particulièrement dans un premier temps au
+% rapprochement de schémas, puis à la génération de transformation
+% supportant le travail de médiation.
+
+
+\chapter{Adaptation de données dans les processus métier et les services Web}
+\minitoc 
+
+%\ochap{C}{e} chapitre rassemble une partie des travaux traitant du
+%flot de données dans les processus Web et les compositions de
+%services. 
+Comme nous avons déjà vu dans la section~\ref{sec:wsdef},
+les services Web interagissent par l'échange de messages
+en XML. Notre approche consiste à utiliser des techniques d'appariement
+de schémas afin de générer les adaptateurs de données. Nous faisons
+l'hypothèse de n'avoir que les XML Schemas comme sources pour la
+génération automatique de ces derniers. Ces schémas peuvent
+représenter des données de complexité variable allant de simples
+données plates, c'est-à-dire sans l'utilisation d'une arborescence,
+à des arbres complexes. Le travail d'adaptation que
+nous proposons n'effectue que des transformations structurelles sur la
+partie XML des données et ne se contente que de recopier les données
+feuilles. Il faut donc nous assurer qu'il y a un réel
+problème en vérifiant que les schémas XML contiennent assez d'informations pour déduire de tels
+adaptateurs. La première section~\ref{sec:stat} de ce chapitre valide
+notre approche structurelle de manière empirique
+en étudiant un ensemble de schémas XML utilisés par des services Web
+selon différentes métriques de complexité et en les comparant aux
+schémas généraux trouvés sur l'ensemble du Web. Nous voyons que ces
+schémas XML sont adaptés
+à des mécanismes automatiques de génération d'adaptateurs car définissant des
+données XML contenant assez de structure pour être exploitable lors
+des appariements.
+La seconde section~\ref{sec:dataflow} propose une modélisation à deux
+niveaux du flot de données dans les processus métier : une partie
+haute, apportée par l'analyste, capture le flot de données et reste
+très abstraite. Et une partie basse s'appuie sur cette
+modélisation pour prendre en charge les adaptations de données nécessaires à
+l'intégration des services concrets lors de la réalisation.
+
+Enfin une première solution pour la génération des adaptateurs est
+présentée en section~\ref{sec:adhocGen}. Celle-ci s'inspire
+de travaux du domaine des bases de données en les projetant dans le monde des compositions
+de services. Nous voyons que cette approche est loin d'être
+satisfaisante mais reste utilisable pragmatiquement dans un cadre
+industriel bien délimité.
+Lors de la mise en \oeuvre du processus métier dans un domaine de SOA,
+les transformations correspondant aux adaptateurs doivent être
+générées. Ces adaptateurs ont été identifiées par le modèle de flot de
+données de la partie haute. Au moment de la génération de traducteurs,
+la sélection des participants a déjà été effectuée et on dispose
+ainsi des schémas XML d'entrée et de sortie des transformations à
+générer. La solution étudié dans cette section utilise ces schémas XML
+d'entrée et de sortie pour 1) trouver les appariements entre les
+éléments d'entrée et de sortie et 2) générer un document XSLT.
+
+\section{Etude empirique de XML Schemas dans les services Web}
+\label{sec:stat}
+Les services Web interagissent par l'échange de messages en XML. Dans la
+grande majorité des cas, ces messages sont décrits à l'aide de XML Schemas dans
+le document d'interface WSDL. 
+Un des apports de cette thèse est la génération d'adaptateurs de
+données permettant d'intégrer les services Web.
+Ces adaptateurs prennent la forme de traducteurs
+d'arbres. Leur génération, conformément au cadre de travail défini
+dans l'introduction, ne doit s'appuyer que sur les schémas
+définissant les types des messages envoyés et reçus. Dans une approche
+pragmatique et heuristique, il est 
+important voire primordial d'étudier au préalable les schémas existant
+actuellement dans les services Web pour valider les hypothèses
+restrictives des solutions-proposées.
+
+L'étude des schémas et plus particulièrement des XML Schemas peut se
+faire sous bien des angles différents. Des travaux existent déjà mais
+sont peu nombreux sur l'étude de l'utilisation des XML Schemas. Nous
+nous sommes fortement inspirés des travaux de Lammel, Kitsis et
+Remy~\cite{Xml05}
+pour établir notre démarche. Notre étude porte sur un ensemble de XML
+Schemas regroupés par nos soins suite à des recherches sur internet. 
+Son but est d'apporter un début de réponse à des
+questions telles que:
+<<Existe-t-il une différence entre les schémas utilisés dans les Web
+services d'aujourd'hui et ceux utilisés ailleurs dans d'autres domaines ?>>.
+
+Par la première question nous cherchons à savoir s'ils sont plus gros ou
+plus petits, ou encore plus complexes ou plus simples. Nous validons
+ainsi les hypothèses suivantes : 
+
+\begin{center}
+\begin{minipage}{.8\textwidth}
+\begin{em}
+\textbf{Hypothèse 1 :} Les types XML utilisés par
+les messages des services Web sont assez structurés pour utiliser des
+algorithmes de génération d'adaptateurs reposant sur la structure, tout
+en étant de taille modérée limitant les problèmes de complexité.
+\end{em}
+\end{minipage}
+\end{center}
+
+\begin{center}
+\begin{minipage}{.8\textwidth}
+\begin{em}
+\textbf{Hypothèse 2 :} Les types XML utilisés par
+les messages des services Web définissent des noms reconnus par des
+thesaurus tel que WordNet.
+\end{em}
+\end{minipage}
+\end{center}
+Dans un premier temps, l'information contenue dans un XML Schema sera
+classée et étudiée. L'analyse précise de ces
+informations nous permettra d'orienter nos recherches. Il est rare de
+travailler directement sur le fichier brut définissant le schéma XML. Dans
+la grande majorité des cas, le XML Schema est modélisé dans un
+modèle pivot
+Deux modèles sont présentés: l'un assez classique
+pour ce type d'étude et l'autre moins conventionnel.
+Un ensemble de mesures sur l'un et/ou l'autre de ces modèles
+sont présentés. Le corpus que nous avons constitué dans le
+cadre de la thèse sera décrit et enfin les résultats majeurs
+confirmant notre hypothèse~1 sont présentés.
+
+
+\subsection{Les informations des XML Schemas}
+\label{sec:xmlschema}
+Un XML Schema contient beaucoup d'informations. Parmi elles, nous en
+différencions quatre sortes.
+L'information structurelle définit la structure des arbres
+contraints par le XML Schema. On peut savoir par exemple qu'un
+\noeud X a toujours $3$ enfants Y,Z,V.
+L'information de nom impose des noms de balises aux \noeuds des arbres.
+Les annotations permettent à l'auteur du XML Schema de
+rajouter des méta informations.
+Enfin, les informations de construction permettent de créer les
+types XML. Pour une même contrainte de structure, plusieurs
+constructions sont possibles selon le style et les impératifs de
+l'auteur. Par exemple il peut décider de modulariser ses XML
+Schema en utilisant des \verb|include| ou \verb|import| ou
+réutiliser des types en procédant à de l'héritage.
+
+Actuellement, l'utilisation des informations provenant des annotations
+sort du cadre de cette thèse. En effet ces méta-données sont des
+morceaux de documentation écrits en langage naturel. Il est donc
+difficile d'en tirer des informations utilisables
+automatiquement. De plus elles ne sont pas obligatoirement
+présentes. Les informations de construction dépendent fortement du
+style du rédacteur du schéma. Elles ne caractérisent pas les données
+mais peuvent être de précieuses indications. L'héritage et les
+références pourront être utilisés pour trouver des similarités. Enfin
+les solutions de génération d'adaptateurs présentées dans cette thèse
+s'appuieront plus largement sur les indications structurelles et les
+noms des balises.
+
+Un XML Schema est une collection de types XML. Ceux-ci peuvent être de
+trois natures différentes: les types complexes
+\verb|complexType|, les types simples \verb|simpleType| et les éléments
+\verb|element|. Ces trois sortes de types peuvent être utilisés par
+un message de service Web. 
+
+\subsection{La représentation des XML Schemas}
+Comme il a été précisé, les XML Schemas sont rarement utilisés
+directement. Il faut noter tout de même quelques mesures qui font
+abstraction de la nature des XML Schemas. Dans l'étude précédemment
+citée~\cite{Xml05} une série de mesures portent sur le fichier
+contenant le XML Schema, ou sur la sérialisation XML des XML Schemas.
+
+Pour avoir des mesures directement liées à la nature des schémas il
+est pratique de plonger la forme XML textuelle dans un modèle plus
+pratique à manipuler. Le choix du modèle n'est pas anodin: certains
+pourront permettre des mesures que d'autres interdiront. 
+
+\subsubsection{Schemagraphe}
+Une des représentations usuelles est le schemagraphe. Elle se base sur
+une vue du schéma sous la forme d'un graphe. Plusieurs définitions peuvent être utilisées
+pour construire les \nnoeuds. Visser~\cite{Visser2006} définit par
+exemple trois manières de construire un graphe à partir d'un XML
+Schema. Les travaux de Boukottaya~\cite{1096629} qui sont
+adaptés au domaine dans la troisième section de ce chapitre, s'appuient
+également sur une vision graphe du XML Schema.
+
+\begin{lstlisting}[language=XSD, caption={Exemple de XML Schema.}, label=fig:xmlSchemaEx2]
+<xsd:schema targetNamespace="http://www.yienyien.net/process/ICIW09/grapher"
+  xmlns:tns="http://www.yienyien.net/process/ICIW09/grapher"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  elementFormDefault="qualified">
+
+  <xsd:element name="tgtAddress" type="tns:addressType"/>
+
+  <xsd:complexType name="addressType">
+    <xsd:sequence>
+      <xsd:element name="street" type="xsd:string"/>
+      <xsd:element name="place">
+        <xsd:complexType>
+          <xsd:attribute name="name" type="xsd:string" use="required"/>
+          <xsd:attribute name="postCode" type="xsd:integer"/>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="state" type="xsd:string" minOccurs="0"/>
+      <xsd:element name="country" type="xsd:string"/>
+      <xsd:element name="additional" type="xsd:string" minOccurs="0"/>
+    </xsd:sequence>
+  </xsd:complexType>
+</xsd:schema>
+\end{lstlisting}
+
+Les différentes parties d'un XML schema telles que les éléments, les
+types complexes ou simples, les groupes ou encore les attributs peuvent dépendre les unes des
+autres dans le sens ou la définition de l'une de ces entités peut
+faire référence à une autre. Lorsque cette dépendance existe, on dit
+que l'entité mentionnée est un successeur immédiat. La notion de
+schemagraphe repose sur cette relation de successeur immédiat où les
+\noeuds sont les différentes entités et les arêtes mentionnent un lien
+de succession. La figure~\ref{fig:graphRep1} présente le graphe tiré
+du schéma de la figure~\ref{fig:xmlSchemaEx2}. Ce genre de
+schemagraphe est nommé SG pour <<successor graph>>.
+\begin{figure}
+  \begin{centering}
+  \includegraphics[width=1.\linewidth]{schemaGraph1}
+  \caption{Exemple de schemagraphe.}
+  \label{fig:graphRep1}
+  \end{centering}
+\end{figure}
+
+D'autres définitions pour les schemagraphes sont possibles.
+Visser~\cite{Visser2006} s'appuie par exemple sur deux représentations
+supplémentaires sous forme de graphe. Ces deux autres modèles
+capturent plus la vision modulaire des XML Schemas et moins la notion
+de structures que nous cherchons à mesurer.
+
+% Le graphe ainsi obtenu peu être cyclique, un élement du schéma peut
+% dépendre d'un autre élément et vice et versa, c'est élement font parti
+% alors d'une même composante fortement connexe. Il est possible de
+% tirer d'un SG générale un graphe orienté acyclique regroupant les
+% \noeuds fortement connexe entre eux en un seul ce type de schemagraphe
+% est nommé CG pour <<connected components graph>>. Dans l'exemple
+% précédent il n'existe pas de cycle le graphe CG est exactement le même
+% que le SG.
+
+% \begin{figure}
+%   \begin{centering}
+%   \includegraphics[scale=.55]{schemaGraph2}
+%   \caption{Le graphe des élements globaux}
+%   \label{fig:graphRep2}
+%   \end{centering}
+% \end{figure}
+
+\subsubsection{Grammaires d'arbres}
+Tandis que la représentation sous forme de graphe est classique dans
+l'étude des XML Schemas, nous pensons que cette modélisation ne
+reflète pas l'ensemble des caractéristiques qui pourraient être
+extraites. Les schémas sont fondamentalement des grammaires
+d'arbres~\cite{1111631} définissant un langage d'arbres. Nous pensons
+qu'il est intéressant d'étudier les types XML sous l'approche des
+grammaires formelles d'arbres.
+
+Les grammaires régulières d'arbres proposent une vision générative d'un
+langage d'arbres. Elles sont constituées de règles de réécriture qui remplacent
+successivement des non-terminaux par une racine de sous-arbre tirée
+d'un alphabet de balises et un ensemble de non-terminaux qui
+constituera les fils de ce \nnoeud.
+
+\begin{definition}[Grammaire régulière d'arbres] Une grammaire
+  régulière d'arbres est un quadruplet $G=(N,\Sigma,S,P)$ où: $N$ est un
+  ensemble fini de non-terminaux, $\Sigma$ est un ensemble de terminaux
+  correspondant aux balises XML et $S$ est un sous-ensemble de $N$ qui
+  correspond aux non-terminaux de départ. L'ensemble fini $P$ est
+  constitué de règles de production de la forme $X\to a r$ où $X\in N$
+  est la partie gauche, $a r$ est la partie droite, $a\in \Sigma$ et
+  $r\subseteq N^*$ est un langage régulier sur les non terminaux qui peut être représenté par une expression régulière~\cite{517051}.
+\end{definition}
+Actuellement quelques simplifications sont faites pour éviter des
+explosions combinatoires. Ainsi,
+\begin{itemize}
+  \item le contenu de type \verb|all| est traité comme une séquence et
+  \item une limite est fixée à la différence
+    \verb|(maxOccurs-minOccurs)| au-delà de laquelle \verb|maxOccurs|
+    est considéré infini (\verb|unbounded|).
+\end{itemize}
+La figure~\ref{fig:grammarRep} donne la grammaire d'arbres du XML
+Schema présenté en figure~\ref{fig:xmlSchemaEx2}.
+\begin{figure}
+\begin{eqnarray*}
+  S &=& \{Start\} \\
+  \Sigma&=& \{tgtAddress, street, place, name, postCode, state,
+  country, additionnal, pcdata \} \\
+  N &=& \{Start, PlaceType, NameType, PostCodeType, StreetType, \\
+  && StateType, CountryType,  AdditionalType, Pcdata\} \\
+  P &=& \{ Start \to tgtAddress (StreetType, PlaceType, StateType,
+  CountryType, AdditionalType) \\
+  && StreetType \to street (Pcdata)\\
+  && PlaceType \to place (NameType, PostCodeType)\\
+  && NameType \to name (Pcdata) \\
+  && PostCodeType \to postCode (Pcdata) \\
+  && StateType \to state (Pcdata)\\
+  && CountryType \to country (Pcdata)\\
+  && AdditionalType \to additional (Pcdata) \\
+  && Pcdata \to pcdata () \}
+\end{eqnarray*}
+\caption{Exemple de grammaire régulière d'arbres.}
+\label{fig:grammarRep}
+\end{figure}
+Cette représentation efface entièrement les informations de
+construction et les annotations pour se concentrer exclusivement sur
+les informations de structure et de noms.
+
+\subsection{Les métriques et la base d'étude}
+La base d'étude est constituée de $145$ projets récupérés sur Internet
+qui représentent approximativement $47$Mo de données XML. $37$ d'entre eux
+contiennent des services web.
+De ces projets, $40\,000$ types globaux sont lisibles dont
+$4\,000$ sont référencés par un message de service web. L'annexe~\ref{sec:corpus}
+donne la liste des schémas composant ce corpus. L'ensemble a
+été regroupé et est disponible à l'adresse
+suivante~\footnote{\url{http://www.yienyien.net/~yienyien/research}}.
+
+Il existe un certain nombre de métriques définies sur les
+XML Schemas. Les travaux de Visser~\cite{Visser2006} et de Lammel,
+Kitsis et Remy~\cite{Xml05} en présentent quelques unes. Une grande
+partie de celles-ci proviennent du domaine de la métrique
+logicielle. Mais grâce à la modélisation sous forme de grammaires il est possible aussi
+d'adapter les métriques provenant du monde des grammaires
+formelles~\cite{Power2004, Alves2005}. Il est aussi utile de
+s'intéresser aux métriques liées aux expressions régulières~\cite{Ehrenfeucht1974} pour
+mesurer les règles de production. Enfin les \noeuds du schemagraphe ou
+les éléments de l'alphabet $\Sigma$, tous deux reprenant les balises
+XML des arbres du langage, sont dans la grande majorité des cas des
+mots ou des constructions sur des mots du langage naturel. Nous
+utilisons Wordnet~\cite{fellbaum1998wel} pour travailler sur ces
+mots. Plusieurs métriques~\cite{gwc2004proc106} existent se basant
+sur les informations de ce dictionnaire.
+\subsection{Les résultats}
+Nous présentons ici les mesures les plus significatives en détaillant
+les résultats sur le corpus et en donnant leur
+interprétation. Pour chaque expérience nous comparons la distribution
+des $4\,000$ types service Web à la distribution des
+$40\,000-4\,000=36\,000$ autres.
+
+\subsubsection{La taille des grammaires}
+La taille des grammaires est une mesure simple à calculer et déjà très
+significative. Pour une grammaire régulière d'arbres $G=(N,\Sigma,S,
+P)$ la taille $s$ est tout simplement $s=|N|+|\Sigma|+|P|$. La taille
+est un facteur déterminant et influe directement sur les autres mesures. Il est possible de normaliser ces mesures en les divisant par la taille
+pour tenter de diminuer cet impact. 
+
+\begin{figure}
+  \begin{centering}
+  \includegraphics[width=1.\textwidth]{clearSizeBar}
+  \caption{Distribution de la taille.}
+  \label{fig:measure:size}
+  \end{centering}
+\end{figure}
+
+La figure~\ref{fig:measure:size} présente la distribution des types
+selon leur taille. Cette distribution confirme l'hypothèse que les
+types utilisés par des services Web sont ni trop gros ni trop
+petits. En effet près de $70\%$ de ces types ont une taille comprise
+entre $8$ et $50$. Alors que dans le cas général seulement $35\%$ des
+types sont représentés dans cette fourchette avec une plus forte
+concentration vers les petites grammaires ou les plus grosses, avec une
+taille supérieure à $60$.
+
+\subsubsection{La complexité cyclométrique de McCabe}
+La mesure cyclométrique de McCabe ou MCC (McCabe's Cyclometric
+Complexity) est également une mesure courante
+dans le monde logiciel qui peut être adaptée aux grammaires. Cette
+adaptation repose sur l'analogie entre les productions de la grammaire
+et les procédures d'un programme.
+
+La MCC d'une procédure d'un programme est définie
+comme le nombre possible de chemins d'exécution non circulaires. Cette
+mesure est calculée la majeure partie du temps en comptant le
+nombre de contrôles d'embranchement comme les \verb|if| ou encore les
+\verb|while|. A noter qu'il y a toujours un chemin d'exécution, c'est
+à dire $MCC\geq 1$.
+
+En ce qui concerne les grammaires régulières d'arbres, l'équivalent de
+la MCC est un décompte des règles de production
+concurrente du type $X\to a r$ et $X\to a' r'$ et la complexité
+cyclométrique provenant des expressions régulières~\cite{947869} des
+productions où un décompte des opérateurs d'alternative comme $?$ ou
+$*$ ou encore $|$ est également
+effectué.
+Elle approche la variabilité de la structure XML: plus cette mesure
+est grande plus les arbres XML acceptés pourront avoir des structures différentes.
+\begin{figure}
+  \begin{centering}
+  \includegraphics[width=1.\textwidth]{clearMccBar}
+  \caption{Distribution de la mesure MCC.}
+  \label{fig:measure:mcc}
+  \end{centering}
+\end{figure}
+
+La figure~\ref{fig:measure:mcc} rapporte la répartition de cette
+mesure dans le corpus. Il semblerait que la grande majorité des types
+ont une très faible complexité cyclométrique. Ainsi plus de $30\%$ ont
+une MCC seulement de $1$. Ces grammaires définissent des
+langages singletons ne contenant qu'une seule structure d'arbre
+XML. Les résultats sont comparables pour les types des services Web
+avec une distribution plus élevée pour les complexités entre $2$ et $20$.
+Il y a
+donc peu de différences dans la distribution des deux corpus, même si
+nous voyons légèrement se dessiner le même scénario que précédemment à
+savoir un rassemblement dans la moyenne des types provenant de
+services Web.
+
+Tandis que les mesures précédentes étaient des métriques classiques
+provenant du génie logiciel ou des graphes, nous avons cherché
+d'autres mesures significatives sur les grammaires régulières
+d'arbres. Nous exposons par la suite les plus significatives d'entre elles.
+
+
+\subsubsection{Halstead Effort}
+L'effort défini par Halstead est une mesure classique du monde du
+logiciel~\cite{807911} qui a été adaptée aux grammaires~\cite{Alves2005}. 
+Halstead définit deux métriques importantes dans le monde du logiciel. La première, la taille, a déjà été étudiée: elle correspond au volume. La
+seconde est l'effort. \`A l'origine l'effort capture la difficulté à
+comprendre un programme.
+Dans le cas d'une grammaire $G=(N,\Sigma,S,P)$ cette mesure est calculée par la formule
+suivante:
+\begin{eqnarray*}
+  \text{Halstead Effort}(HAL)&=&\frac{\mu_1\eta_2(\eta_1+\eta_2)\log_2(\mu_1+\mu_2)}{2.\mu_2}
+\end{eqnarray*}
+où
+\begin{eqnarray*}
+  \mu_1 &=& \text{nombre d'opérateurs uniques} \\
+  &=& |\{.,\epsilon,|,?,*,+\}|=6 \text{ pour des expressions
+    régulières classiques}\\
+  \mu_2 &=& \text{nombre d'opérandes uniques} \\
+  &=& |\Sigma| + |N| \\
+  \eta_1 &=& \text{le nombre d'occurences des opérateurs} \\
+  &=& \sum_{X\to a r \in P}opr(r) \\
+  \eta_2 &=& \text{le nombre d'occurences des opérandes} \\
+  &=& \sum_{X\to a r \in P}opd(r) \\
+\end{eqnarray*}
+et
+\begin{eqnarray*}
+  opr(r) &=& 0 \text{ si }r \in N \\
+  opr(f(r)) &=& 1+opr(r) \text{ si }f\in\{.,\epsilon,|,?,*,+\} \\
+  \\
+  opd(r) &=& 1 \text{ si }r \in N \\
+  opd(f(r)) &=& opd(r) \text{ si }f\in\{.,\epsilon,|,?,*,+\} 
+\end{eqnarray*}
+La figure~\ref{fig:measure:hal} expose les résultats de cette mesure
+sur les grammaires extraites des types du corpus.
+\begin{figure}
+  \begin{centering}
+  \includegraphics[width=1.\textwidth]{clearHalBar}
+  \caption{Distribution de la mesure d'effort d'Halstead.}
+  \label{fig:measure:hal}
+  \end{centering}
+\end{figure}
+
+La répartition dans les services de cette mesure d'effort confirme
+également l'hypothèse de départ. $80\%$ des types ont une mesure
+d'effort comprise entre et $300$ et $10\,000$ alors que seulement
+$40\%$ des types se situent dans cette fourchette dans le cas
+général. Encore une fois les types utilisés par les Web services sont
+moins dispersés autour de la moyenne.
+
+
+\subsubsection{La profondeur maximale}
+Cette mesure évalue la profondeur maximale des arbres acceptés
+par les grammaires. Dans les cas des grammaires récursives en
+profondeur une seule répétition est envisagée. Dans le cas
+par exemple de la grammaire de la figure~\ref{fig:grammarRep} la
+profondeur maximale est de $4$ avec le chemin d'un arbre reconnu
+partant de la racine \code{tgtAddress}, puis passant par l'élément \code{place}, puis \code{name} pour
+finir sur une feuille \code{pcdata}.
+Pour la grammaire récursive en profondeur présentée en
+figure~\ref{fig:grammarRep2}, la profondeur maximale est également de
+$4$ avec le chemin $a\to c\to f\to pcdata$.
+\begin{figure}
+\begin{eqnarray*}
+  S &=& \{Start\} \\
+  \Sigma&=& \{a, b, c, d, e, f, pcdata\} \\
+  N &=& \{B, C, D, E, F, Pcdata\} \\
+  P &=& \{ Start \to a (B,C) , B\to b (B|D) \\
+  && D\to d (Pcdata) ,  C\to c (E,F) \\
+  && E\to e (Pcdata) ,  F\to f (Pcdata) \\
+  && Pcdata \to pcdata () \}
+\end{eqnarray*}
+\caption{Exemple de grammaire régulière d'arbres récursive en profondeur.}
+\label{fig:grammarRep2}
+\end{figure}
+
+\begin{figure}
+  \begin{centering}
+  \includegraphics[width=1.\textwidth]{clearMaxLevelBar}
+  \caption{Distribution de la profondeur max.}
+  \label{fig:measure:maxLevel}
+  \end{centering}
+\end{figure}
+
+La figure~\ref{fig:measure:maxLevel} expose la distribution des
+profondeurs maximales sur le corpus. Encore une fois les types utilisés
+dans les services Web se différencient des autres par une profondeur en
+moyenne plus centrée entre $4$ et $10$ avec $80\%$ des types dans
+cette fourchette, tandis que seulement $50\%$ des types généraux sont de
+cette profondeur. Il est intéressant de noter qu'il y a très peu des types (moins de $10\%$) qui ont une profondeur maximale inférieure à
+$4$. Nous pouvons donc compter en général sur une profondeur
+intéressante pour des calculs structuraux utilisant les contextes des
+\noeuds à savoir les \noeuds frères et les \noeuds parents.
+
+\subsubsection{Reconnaissance Linguistique}
+Jusqu'à maintenant, les mesures présentées capturent des aspects
+structuraux des graphes ou des grammaires d'arbres. L'information
+linguistique contenue dans les noms des balises XML n'a pas encore
+été mesurée. Nous proposons d'utiliser WordNet~\cite{fellbaum1998wel} pour
+évaluer le nombre de noms reconnus dans les balises et la description
+des contenus de balises. Actuellement cette mesure ne reflète que la
+reconnaissance syntaxique du nom et ne porte pas sur son sens. 
+
+\begin{figure}
+  \begin{centering}
+  \includegraphics[width=1.\textwidth]{clearSyntBar}
+  \caption{Répartition de la mesure de reconnaissance linguistique.}
+  \label{fig:measure:syntactic}
+  \end{centering}
+\end{figure}
+
+
+Les premiers noms se retrouvent dans les
+terminaux de $\Sigma$ et les seconds dans les non-terminaux de $N$,
+pour une grammaire $G=(N,\Sigma,S,P)$. Comme les balises ou
+les types ne sont pas définis que par des noms mais aussi par des
+compositions de noms, nous découpons ceux-ci suivant quelques
+heuristiques. Par exemple les majuscules permettent de délimiter des
+césures dans les noms: $PremierSecond$ sera découpé en $Premier$ et
+$Second$ et chacun de ces morceaux analysés par Wordnet. D'autres
+césures ont été définies par exemple autour du tiret <<->> ou du
+souligné <<\_>>. Il faut noter que le dictionnaire utilisé est un
+dictionnaire anglais et que par conséquence les XML Schemas écrits en
+d'autres langues ne sont pas très bien comptabilisés. Mais cette
+limitation est très minime car la très grande majorité des documents XML
+utilisent des noms de balises en anglais pour une diffusion aisée.
+Enfin le nombre de balises reconnues par WordNet étant trop dépendant de
+la taille de la grammaire, les résultats sont normalisés par le
+nombre total de noms analysés, soit $|\Sigma|+|N|$. Les résultats sont
+donc exprimés en pourcentage de noms dont tout ou partie a été
+reconnu par WordNet.
+
+La figure~\ref{fig:measure:syntactic} rapporte la distribution du
+corpus selon la mesure de reconnaissance linguistique qui vient d'être
+présentée. Le taux de reconnaissance est élevé, que ce soit pour les
+types généraux ou pour les types utilisés par les services Web. Ces
+derniers utilisent des noms mieux reconnus par WordNet. En effet, plus
+de $70\%$ de ces types ont plus de $80\%$ de leur nom reconnus contre
+seulement $50\%$ pour les types généraux. Nous pouvons donc nous
+appuyer sur les noms définis par les XML Schemas pour les algorithmes
+de génération d'adaptateurs de données.
+
+\subsection{Validation des hypothèses}
+La taille, la complexité cyclométrique de McCabe, l'effort d'Halstead
+ainsi que la profondeur maximale permettent de valider la première
+hypothèse. Les données échangées par les services Web sont structurées
+sans pour autant être trop complexes.
+De plus, le taux de reconnaissance linguistique nous assure qu'un grand nombre
+des noms utilisés pour définir les balises et les types complexes
+des XML Schemas peut être reconnu par un thésaurus couramment utilisé
+et facile d'accès comme WordNet.
+L'ensemble de ces résultats confirme que les types XML Schema utilisés
+pour les messages de services Web sont adaptés à l'utilisation de
+techniques de génération automatique de traducteurs se basant sur des
+indices structuraux et linguistiques.
+
+% # $3	= ContentModelNTSize
+% # $4	= TreeDerivationNTSize
+% # $5	= SyntacticNTerminal
+% # $6	= SyntacticTerminal
+% # $7	= TerminalSize
+% # $8	= ContentModelRulesSize
+% # $9	= TreeDerivationRulesSize
+% # $10	= ContentMcc
+% # $11	= TDRulesMcc
+% # $12	= CMRulesMcc
+% # $13	= LargestProduction
+% # $14	= HalsteadEffort
+% # $15	= GLBDepth
+% # $16	= GLVertexCount
+% # $17	= GLEdgeCount
+% # $18	= GLMaxChainLength
+% # $19	= GLMaxSize
+% # $20	= InfiniteDataSourceCount
+% # $21	= ExtensibilityCount
+% # $22	= MixedCount
+
+% \paragraph{FanInMax}
+% \paragraph{FanInstabilityAverage}
+% \paragraph{FanOutMax}
+% \paragraph{FanOutAverage}
+% \paragraph{TreeImpurity}
+
+
+\section{Modélisation du flot de données dans les processus Web}
+\label{sec:dataflow}
+
+Nous avons validé l'hypothèse que nous pouvions appliquer des
+techniques reposant sur la structure pour créer les adaptateurs de
+données nécessaires à l'intégration des services. Mais où faut-il
+placer ces adaptateurs ? Dans cette section nous étudions le flot de
+données et sa modélisation afin de répondre à cette question.
+De plus, la gestion des données dans le langage BPMN est assez
+faible. Peu d'informations sur
+leur circulation entre les activités ainsi que leur
+manipulation peuvent être exposées simplement.
+Nous proposons d'effectuer un survol des approches existantes
+pour en tirer une solution de modélisation permettant de combler les manques de
+BPMN et de placer les adaptations. Le modèle proposé ici repose sur
+une vision à deux niveaux: un flot de
+données métier et une manipulation d'adaptations. Enfin nous nous
+intéressons au flot de données dans UTP comme exemple.
+
+\subsection{Modélisation classique}
+Une modélisation courante~\cite{lr1999workf,Sadiq1999} du flot de
+données dans les processus métier consiste à associer deux objets
+appelées conteneurs à chaque activité. Un conteneur reçoit les données
+présentées en entrée et l'autre reçoit les données résultantes, comme
+le montre la figure~\ref{fig:ioContainer}. 
+\begin{figure}
+  \begin{centering}
+    \includegraphics[scale=.4]{ioContainer}
+  \caption{Conteneurs d'entrée et de sortie dans le modèle de flot de données.}
+  \label{fig:ioContainer}
+  \end{centering}
+\end{figure}
+Ces conteneurs sont divisés en parties permettant d'identifier des
+subdivisions métier des données représentées. Le flot de données
+s'exprime alors au travers de liens orientés qu'il est possible de
+créer entre ces conteneurs, comme cela est illustré sur la
+figure~\ref{fig:ioMaps}.
+
+\begin{figure}
+  \begin{centering}
+    \includegraphics[scale=.4]{dataMaps}
+  \caption{Liens entre les conteneurs dans le modèle de flot de données.}
+  \label{fig:ioMaps}
+  \end{centering}
+\end{figure}
+
+Russel et al.~\cite{Russell2004} ont identifié une quarantaine (voir la
+figure~\ref{fig:vanCompData}) de
+patrons de conception de workflow liés aux données. Ces travaux
+permettent d'évaluer le pouvoir d'expression d'un langage de
+modélisation en évaluant les patrons exprimables et ceux impossibles à
+prendre en compte.
+Schretier~\cite{xBPMN} propose de revisiter la notation BPMN afin de
+combler les manques et corriger les ambiguïtés. Il utilise justement
+cette banque de patrons pour se comparer à la norme d'origine et pour
+montrer les bénéfices de son modèle.
+
+Du côté composition de services, particulièrement en BPEL, le flot de
+données n'est pas explicitement décrit mais peut être déduit d'une
+succession de copies à travers des variables locales. Pour obtenir une
+meilleure modélisation, des extensions ont été créées pour définir
+directement le flot de
+données. Ainsi Fernandez~\cite{vazquez07}
+propose de s'appuyer sur le modèle de flot de données de Leymann et
+Roller~\cite{lr1999workf}.
+
+\begin{figure}
+\scriptsize
+\begin{center}
+\begin{tabular}{p{6cm}cccc}
+Patrons & UML & BPMN & XPDL & BPEL \\
+\hline
+Task Data    &$\bullet$  &$\star$  &$\star$ & $\circ$  \\
+Block Data  &$\bullet$ &$\bullet$ & $\circ$ &$\bullet$ \\
+Scope Data  & $\circ$ & $\circ$ &$\bullet$ & $\circ$ \\
+Multiple Instance Data  &$\star$ &$\bullet$ & $\circ$ &$\bullet$ \\
+Case Data  &$\bullet$ & $\circ$ &$\bullet$ &$\bullet$ \\
+Folder Data  & $\circ$ & $\circ$ & $\circ$ & $\circ$ \\
+Workflow Data  & $\circ$ &$\bullet$ & $\circ$ &$\star$ \\
+Environment Data  & $\circ$ & $\circ$ &$\bullet$ & $\circ$ \\
+Task to Task  &$\bullet$ &$\bullet$ &$\bullet$ &$\bullet$ \\
+Block Task to SubWorkflow Decomposition  &$\bullet$ &$\bullet$ & $\circ$ &$\bullet$ \\
+SubWorkflow Decomposition to Block Task  &$\bullet$ &$\bullet$ & $\circ$ &$\bullet$ \\
+To Multiple Instance Task  & $\circ$ &$\bullet$ & $\circ$ & $\circ$ \\
+From Multiple Instance Task  & $\circ$ &$\bullet$ & $\circ$ & $\circ$ \\
+Case to Case  & $\circ$ & $\circ$ &$\star$ &$\star$ \\
+Task to Environment - Push-Oriented  &$\bullet$ & $\circ$ &$\bullet$ &$\bullet$ \\
+Environment to Task - Pull-Oriented  &$\bullet$ & $\circ$ &$\bullet$ &$\bullet$ \\
+Environment to Task - Push-Oriented  &$\bullet$ & $\circ$ &$\star$ & $\circ$ \\
+Task to Environment - Pull-Oriented  &$\bullet$ & $\circ$ &$\star$ & $\circ$ \\
+Case to Environment - Push-Oriented  & $\circ$ & $\circ$ & $\circ$ & $\circ$ \\
+Environment to Case - Pull-Oriented  & $\circ$ & $\circ$ & $\circ$ & $\circ$ \\
+Environment to Case - Push-Oriented  & $\circ$ & $\circ$ & $\circ$ & $\circ$ \\
+Case to Environment - Pull-Oriented  & $\circ$ & $\circ$ & $\circ$ & $\circ$ \\
+Workflow to Environment - Push-Oriented & $\circ$ & $\circ$ & $\circ$ & $\circ$ \\
+Environment to Workflow - Pull-Oriented  & $\circ$ & $\circ$ & $\circ$ & $\circ$ \\
+Environment to Workflow - Push-Oriented  & $\circ$ & $\circ$ & $\circ$ & $\circ$ \\
+Workflow to Environment - Pull-Oriented  & $\circ$ & $\circ$ & $\circ$ & $\circ$ \\
+Data Transfer by Value - Incoming  &$\bullet$ & $\circ$ &$\bullet$ &$\star$ \\
+Data Transfer by Value - Outgoing  &$\bullet$ & $\circ$ &$\bullet$ &$\star$ \\
+Data Transfer - Copy In/Copy Out  &$\star$ & $\circ$ & $\circ$ &$\star$ \\
+Data Transfer by Reference - Unlocked  & $\circ$ & $\circ$ &$\bullet$ &$\bullet$ \\
+Data Transfer by Reference - With Lock  &$\bullet$ &$\bullet$ &$\star$ & $\circ$ \\
+Data Transformation - Input  &$\star$ &$\bullet$ & $\circ$ & $\circ$ \\
+Data Transformation - Output  &$\star$ &$\bullet$ & $\circ$ & $\circ$ \\
+Task Precondition - Data Existence  &$\bullet$ &$\bullet$ &$\star$ & $\circ$ \\
+Task Precondition - Data Value  & $\circ$ &$\bullet$ &$\bullet$ &$\bullet$ \\
+Task Postcondition - Data Existence  &$\bullet$ &$\bullet$ & $\circ$ & $\circ$ \\
+Task Postconditon - Data Value  & $\circ$ &$\bullet$ & $\circ$ & $\circ$ \\
+Event-Based Task Trigger  &$\bullet$ &$\bullet$ &$\bullet$ & $\circ$ \\
+Data-Based Task Trigger  &$\bullet$ & $\circ$ &$\star$ & $\circ$ \\
+Data-Based Routin &$\bullet$ &$\bullet$ &$\bullet$ &$\bullet$
+\end{tabular}
+\end{center}
+\caption{Comparaison de différents langages selon des patrons de données.}
+\label{fig:vanCompData}
+\end{figure}
+
+\subsection{Un flot de données à deux niveaux}
+Le modèle proposé ici repose sur une vision à deux niveaux: un flot
+de données métier capturé par un modèle métier de même niveau que
+BPMN, et une adaptation de
+données sous-jacente assurant la bonne compatibilité des types.
+
+\begin{definition}[Modèle de flot de données métier]
+  Un modèle de flot de données exprime les relations et les dépendances
+  existantes entre les données consommées et les données produites par les activités
+  d'un processus.
+\end{definition}
+Le premier niveau est une modélisation fournie par le concepteur dans le cadre de cette
+thèse, tandis que le second sera produit automatiquement lors du
+raffinement du processus métier vers une composition de services.
+\begin{definition}[Adaptation de données]
+  L'adaptation de données assure la conversion entre deux
+  représentations de schémas XML différents d'une même donnée métier
+  provenant d'une dépendance du flot de données.
+\end{definition}
+
+Le premier niveau du flot de données est inspiré de la modélisation
+faite par Leymann et Roller~\cite{lr1999workf}. Elle s'appuie sur la
+vision containers présentée dans la section précédente. Ce modèle est
+enrichi par la possibilité de modéliser l'agrégation de données et par
+là même de distinguer ce cas de l'alternative de données.  Dans le
+modèle de base, le flot de données suivant:
+\begin{center}
+  \includegraphics[scale=.4]{dataMapsSimple}
+\end{center}
+il existe une ambiguïté sur la construction de la donnée stockée dans 
+\code{Partie3}. Provient-elle de la concaténation des informations
+offertes par \code{Partie1} et par \code{Partie2} ? On parle alors
+de concaténation de données. Ou peut-elle provenir soit de
+\code{Partie1} soit de \code{Partie2} de manière indépendante ? On
+parle alors d'alternative de données. Pour remédier à cette ambiguïté
+nous proposons la modélisation suivante pour capturer le cas de
+l'agrégation:
+\begin{center}
+  \includegraphics[scale=.4]{dataMapsConcat}
+\end{center}
+Nous introduisons une nouvelle sorte de liens dite lien d'agrégation
+permettant de relier plusieurs parties sources à une partie cible.
+De cette manière il est possible d'identifier clairement les
+adaptateurs qu'il va être nécessaire de générer pour satisfaire le
+second niveau du flot de données.
+
+Pour chaque lien simple et pour chaque lien d'agrégation un adaptateur
+de données est nécessaire. La réalisation de cet adaptateur de données
+dépend des types des parties sources et de la partie cible et se
+présente sous la forme d'une traduction de données. Au niveau
+modélisation métier du BPMN, ces types ne sont pas disponibles car ils
+dépendent des choix de services pour la mise en \oeuvre des
+activités. La logique de ces adaptateurs sera donc produite lors du
+processus de raffinement. Deux solutions sont proposées dans cette
+thèse: la première s'inspire des travaux de
+Boukottaya~\cite{1096629} dans le domaine des bases de données XML et
+de leur application au domaine des services Web. Elle est exposée dans
+la section
+suivante. La seconde propose une solution originale assurant le bon
+typage des adaptations. Elle est proposée au
+chapitre~\ref{sec:typeGen}.
+Avant le développement de ces méthodes, le flot de données d'UTP est
+détaillé pour servir d'exemple.
+% \section{Création de flot de données}
+% \label{sec:gendataflow}
+
+% \subsubsection{Construction}
+% L'ensemble des \noeuds de l'hypergraphe de dépendance découle
+% directement du processus métier. La construction des arrètes se fait
+% en trois étapes pour chaque activité $a$: 
+% \begin{itemize}
+% \item une expression et-ou est construite 
+%   à partir du modèle de flot de données~\ref{sec:dataflow}.
+%   Si des parties des conteneurs de sortie d'activités $a_0,\ldots a_n$ sont agrégées sur une
+%   partie du conteneur d'entrée de $a$, une sous-expression $A_{i}=a_0 \vee
+%   \ldots a_n$ est construite, pour chaque lien entrant d'une partie
+%   une disjonction est construite $Ep_i=A_{1}\wedge A_{n'}$ sur les sous-expressions et
+%   finallement l'ensemble des disjonctions des parties du conteneur
+%   d'entrée de $a$ sont associé dans une conjonction
+%   $E=Ep_{1}\vee\ldots Ep_{n''}$. Si $a_i$ est une activité $a_i\vee a_i= a_i$ et $a_i\wedge a_i=a_i$.
+% \item cette expression est mise sous-forme de disjonctions de
+%   conjonctions.
+% \item une arrête est créé pour chaque conjonction. Celle-ci à pour source
+%   l'ensemble des services de la conjonction et pour cible $a$.
+% \end{itemize}
+% La figure~\ref{fig:dataMaps4optim} donne un exemple d'une partie de flot de données telle qu'elle
+% pourrait être fournie par le modèle définit en
+% section~\ref{sec:dataflow}.
+% \begin{figure}
+%   \begin{centering}
+%   \includegraphics[width=.8\linewidth]{dataMaps4optim} %
+%   \caption{Exemple d'informations fournies par le modèle de flot de données}
+%   \label{fig:dataMaps4optim}
+%   \end{centering}
+% \end{figure}
+% De là l'expression suivante est généré: $((a_0\vee a_1)\wedge a_1)\vee
+% a_2 \vee a_2$. Cette expression est simplifiée et mise sous forme de
+% disjonction de conjonction $(a_2\vee a_0 \vee a_1) \wedge (a_1\vee
+% a_2)$. De là on en tire deux B-arrètes ce qui donne l'hypergraphe de
+% dépendance présenté en figure~\ref{fig:depGraphEx}.
+% \begin{figure}
+%   \begin{centering}
+%   \includegraphics[width=.2\linewidth]{depGraphEx} %
+%   \caption{Hypergraphe de dépendances d'exemple}
+%   \label{fig:depGraphEx}
+%   \end{centering}
+% \end{figure}
+
+\subsection{Le flot de données dans UTP}
+Dans le processus métier UTP, la donnée d'identification du client est
+transmise de l'activité de départ \code{Reception Infos} à l'activité
+\code{Localiser}. De la même manière, la donnée contenant le numéro
+de téléphone du destinataire est envoyée à l'activité
+\code{PagesJaunes}. Il en découle le modèle de flot de données métier
+suivant pour cette sous-partie du processus métier:
+\begin{center}
+  \includegraphics[scale=0.4]{utpDataMapsSub1}
+\end{center}
+
+Puis la localisation et l'adresse du destinataire sont agrégées pour
+être transmises à l'activité \code{Transport}. Cette action est
+modélisée par un lien d'agrégation:
+\begin{center}
+  \includegraphics[scale=0.4]{utpDataMapsSub2}
+\end{center}
+
+Finalement le flot de données métier complet d'UTP est présenté dans la
+figure~\ref{fig:dataflowUTP}. La figure~\ref{fig:adaptUTP} expose les adaptateurs dont la mise en
+\oeuvre devra être produite par le procédé de génération
+d'adaptations afin d'intégrer les services Web sélectionnés.
+
+\begin{sidewaysfigure}
+  \begin{centering}
+    \includegraphics[width=1.\linewidth]{utpDataMaps}
+    \caption{Flot de données métier d'UTP.}
+    \label{fig:dataflowUTP}
+  \end{centering}
+
+  \begin{centering}
+    \includegraphics[width=1.\linewidth]{utpDataFlow}
+    \caption{Adaptateurs de données d'UTP.}
+    \label{fig:adaptUTP}
+  \end{centering}
+\end{sidewaysfigure}
+
+
+\section{Notre première solution pour la génération automatique
+  d'adaptateurs}
+\label{sec:genadapt}
+\label{sec:adhocGen}
+Lors de la mise en \oeuvre du processus métier dans un domaine de SOA,
+les traductions correspondant aux adaptateurs doivent être
+générées. Ces adaptateurs ont été identifiés par le modèle de flot de
+données présenté dans la partie précédente. Au moment de la génération
+des traducteurs, la sélection des participants a déjà été effectuée
+et on dispose des services qui vont mettre en \oeuvre les
+activités, par là même les types des parties des conteneurs sont
+connus. Les schémas XML d'entrée et de sortie des traducteurs à
+produire sont donc connus également. 
+
+Une des hypothèses de cette thèse est qu'il est possible d'utiliser
+des techniques d'appariement de schémas pour trouver les
+traducteurs mettant en \oeuvre les adaptations sur la base des
+types d'entrée et du type de sortie. 
+Dans un premier temps, nous avons choisi
+d'adapter~\cite{moi1} au domaine l'approche de
+Boukottaya~\cite{1096629} pour effectuer ce travail.
+Ces travaux ont été choisis car ils fournissent une solution de bout-en-bout
+allant de l'analyse de rapprochement des XML Schemas à la
+génération de code XSLT. De plus le procédé est bien décrit dans la
+thèse~\cite{3108/THESES}.
+
+La solution se découpe en deux grandes étapes: l'appariement et la
+génération de XSLT. Ces deux étapes reposent sur un modèle de données
+permettant de capturer les XML Schemas. Ce modèle fait partie de la
+famille des schemagraphes. Nous le présentons dans la section suivante.
+
+Nous étudions chaque étape sur un
+exemple où la source est le XML Schema~\ref{fig:xmlSchemaExSource} et
+la cible~\ref{fig:xmlSchemaExCible}.
+
+\noindent\begin{minipage}{1.\linewidth}
+\begin{lstlisting}[language=XSD,caption={Schema source pour la
+    génération d'adaptateur.}, label={fig:xmlSchemaExSource}]
+<xsd:schema targetNamespace="http://www.yienyien.net/process/ICIW09/yellowPages"
+	xmlns:tns="http://www.yienyien.net/process/ICIW09/yellowPages"
+	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+	elementFormDefault="qualified">
+
+  <xsd:element name="address" type="tns:addressType"/>
+
+  <xsd:complexType name="addressType">
+    <xsd:all>
+      <xsd:element name="street" type="xsd:string"/>
+      <xsd:element name="city"  type="xsd:string"/>
+      <xsd:element name="postCode" type="xsd:integer" minOccurs="0"/>
+      <xsd:element name="country" type="xsd:string"/>
+    </xsd:all>
+  </xsd:complexType>
+
+</xsd:schema>
+\end{lstlisting}
+
+\begin{lstlisting}[language=XSD,caption={Schema cible pour la
+    génération d'adaptateurs.}, label={fig:xmlSchemaExCible}]
+<xsd:schema targetNamespace="http://www.yienyien.net/process/ICIW09/grapher"
+  xmlns:tns="http://www.yienyien.net/process/ICIW09/grapher"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  elementFormDefault="qualified">
+
+  <xsd:element name="tgtAddress" type="tns:addressType"/>
+
+  <xsd:complexType name="addressType">
+    <xsd:sequence>
+      <xsd:element name="street" type="xsd:string"/>
+      <xsd:element name="place">
+        <xsd:complexType>
+          <xsd:attribute name="name" type="xsd:string" use="required"/>
+          <xsd:attribute name="postCode" type="xsd:integer"/>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="state" type="xsd:string" minOccurs="0"/>
+      <xsd:element name="country" type="xsd:string"/>
+      <xsd:element name="additional" type="xsd:string" minOccurs="0"/>
+    </xsd:sequence>
+  </xsd:complexType>
+</xsd:schema>
+\end{lstlisting}
+\end{minipage}
+
+\subsection{Le modèle de données}
+Comme cela a déjà été signalé, le modèle de données sur lequel s'appuient
+l'appariement puis la génération de XSLT fait partie de la famille des
+schemagraphes. C'est un graphe orienté annoté avec des ensembles de
+contraintes.
+\subsubsection{Les \noeuds du schemagraphe}
+Les \noeuds du graphe sont de deux catégories différentes: les \noeuds
+atomiques et les \noeuds complexes. Les \noeuds atomiques n'ont pas
+d'arêtes sortantes et sont donc les feuilles du graphe. Les
+\noeuds complexes sont les \noeuds internes. Chaque \noeud atomique ou bien
+fait référence à un contenu simple provenant des types de données de
+base tels que \code{string}, \code{integer}, \code{date}, etc; ou bien
+construit à partir de ces types, comme les listes ou les unions. Le contenu d'un
+\noeud complexe fait référence à d'autres \noeuds à travers les arêtes
+annotées. Dans le schemagraphe de la figure~\ref{fig:graphRep1Bis} les
+\noeuds
+\code{xs:integer} et \code{xs:string} sont atomiques alors que le
+\noeud \code{tgtAddress} est complexe.
+\begin{figure}
+  \begin{centering}
+  \includegraphics[scale=.55]{schemaGraphBouk}
+  \caption{Schemagraphe correspondant à la cible de l'exemple.}
+  \label{fig:graphRep1Bis}
+  \end{centering}
+\end{figure}
+
+\subsubsection{Les arêtes du schemagraphe}
+Chaque arête du graphe lie deux \noeuds en capturant l'aspect
+structurel du XML Schema. Trois types d'arêtes sont distingués:
+i) la relation de conteneur marquée \code{c} modélise la relation
+d'inclusion de balise XML, ii) la relation de
+propriété marquée \code{p} modélise la relation d'attribut de XML, iii)
+la relation d'association notée \code{a} qui lie les \noeuds
+représentant la même balise XML grâce au mécanisme key/keyref des XML
+Schemas et des groupes de substitution. Dans le schemagraphe de la
+figure~\ref{fig:graphRep1Bis} le lien entre \code{place} et
+\code{postCode} est de type propriété tandis que le lien entre
+\code{tgtAddress} et \code{country} est de type conteneur.
+
+\subsubsection{Les contraintes du schemagraphe}
+Finalement, différentes contraintes peuvent être appliquées sur le
+graphe. Elle peuvent porter sur les \nnoeuds, les arêtes et des
+ensembles d'arêtes. Une des
+contraintes les plus courantes par exemple porte sur les arêtes et
+définit la cardinalité du lien. Sur un lien conteneur cela représente
+une contrainte sur le nombre de fils. Dans le cas d'un lien de
+propriété la cardinalité peut modéliser l'optionalité d'un
+attribut. D'autres contraintes comme l'ordre sur les fils peuvent être
+imposées sur un ensemble d'arêtes. D'autres contraintes sont proposées
+par Boukkotaya mais ne sont pas forcément utilisées par la suite dans
+le mécanisme d'appariement et de génération de XSLT.
+Dans le schemagraphe de la figure~\ref{fig:graphRep1Bis}, le lien
+conteneur entre \code{tgtAddress} et \code{country} stipule qu'il ne
+peut y avoir qu'un et un seul fils \code{country} à la balise
+\code{tgtAddress}. De manière similaire le lien propriété entre
+\code{place} et \code{postCode} stipule que l'attribut est optionnel.
+
+\subsection{L'appariement}
+\label{sec:appariement}
+% \begin{figure}
+%   \begin{center}
+%     \includegraphics[scale=.55]{structural}
+%     \caption{Structural Analysis.}
+%     \label{fig:structural}
+%   \end{center}
+% \end{figure}
+Le but de la phase d'appariement est de découvrir les liens structuraux
+entre les schémas d'entrées et le schéma de sortie. Il capitalise sur
+des informations structurelles présentes dans les XML Schemas et des
+informations de nom tirées des balises. Les informations de
+construction sont également étudiées mais de manière plus anecdotique.
+Le module d'appariement ne
+produit pas de traducteurs mais génère des liens entre les \noeuds
+des schemagraphes source et les \noeuds du schemagraphe cible. Ces
+liens peuvent éventuellement être modifiés et/ou validés par un intervenant
+humain.
+
+Le procédé se déroule en quatre phases: la découverte de
+similitudes à plat sur les \nnoeuds, l'analyse des informations de
+construction, l'analyse de compatibilité des types, et l'étape finale
+de découverte d'appariement. 
+
+\subsubsection{Similitudes des \noeuds}
+L'analyse commence par une étude de la correspondance entre les
+\noeuds des schemagraphes source et du schémagraphe cible. Cette
+étape n'utilise que les informations de nom disponibles dans le XML
+Schema en comparant les noms de balises à travers un dictionnaire du
+type de WordNet~\cite{fellbaum1998wel}. Elle produit une matrice de
+correspondances faisant correspondre chaque \noeud source à chaque
+\noeud cible en attribuant une note de similitude.
+
+Le tableau de la figure~\ref{fig:nameSimTab} donne un exemple du genre de
+matrice de correspondances qu'il est possible d'obtenir en rapprochant
+la source de la cible.
+
+\begin{figure}
+\begin{tabular}{|l|cccccccc|}
+  \hline
+  src/tgt & \code{tgtAddress} & \code{street} & \code{place} & \code{name} & \code{postCode} &  \code{state} & \code{country} & \code{additional} \\
+  \hline
+  \code{address} &  $0.8$     &  $0.1$        & $0.4$        & $0.33$      &  $0.2$          &  $0.25$      & $0.15$         &  $0$       \\
+  \code{street}  &  $0.1$     &  $1$          & $0.15$       & $0.1$       &  $0.08$         &  $0.25$      & $0.12$         &  $0$       \\
+  \code{city}    &  $0.125$   &  $0.15$       & $0.5$        & $0.1$       &  $0.08$         &  $0.33$      & $0.33$         &  $0$       \\
+  \code{postCode}&  $0.2$     &  $0.8$        & $0.1$        & $0.1$       &  $1$            &  $0.1$       & $0.1$          &  $0$       \\
+  \code{country} &  $0.15$    &  $0.12$       & $0.33$       & $0.12$      &  $0.1$          &  $0.9$       & $1$            &  $0$       \\
+  \hline
+\end{tabular}
+\caption{Tableau de correspondances syntaxiques entre élements source et cible.}
+\label{fig:nameSimTab}
+\end{figure}
+
+\subsubsection{Compatibilité de types prédéfinis}
+La matrice précédemment obtenue est mise à jour en fonction des types
+des \noeuds atomiques. Ainsi il est préférable d'apparier deux \noeuds
+feuilles de type \code{xs:integer} que d'associer un \noeud atomique
+de type \code{xs:integer} à un \noeud de type \code{xs:date}.
+Cette mise à jour se fait sur la base de modifieurs précalculés selon
+les types mis en correspondance.
+%% La matrice de similitude précédemment construite est donc mise à jour,
+%% on obtient une nouvelle version présenté en figure~\ref{fig:dataSimTab}.
+%% \begin{figure}
+%% \begin{tabular}{|l|cccccccc|}
+%%   \hline
+%%   src/tgt & \code{tgtAddress} & \code{street} & \code{place} & \code{name} & \code{postCode} & \code{state} & \code{country} & \code{additional} \\
+%%   \hline
+%%   \code{address} &  $0.9$     &  $0.1$        & $0.5$        & $0.33$      &  $0.2$          &  $0.25$      & $0.15$         &  $0$       \\
+%%   \code{street}  &  $0.1$     &  $1$          & $0.15$       & $0.1$       &  $0.08$         &  $0.25$      & $0.12$         &  $0$       \\
+%%   \code{city}    &  $0.125$   &  $0.15$       & $0.2$        & $0.1$       &  $0.08$         &  $0.33$      & $0.33$         &  $0$       \\
+%%   \code{postCode}&  $0.2$     &  $0.8$        & $0.1$        & $0.1$       &  $1$            &  $0.1$       & $0.1$          &  $0$       \\
+%%   \code{country} &  $0.15$    &  $0.12$       & $0.33$       & $0.12$      &  $0.1$          &  $0.9$       & $1$            &  $0$       \\
+%%   \hline
+%% \end{tabular}
+%% \caption{Tableau de correspondances syntaxiques mis à jour selon la
+%%   compatibilité de types}
+%% \label{fig:dataSimTab}
+%% \end{figure}
+
+\subsubsection{Similarité de contexte}
+Une fois modifiée par la compatibilité de types, une nouvelle matrice de
+similitude est construite sur la base des informations
+structurelles. 
+
+Le contexte d'un \noeud du schemagraphe est définit par trois
+sous-contextes:
+\begin{itemize}
+\item \emph{le contexte des ancêtres} est la liste ordonnée des \noeuds parents du
+  \noeud considéré,
+\item \emph{le contexte fils} est l'ensemble des enfants directs, et
+\item \emph{le contexte descendant} est l'ensemble des feuilles ayant pour
+  ancêtre le \noeud considéré.
+\end{itemize}
+Le contexte fils peut être ordonné ou non selon les contraintes sur
+les arêtes du schemagraphe.
+
+Pour chaque paire de \noeuds une similitude entre les contextes
+respectifs est calculée sur la base des similitudes provenant de la
+compatibilité de types. 
+
+La similitude entre les contextes ancêtre, source et
+cible est calculée par une distance de
+Levenshtein~\cite{levelshtein-66-binary}. 
+Par exemple le \noeud source \code{postCode} a pour contexte ancêtre
+seulement \code{address}  alors que celui du \noeud cible
+\code{postCode} est constitué dans l'ordre du \noeud \code{tgtAddress}
+et \code{place}. Le tableau suivant récapitule le calcul de similitude
+des deux contextes:
+
+\begin{center}
+\begin{tabular}{|l|ccc|}
+  \hline
+  src/tgt   & $\epsilon$ & \code{tgtAddress} &  \code{place} \\
+  \hline
+  $\epsilon$     & $0$        & $1$               &  $2$          \\
+  \code{address} & $1$        & $0+0.2$           &  \textbf{$0+0.2+1$}    \\
+  \hline
+\end{tabular}
+\end{center}
+L'opération de remplacement de \code{address} par \code{tgtAddress} ne
+coûte que $1-0.8=0.2$ car la similitude est de $0.8$ d'après
+le tableau de la figure~\ref{fig:nameSimTab}. Ensuite l'opération
+d'ajout de \code{place} coûte le maximum à savoir $1$. Nous obtenons
+alors une distance brute de $1.2$, ce qui correspond à une valeur
+normalisée dans l'intervalle $[0,1]$ de $0.6$. La similarité de contexte père
+entre les deux \noeuds est donc de $1-0.6=0.4$.
+Cette distance est
+également utilisée pour le calcul des similitudes de contexte fils
+lorsque ceux-ci sont ordonnés. 
+
+Les similitudes des contextes non ordonnés tels que les ensembles de
+fils non ordonnés et les descendants sont calculées par une distance
+inspirée de celle de Hausdorff~\cite{Munkres1999}.
+Celle-ci est notée $Haus'(A,B)$ pour deux ensembles $A$ et $B$, et se
+calcule de la manière suivante:
+\begin{eqnarray*}
+  Haus'(A,B)&=& \frac{|B|\sum_{a\in A} \min_{b\in B} d(a,b) +
+    |A|\sum_{b\in B} \min_{a\in A} d(a,b)}{2|A| |B|} \\
+\end{eqnarray*}
+Dans le cas par exemple du \noeud \code{address} source et du \noeud
+\code{tgtAddress} cible, les contextes descendants sont respectivement
+(\code{street}, \code{city}, \code{postCode}, \code{country}) pour la
+source et (\code{street}, \code{name}, \code{postCode}, \code{state},
+\code{country}, \code{additional}) pour la cible. 
+Le tableau suivant présente le calcul de la première partie
+$\sum_{a\in A}\min_{b\in B} d(a,b)$ en calculant pour chaque \noeud
+source la distance minimum avec un \noeud cible puis la somme de ces
+minimums. Le résultat figure dans la
+dernière colonne de la dernière ligne, ici $0.6$:
+\begin{center}
+\begin{tabular}{|l|cccccc||c|}
+  \hline
+  src/tgt     & \code{street}& \code{name}& \code{postCode}&  \code{state}& \code{country}& \code{additional} & min  \\
+  \hline
+  \code{street}    & $0$     & $0.9$      & $0.92$         &  $0.75$      & $0.88$        & $1$               & $0$  \\
+  \code{city}      & $0.85$  & $0.9$      & $0.92$         &  $0.27$      & $0.27$        & $1$               & $0.27$\\
+  \code{postCode}  & $0.2$   & $0.9$      & $0$            &  $0.9$       & $0.9$         & $1$               & $0$  \\
+  \code{country}   & $0.88$  & $0.88$     & $0.9$          &  $0.1$       & $0$           & $1$               & $0$  \\
+  \hline
+  \hline
+  $\Sigma$         & $1.93$  & $3.58$     & $2.74$          &  $2.02$     & $2.05$        & $4$               & \textbf{$0.27$}\\
+  \hline
+\end{tabular}
+\end{center}
+Un calcul similaire est effectué de l'ensemble cible vers l'ensemble
+source pour obtenir la seconde partie $\sum{b\in B}\min_{a\in
+  A}d(a,b)$. Sur l'exemple, la valeur de $1.98$ est obtenue.
+Finalement la similarité entre les descendants des deux \noeuds
+\code{address} et \code{tgtAddress} est de $\left(1-\frac{6\times 0.27+
+  4\times 1.98}{2\times 6 \times 4}\right)= 0.80125$
+
+Enfin les trois similarités pour les trois contextes sont agrégées
+linéairement. Si $A$ est la distance sur les ancêtres, $C$ la distance sur les fils, $D$ la distance sur les descendants et $S$ la similitude
+provenant de la compatibilité des types, alors la nouvelle similarité entre
+les deux \noeuds est $a.A+c.C+d.D+s.S$, où $a+c+d+s=1$ sont les
+coefficients d'agrégation.
+Dans le cas de \code{address} et \code{tgtAddress}, $A=1$ car les deux
+\noeuds sont des racines, $C=0.71425$, $D=0.80125$ et $S=0.8$. Pour des poids
+équilibrés $a=c=d=s=\frac{1}{4}$, la similarité de contexte de ces
+deux \noeuds est $\frac{1}{4}(1+0.71425+0.80125+0.8)=0.828875$.
+
+
+\subsubsection{Génération d'appariements}
+
+Finalement la phase de découverte d'appariements utilise la matrice de
+similarité de contexte ainsi que quelques informations de construction
+pour générer des liens entre les \noeuds source et les \noeuds cible.
+Les paires de \noeuds
+dont la note de similarité est supérieure à un certain seuil sont dites
+compatibles. Pour chaque \noeud compatible un contexte est créé. Celui-ci est différent des contextes définis pour l'étape de
+l'appariement structurel. Il est défini récursivement: si un
+\noeud est fils d'un \noeud du contexte et n'est pas compatible, il
+appartient également au contexte. Finalement, les paires de \noeuds
+compatibles associées à leurs contextes permettent de choisir la bonne
+transformation à appliquer.
+%!!! mieux expliquer
+
+\begin{ex}
+  \label{ex:appariements}
+  Entre le schéma source présenté dans le
+  code~\ref{fig:xmlSchemaExSource} et le schéma cible présenté dans le
+  code~\ref{fig:xmlSchemaExCible} les liens suivants peuvent être
+  trouvés par la phase d'appariement:
+  {\tt
+
+  \noindent\begin{tabular}{lll}
+    type & source & cible \\
+    \hline
+    connect(c) & /address     & /tgtAddress \\
+    connect(c) & /address     & /tgtAddress/place \\
+    connect(s) & /address/city & /tgtAddress/place/name \\
+    connect(s) & /address/postCode & /tgtAddress/place/postCode \\
+    connect(s) & /address/street & /tgtAddress/street \\
+    connect(s) & /address/country & /tgtAddress/country 
+  \end{tabular}
+  }
+  \par
+  \noindent Ce sont tous des liens de types $1:1$ signalant que la cible est
+  produite lorsque la source est lue.
+\end{ex}
+
+%!!! Décrire les XSDMappings
+
+\subsection{La génération des traducteurs}
+\label{sec:generation}
+
+La première étape consitait à trouver des appariements entre les
+\noeuds source et cible des schemagraphes extraits des XML
+Schemas source et cible. Cette seconde étape récupère cet ensemble
+de liens, qui ont pu éventuellement être modifiés et validés par un
+intervenant humain, pour générer les traducteurs mettant en \oeuvre
+les adaptateurs identifiés dans la phase de modélisation du flot de
+données.
+
+Comme il a déjà été mentionné, nous avons fait le choix du langage XSLT
+pour supporter ces traductions de données sous forme XML. 
+
+Ce module procède en deux phases. Dans un premier temps, une règle est
+choisie pour chaque \noeud cible. Cette règle doit contenir dans sa
+partie cible le \noeud concerné et doit être la meilleure d'après le
+score associé. La notation $N.rule$ sera utilisée pour nommer la règle
+choisie pour un \noeud $N$. Dans une seconde phase, un parcours en profondeur est effectué sur le
+schemagraphe cible. Pour chaque \nnoeud, un fragment XSLT
+\code{template} est généré en suivant un patron et trois variables
+sont maintenues à jour à
+la manière des grammaires attribuées~\cite{deransart1988agd}.
+Les deux attributs synthétisées $\uparrow\!Select$ et $\uparrow\!Mode$.
+représentent respectivement le chemin relatif courant et l'état dans lequel
+l'interpréteur doit se trouver pour appliquer le \code{template} XSLT.
+L'attribut hérité $\downarrow\!Srcs$ contient l'ensemble des \noeuds
+source sur lesquels l'interpréteur peut être au moment de l'exécution du
+XSLT pour appliquer le \code{template} courant.
+Cette dernière variable permet de créer des chemins relatifs.
+
+Le patron à utiliser pour un \noeud $N$ ainsi que le calcul des attributs dépendent du
+type du lien $N.rule$. Nous réutilisons l'approche de
+Boukottaya~\cite{1096629} mais nous présentons les patrons de
+génération sous une forme quelque peu différente permettant une
+meilleure lecture.
+Chaque patron se présente sous la forme de trois blocd, comme le
+présente les figures~\ref{fig:xsltgen1},~\ref{fig:xsltgen2} et~\ref{fig:xsltgen3}. Le premier bloc définit le nom
+et la condition d'application du patron. Cette condition porte tout le
+temps sur le type de la règle $N.rule.type$ choisie pour $N$. Le
+second bloc définit les modifications effectuées sur les attributs
+héritées et synthétisées. Enfin le troisième bloc contient le patron
+XSLT pour la génération du \code{template}. Ce dernier peut dépendre des
+trois attributs associées aux \nnoeuds.
+
+\begin{figure}
+\begin{grule}{constant}
+\sselect{'.'}  \smode{newFreshMode()} \hsrcs{$\emptyset$}
+\template
+\begin{lstlisting}
+<xsl:template mode=$\uparrow\!Mode$ match='*'> 
+  <xsl:element name=N.name> 
+    N.rule.cstValue 
+  </xsl:element> 
+</xsl:template>
+\end{lstlisting}
+\end{grule}
+  \caption{Patron pour la génération de XSLT d'une règle \code{constant}.}
+  \label{fig:xsltgen1}
+\end{figure}
+
+\begin{figure}
+\begin{grule}{connect(s)}
+\sselect{N.rule.src.path.relative($\downarrow$Srcs)}
+\smode{newFreshMode()} \hsrcs{$\downarrow$Srcs} \template
+\begin{lstlisting}
+<xsl:template mode=$\uparrow\!Mode$ match=N.rule.src.name>
+  <xsl:element name=N.name> 
+    <xsl:value-of select="."/>  
+  </xsl:element> 
+</xsl:template>
+\end{lstlisting}
+\end{grule}
+  \caption{Patron pour la génération de XSLT d'une règle \code{connect} simple.}
+  \label{fig:xsltgen2}
+\end{figure}
+
+\begin{figure}
+\begin{grule}{connect(c)}
+\sselect{N.rule.src.path.relative($\downarrow$Srcs)}
+\smode{newFreshMode()} \hsrcs{\{N.rule.src\}} \template
+\begin{lstlisting}
+<xsl:template mode=$\uparrow\!Mode$
+              match=N.rule.src.name>
+  <xsl:element name=N.name> 
+    for C in N.childs do
+      <xsl:apply-templates mode=C.$\uparrow\!Mode$
+               select=C.$\uparrow\!Select$/> 
+    done 
+  </xsl:element>
+</xsl:template>
+\end{lstlisting}
+\end{grule}
+  \caption{Patron pour la génération de XSLT d'une règle \code{connect} complexe.}
+  \label{fig:xsltgen3}
+\end{figure}
+
+
+\begin{ex}
+  En reprenant les appariements trouvés dans
+  l'exemple~\ref{ex:appariements}, l'algoritme de génération de
+  transformations parcourt le schemagraphe associé au XML Schema cible
+  présenté à la figure~\ref{fig:graphRep1Bis}. Les \noeuds
+  \code{state} et \code{additionnal} sont optionnels et n'ont pas de
+  règles associées. Ils sont donc ignorés. Les
+  figures~\ref{fig:gen:1},~\ref{fig:gen:2},~\ref{fig:gen:3},~\ref{fig:gen:4},~\ref{fig:gen:5},~\ref{fig:gen:6}
+  donnent l'état de parcours du schemagraphe pour chaque \noeud cible ainsi que la feuille
+  XSLT générée.
+\end{ex}
+
+\begin{figure}
+\begin{centering}
+\includegraphics[scale=.7]{schemaGraphBoukStep1}\\
+\textbf{connect(/address, /tgtAddress)}
+\begin{lstlisting}[language=XSLT,mathescape=true]
+<xsl:template mode="mode0" match="address">
+  <xsl:element name="tgtAddress"> 
+    <xsl:apply-templates mode="street.$\uparrow\!Mode$" select="street.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="place.$\uparrow\!Mode$" select="place.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="country.$\uparrow\!Mode$" select="country.$\uparrow\!Select$"/>
+  </xsl:element>
+</xsl:template>
+\end{lstlisting}
+\caption{Première étape de génération XSLT, le \noeud \code{tgtAddress}.}
+\label{fig:gen:1}
+\end{centering}\end{figure}
+
+\begin{figure}\begin{centering}
+\includegraphics[scale=.7]{schemaGraphBoukStep1Bis}\\
+\textbf{connect(/address/street, /tgtAddress/street)}
+\begin{lstlisting}[language=XSLT,mathescape=true]
+<xsl:template mode="mode0" match="address">
+  <xsl:element name="tgtAddress"> 
+    <xsl:apply-templates mode="mode1" select="./street"/>
+    <xsl:apply-templates mode="place.$\uparrow\!Mode$" select="place.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="country.$\uparrow\!Mode$" select="country.$\uparrow\!Select$"/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode1" match="street">
+  <xsl:element name="street"> 
+    <xsl:value-of select="."/>
+  </xsl:element>
+</xsl:template>
+\end{lstlisting}
+\caption{Première étape de génération XSLT, le \noeud \code{street}.}
+\label{fig:gen:2}
+\end{centering}\end{figure}
+
+\begin{figure}\begin{centering}
+\includegraphics[scale=.7]{schemaGraphBoukStep2}\\
+\textbf{connect(/address, /tgtAddress/place)}
+\begin{lstlisting}[language=XSLT,mathescape=true]
+<xsl:template mode="mode0" match="address">
+  <xsl:element name="tgtAddress"> 
+    <xsl:apply-templates mode="mode1" select="./street"/>
+    <xsl:apply-templates mode="mode2" select="."/>
+    <xsl:apply-templates mode="country.$\uparrow\!Mode$" select="country.$\uparrow\!Select$"/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode1" match="street">
+  <xsl:element name="street"> 
+    <xsl:value-of select="."/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode2" match="address">
+  <xsl:element name="place"> 
+    <xsl:apply-templates mode="name.$\uparrow\!Mode$" select="name.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="postCode.$\uparrow\!Mode$" select="postCode.$\uparrow\!Select$"/>
+  </xsl:element>
+</xsl:template>
+\end{lstlisting}
+\caption{Première étape de génération XSLT, le \noeud \code{place}.}
+\label{fig:gen:3}
+\end{centering}\end{figure}
+
+\begin{figure}\begin{centering}
+\includegraphics[scale=.7]{schemaGraphBoukStep3}\\
+\textbf{connect(/address/name, /tgtAddress/place/name)}
+\begin{lstlisting}[language=XSLT,mathescape=true]
+<xsl:template mode="mode0" match="address">
+  <xsl:element name="tgtAddress"> 
+    <xsl:apply-templates mode="mode1" select="./street"/>
+    <xsl:apply-templates mode="mode2" select="."/>
+    <xsl:apply-templates mode="country.$\uparrow\!Mode$" select="country.$\uparrow\!Select$"/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode1" match="street">
+  <xsl:element name="street"> 
+    <xsl:value-of select="."/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode2" match="address">
+  <xsl:element name="placetgtAddress"> 
+    <xsl:apply-templates mode="mode2" select="./city"/>
+    <xsl:apply-templates mode="postCode.$\uparrow\!Mode$" select="postCode.$\uparrow\!Select$"/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode3" match="city">
+  <xsl:element name="name"> 
+    <xsl:value-of select="."/>
+  </xsl:element>
+</xsl:template>
+\end{lstlisting}
+\caption{Première étape de génération XSLT, le \noeud \code{name}.}
+\label{fig:gen:4}
+\end{centering}\end{figure}
+
+\begin{figure}\begin{centering}
+\includegraphics[scale=.7]{schemaGraphBoukStep4}\\
+\textbf{connect(/address/postCode, /tgtAddress/place/postCode)}
+\begin{lstlisting}[language=XSLT,mathescape=true]
+<xsl:template mode="mode0" match="address">
+  <xsl:element name="tgtAddress"> 
+    <xsl:apply-templates mode="mode1" select="./street"/>
+    <xsl:apply-templates mode="mode2" select="."/>
+    <xsl:apply-templates mode="country.$\uparrow\!Mode$" select="country.$\uparrow\!Select$"/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode1" match="street">
+  <xsl:element name="street"> 
+    <xsl:value-of select="."/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode2" match="address">
+  <xsl:element name="placetgtAddress"> 
+    <xsl:apply-templates mode="mode3" select="./city"/>
+    <xsl:apply-templates mode="mode4" select="./postCode"/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode3" match="city">
+  <xsl:element name="name"> 
+    <xsl:value-of select="."/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode4" match="postCode">
+  <xsl:element name="postCode"> 
+    <xsl:value-of select="."/>
+  </xsl:element>
+</xsl:template>
+\end{lstlisting}
+\caption{Première étape de génération XSLT, le \noeud \code{postCode}.}
+\label{fig:gen:5}
+\end{centering}\end{figure}
+
+\begin{figure}\begin{centering}
+\includegraphics[scale=.7]{schemaGraphBoukStep5}\\
+\textbf{connect(/address/country, /tgtAddress/country)}
+\begin{lstlisting}[language=XSLT,mathescape=true]
+<xsl:template mode="mode0" match="address">
+  <xsl:element name="tgtAddress"> 
+    <xsl:apply-templates mode="mode1" select="./street"/>
+    <xsl:apply-templates mode="mode2" select="."/>
+    <xsl:apply-templates mode="mode5" select="./country"/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode1" match="street">
+  <xsl:element name="street"> 
+    <xsl:value-of select="."/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode2" match="address">
+  <xsl:element name="placetgtAddress"> 
+    <xsl:apply-templates mode="mode3" select="./city"/>
+    <xsl:apply-templates mode="mode4" select="./postCode"/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode3" match="city">
+  <xsl:element name="name"> 
+    <xsl:value-of select="."/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode4" match="postCode">
+  <xsl:element name="postCode"> 
+    <xsl:value-of select="."/>
+  </xsl:element>
+</xsl:template>
+
+<xsl:template mode="mode5" match="country">
+  <xsl:element name="country"> 
+    <xsl:value-of select="."/>
+  </xsl:element>
+</xsl:template>
+\end{lstlisting}
+\caption{Première étape de génération XSLT, le \noeud \code{country}.}
+\label{fig:gen:6}
+\end{centering}\end{figure}
+
+\clearpage
+
+\subsection{Une variante pour un projet industriel}
+La solution que nous avons mise en \oeuvre sur la base des travaux de
+Boukottaya a été utilisée dans un module destiné à un prototype
+industriel Orange. Nous avons utilisé une variante où l'analyse à plat des
+\noeuds du schemagraphe ne s'appuie pas sur un dictionnaire mais
+sur des annotations sémantiques SAWSDL, présentées
+dans le chapitre~\ref{sec:contexte} de contexte technologique. La distance entre les
+\noeuds est alors calculée sur la base des travaux de
+Lécué~\cite{conf/ecai/LecueDL08}.
+
+\subsection{Une solution ad-hoc utilisée dans un cadre industriel}
+Que ce soit la version originale ou celle modifiée pour interagir avec
+des solutions sémantiques, l'approche de Boukottaya adoptée et adaptée
+ici reste très ad-hoc
+en ce qui concerne la génération des traducteurs XSLT à partir des
+liens syntaxiques trouvés dans la première phase. Des choix faits lors
+de la génération de XSLT ne sont pas tout le temps justifiés. Par
+exemple lors du parcours en profondeur du schemagraphe cible, si un
+choix de génération de sous-arbre est à effectuer, ce qui arrive lors de
+l'utilisation d'une balise \code{xsl:choice}, l'algorithme
+de génération de XSLT choisit systématiquement la première
+solution. Les sous-arbres optionnels ou les attributs optionnels ne
+sont pas générés.
+Plus essentiel, le procédé de génération de XSLT ne permet pas
+de garantir le bon typage de la production. Ainsi il n'est pas
+possible d'assurer que la transformation générée produit des
+documents XML conformes au XML Schema cible.
+
+Pour remédier à ces limitations nous proposons dans le chapitre
+suivant une approche plus formelle de la génération de
+traducteurs.
+
+%!!! étendre un peu
+
+% \begin{figure}
+%   \begin{center}
+%     \includegraphics[scale=.5]{Cs}
+%     \caption{Semantic and Syntactic Relation.}
+%     \label{fig:sr}
+%   \end{center}
+% \end{figure}
+
+% We outline the structural analysis, that process syntactic links
+% between source and target schemas from semantic information. For
+% more details, we invite the reader to refer to Boukottaya's works.
+
+% -------------------------------------------------------------------------
+
+
+
+%\bibliography{these}

@@ -1,0 +1,16 @@
+digraph G {
+	rankdir=LR;
+	margin=0;
+
+	orderig=true;
+
+	start;
+	p0;
+	pDot[shape=none, label=".\n.\n.", width=0.5];	
+	pn;
+	
+	start->p0->end;
+	start->pDot->end;
+	start->pn->end;
+
+}

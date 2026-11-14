@@ -1,0 +1,480 @@
+\chapter{Annexe de la partie d'expériementation dynamique}
+\section{Services}
+\subsection{Service producteur}
+\label{sec:producer}
+\begin{lstlisting}[language=WSDL]
+<definitions name='producer' xmlns='http://schemas.xmlsoap.org/wsdl/' 
+             xmlns:soap='http://schemas.xmlsoap.org/wsdl/soap/' 
+             xmlns:tns='http://www.example.org/producer/'  
+             targetNamespace='http://www.example.org/producer/'>
+  
+  <types>
+    <schema xmlns='http://www.w3.org/2001/XMLSchema' 
+            elementFormDefault='qualified'>
+      <element name='input'>
+        <complexType>
+          <sequence>
+            <element name='in' type='string'/>
+          </sequence>
+        </complexType>
+      </element>
+      <element name='output'>
+        <complexType>
+          <all>
+            <element name='param2' type='string'/>
+            <element name='param7' type='string'/>
+            <element name='param3' type='string'/>
+            <element name='param6' type='string'/>
+            <element name='param4' type='string'/>
+            <element name='param1'>
+              <complexType>
+                <sequence>
+                  <element name='subParam1' type='string'/>
+                  <element name='subParam2' type='string'/>
+                  <element name='subParam3' type='string'/>
+                  <element name='subParam4' type='string'/>
+                  <element name='subParam5' type='string'/>
+                </sequence>
+              </complexType>
+            </element>
+            <element name='param5' type='string'/>
+          </all>
+        </complexType>
+      </element>
+    </schema>
+  </types>
+  
+  <message name='produceRequest'>
+    <part element='tns:input' name='parameter'/>
+  </message>
+  <message name='produceResponse'>
+    <part element='tns:output' name='parameter'/>
+  </message>
+  
+  <portType name='producer'>
+    <operation name='produce'>
+      <input message='tns:produceRequest'/>
+      <output message='tns:produceResponse'/>
+    </operation>
+  </portType>
+</definitions>
+\end{lstlisting}
+
+\subsection{Service consommateur}
+\label{sec:consumer}
+\begin{lstlisting}[language=WSDL]
+<definitions name='consumer' xmlns='http://schemas.xmlsoap.org/wsdl/' 
+             xmlns:soap='http://schemas.xmlsoap.org/wsdl/soap/' 
+             xmlns:tns='http://www.example.org/consumer/' 
+             targetNamespace='http://www.example.org/consumer/'>
+  
+  <types>
+    <schema xmlns='http://www.w3.org/2001/XMLSchema'
+            elementFormDefault='qualified'>
+
+      <element name='output'>
+        <complexType>
+          <sequence>
+            <element name='out' type='string'/>
+          </sequence>
+        </complexType>
+      </element>
+      
+      <element name='input'>
+        <complexType>
+          <sequence>
+            <element name='param1'>
+              <complexType>
+                <sequence>
+                  <element name='subParam1' type='string'/>
+                  <element name='subParam2' type='string'/>
+                  <element name='subParam3' type='string'/>
+                  <element name='subParam4' type='string'/>
+                  <element name='subParam5' type='string'/>
+                </sequence>
+              </complexType>
+            </element>
+            <element name='param2' type='string'/>
+            <element name='param3' type='string'/>
+            <element name='param4' type='string'/>
+            <element name='param5' type='string'/>
+            <element name='param6' type='string'/>
+            <element name='param7' type='string'/>
+          </sequence>
+        </complexType>
+      </element>
+      
+    </schema>
+    
+  </types>
+  
+  <message name='consumeRequest'>
+    <part element='tns:input' name='parameter'/>
+  </message>
+  <message name='consumeResponse'>
+    <part element='tns:output' name='parameter'/>
+  </message>
+  
+  <portType name='consumer'>
+    <operation name='consume'>
+      <input message='tns:consumeRequest'/>
+      <output message='tns:consumeResponse'/>
+    </operation>
+  </portType>
+</definitions>
+\end{lstlisting}
+
+
+\subsection{Composition}
+\label{sec:composition}
+\begin{lstlisting}[language=BPEL]
+<process name='test' targetNamespace='http://www.example.org/test/'>
+    
+  <import importType='http://schemas.xmlsoap.org/wsdl/' 
+          namespace='http://www.example.org/producer/'/>
+  <import importType='http://schemas.xmlsoap.org/wsdl/' 
+          namespace='http://www.example.org/consumer/'/>
+
+  <partnerLinks>
+    <partnerLink name='producerPL' partnerRole='producer'
+                 partnerLinkType='producerns:producerPLT'/>
+    <partnerLink name='consumerPL' partnerRole='consumer'
+                 partnerLinkType='consumerns:consumerPLT'/>
+
+    <partnerLink name='testPL' myRole='testProvider' 
+                 partnerLinkType='testns:testProviderPLT'/>
+  </partnerLinks>
+  
+  <variables>
+    <variable name='consumerInput' 
+              messageType='consumerns:consumeRequest'/>
+    <variable name='producerInput' 
+              messageType='producerns:produceRequest' />
+    <variable name='consumerOutput' 
+              messageType='consumerns:consumeResponse'/>
+    <variable name='producerOutput' 
+              messageType='producerns:produceResponse' />    
+  </variables>
+  
+  <sequence>
+    <receive createInstance='yes' operation='test' 
+             partnerLink='testPL' portType='testns:test' 
+             variable='producerInput'/>
+        
+    <invoke portType='producerns:producer' operation='produce' 
+            inputVariable='producerInput' partnerLink='producerPL'
+            outputVariable='producerOutput'/>
+                    
+    <assign>
+      <copy>
+        <from>
+          bpel:doXslTransform('xsl/adapt.xsl', \$producerOutput.parameter)
+        </from>
+        <to part='parameter' variable='consumerInput'/>
+      </copy>
+    </assign>
+    
+    <invoke portType='consumerns:consumer' operation='consume'
+            inputVariable='consumerInput' partnerLink='consumerPL'   
+            outputVariable='consumerOutput'/>
+  
+    <reply operation='test' partnerLink='testPL' 
+           portType='testns:test' variable='consumerOutput'/>
+  
+  </sequence>
+</process>
+\end{lstlisting}
+
+\section{Adaptation}
+\label{sec:adapt1}
+\begin{lstlisting}[language=XSLT]
+<xsl:stylesheet xmlns:ns1='http://www.example.org/consumer/'
+  xmlns:ns2='http://www.example.org/producer/' 
+  xmlns:transform='http://www.w3.org/1999/XSL/Transform'
+  version='1'>
+  <xsl:output encoding='UTF-8' indent='yes'
+    method='xml' version='1.0' />
+  <xsl:template match='*' mode='mode0'>
+    <xsl:element name='input'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:apply-templates mode='mode1'
+        select='.' />
+      <xsl:apply-templates mode='mode7'
+        select='/ns2:output/ns2:param2' />
+      <xsl:apply-templates mode='mode8'
+        select='/ns2:output/ns2:param3' />
+      <xsl:apply-templates mode='mode9'
+        select='/ns2:output/ns2:param5' />
+      <xsl:apply-templates mode='mode10'
+        select='/ns2:output/ns2:param5' />
+      <xsl:apply-templates mode='mode11'
+        select='/ns2:output/ns2:param6' />
+      <xsl:apply-templates mode='mode12'
+        select='/ns2:output/ns2:param7' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='*' mode='mode1'>
+    <xsl:element name='param1'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:apply-templates mode='mode2'
+        select='/ns2:output/ns2:param1/ns2:subParam1' />
+      <xsl:apply-templates mode='mode3'
+        select='/ns2:output/ns2:param1/ns2:subParam2' />
+      <xsl:apply-templates mode='mode4'
+        select='/ns2:output/ns2:param1/ns2:subParam3' />
+      <xsl:apply-templates mode='mode5'
+        select='/ns2:output/ns2:param1/ns2:subParam4' />
+      <xsl:apply-templates mode='mode6'
+        select='/ns2:output/ns2:param1/ns2:subParam5' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='ns2:subParam1' mode='mode2'>
+    <xsl:element name='subParam1'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:value-of select='.' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='ns2:subParam2' mode='mode3'>
+    <xsl:element name='subParam2'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:value-of select='.' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='ns2:subParam3' mode='mode4'>
+    <xsl:element name='subParam3'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:value-of select='.' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='ns2:subParam4' mode='mode5'>
+    <xsl:element name='subParam4'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:value-of select='.' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='ns2:subParam5' mode='mode6'>
+    <xsl:element name='subParam5'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:value-of select='.' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='ns2:param2' mode='mode7'>
+    <xsl:element name='param2'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:value-of select='.' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='ns2:param3' mode='mode8'>
+    <xsl:element name='param3'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:value-of select='.' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='ns2:param5' mode='mode9'>
+    <xsl:element name='param4'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:value-of select='.' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='ns2:param5' mode='mode10'>
+    <xsl:element name='param5'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:value-of select='.' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='ns2:param6' mode='mode11'>
+    <xsl:element name='param6'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:value-of select='.' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='ns2:param7' mode='mode12'>
+    <xsl:element name='param7'
+      namespace='http://www.example.org/consumer/'>
+      <xsl:value-of select='.' />
+    </xsl:element>
+  </xsl:template>
+  <xsl:template match='/'>
+    <xsl:apply-templates mode='mode0'
+      select='.' />
+  </xsl:template>
+</xsl:stylesheet>
+\end{lstlisting}
+
+\section{Composition avec extension}
+\label{sec:compExt}
+\begin{lstlisting}[language=BPEL]
+<?xml version="1.0" encoding="ASCII"?>
+<process
+    xmlns="http://docs.oasis-open.org/wsbpel/2.0/process/executable" 
+    xmlns:producerns="http://www.example.org/producer/"
+    xmlns:consumerns="http://www.example.org/consumer/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:bpel="http://docs.oasis-open.org/wsbpel/2.0/process/executable"
+    xmlns:testns="http://www.example.org/test/"
+    xmlns:userns="http://www.yienyien.net/adapt/"
+    xmlns:ext="http://www.activebpel.org/bpel/extension"
+    exitOnStandardFault="no"
+    name="test" 
+    targetNamespace="http://www.example.org/test/">
+    
+  <import importType="http://schemas.xmlsoap.org/wsdl/" 
+          namespace="http://www.example.org/producer/"/>
+  <import importType="http://schemas.xmlsoap.org/wsdl/" 
+          namespace="http://www.example.org/consumer/"/>
+  <import importType="http://schemas.xmlsoap.org/wsdl/" 
+          namespace="http://www.example.org/test/"/>
+  
+   <extensions>
+      <extension namespace="http://www.yienyien.net/adapt/" mustUnderstand="yes" />
+   </extensions>
+
+  <partnerLinks>
+    <partnerLink name="producerPL" partnerLinkType="producerns:producerPLT"
+        partnerRole="producer"/>
+    <partnerLink name="consumerPL" partnerLinkType="consumerns:consumerPLT"
+        partnerRole="consumer"/>
+
+    <partnerLink myRole="testProvider" 
+      name="testPL" 
+      partnerLinkType="testns:testProviderPLT"/>
+
+  </partnerLinks>
+  
+  <variables>
+  <variable messageType="consumerns:consumeRequest" name="consumerInput"/>
+  <variable messageType="producerns:produceRequest" name="producerInput"/>
+  <variable messageType="consumerns:consumeResponse" name="consumerOutput"/>
+  <variable messageType="producerns:produceResponse" name="producerOutput"/>
+  </variables>
+  
+  <sequence>
+    <receive createInstance="yes" operation="test" partnerLink="testPL"
+        portType="testns:test" variable="producerInput"/>
+        
+    <invoke inputVariable="producerInput" operation="produce" outputVariable="producerOutput"
+            partnerLink="producerPL" portType="producerns:producer"/>
+            
+    <extensionActivity>
+      <userns:adapt fromVariable="producerOutput" fromPart="parameter"
+              toVariable="consumerInput" toPart="parameter"/>
+    </extensionActivity>
+    
+    <invoke inputVariable="consumerInput" operation="consume" outputVariable="consumerOutput"
+            partnerLink="consumerPL" portType="consumerns:consumer"/>
+  
+    <reply operation="test" partnerLink="testPL" portType="testns:test"
+          variable="consumerOutput"/>
+  
+  </sequence>
+</process>
+\end{lstlisting}
+
+
+\section{Module d'optimisation}
+\label{sec:optim}
+\begin{lstlisting}[language=java]
+public interface BusinessProcessEvolution {
+	/**
+	 * Initialize the evolution with precalculed distance.
+	 * 
+	 * @param uri
+	 */
+	public void loadOfflineData(URI uri);
+
+	/**
+	 * Set a business process
+	 * 
+	 * @param bp is the business process
+	 */
+	public void setBusinessProcess(HyperGraph bp);
+
+	/**
+	 * Get the current business process
+	 * 
+	 * @param bp
+	 * @return the current business process
+	 */
+	public HyperGraph getBusinessProcess();
+
+	/**
+	 * Remove a service from the available list for an activity
+	 * 
+	 * @param service the service to remove
+	 * @param activity
+	 * @throws EvolutionException
+	 */
+	public void removeService(Operation service, Vertex activity)
+			throws EvolutionException;
+
+	/**
+	 * Remove a service from all the available list
+	 * 
+	 * @param service is the service to remove
+	 * @throws EvolutionException
+	 */
+	public void removeService(Operation service) throws EvolutionException;
+
+	/**
+	 * Add a service in the available list for an activity
+	 * 
+	 * @param service is the service to add
+	 * @param activity
+	 * @throws EvolutionException
+	 */
+	public void addService(Operation service, Vertex activity)
+			throws EvolutionException;
+
+	/**
+	 * Add a service in all the available list
+	 * 
+	 * @param service
+	 * @throws EvolutionException
+	 */
+	public void addService(Operation service) throws EvolutionException;
+
+	/**
+	 * Add many services in different available lists
+	 * 
+	 * @param map
+	 * @throws EvolutionException
+	 */
+	public void addServices(Map<Vertex, List<Operation>> map)
+			throws EvolutionException;
+
+	/**
+	 * Replace many services
+	 * 
+	 * @param map
+	 * @throws EvolutionException
+	 */
+	public void loadServices(Map<Vertex, List<Operation>> map)
+			throws EvolutionException;
+
+	/**
+	 * Remove all the services
+	 */
+	public void clear();
+
+	/**
+	 * Proceed to a local optimization for an activity
+	 * 
+	 * @param activity
+	 */
+	public void repare(Vertex activity);
+
+	/**
+	 * Proceed to a global optimization for the business process
+	 */
+	public void repare();
+
+	/**
+	 * Get the best service for the activity
+	 * 
+	 * @param activity
+	 * @return the best service for the activity
+	 */
+	public Operation getBestService(Vertex activity);
+
+}
+\end{lstlisting}

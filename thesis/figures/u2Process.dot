@@ -1,0 +1,17 @@
+digraph G {
+	rankdir=LR;
+	margin=0;
+	orderig=true;
+
+	start;
+	p0Dot[shape=none, label="...", width=0.5];	
+	p1Dot[shape=none, label="...", width=0.5];	
+	p2Dot[shape=none, label="...", width=0.5];	
+	p3Dot[shape=none, label="...", width=0.5];	
+
+	start->p00->p0Dot->p0n->end;
+	start->p10->p1Dot->p1n->end;
+	start->p20->p2Dot->p2n->end;
+	start->p30->p3Dot->p3n->end;
+
+}

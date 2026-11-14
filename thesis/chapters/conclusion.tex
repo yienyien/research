@@ -1,0 +1,132 @@
+\chapter{Conclusion et perspectives}
+\ochap{L}{a} motivation première des travaux présenté dans cette thèse
+est l'obtention d'une composition de services exécutable à partir
+d'une description de processus métier abstrait.
+Pour cela nous avons procédé à une intégration verticale de solutions
+innovantes adaptées d'autres domaines ou nouvelles et détaillées dans
+ce manuscrit. Nous avons apporté un soin particulier à la mise en
+\oeuvre technique en fournissant un prototype intégrateur. De plus
+nous avons collaboré au sein du groupe Orange avec différents
+intervenants adaptant nos solutions à une utilisation industrielle.
+
+
+\paragraph{Contributions}
+Nous résumons par la suite les différentes contributions qui nous a
+été amené à faire pour remplir nos objectifs.
+\begin{enumerate}
+  \item \emph{Pour compléter le modèle d'analyse métier}, nous avons
+    dans un premier temps défini un modèle de flot de
+    données plus complet que celui offert par les langages tels que
+    BPMN. Ce modèle nous permet d'identifier les futurs emplacements
+    pour des transformations de données que nous appelons
+    adaptateurs. De plus, il permet de générer les copies de variables
+    nécessaires à l'exécution de la composition de services écrite en
+    BPEL.
+  \item \emph{Pour s'assurer, à priori, que les approches s'appuyant sur
+      la structure des données est envisageable dans le domaine des
+      services Web}, nous avons étudié empiriquement à l'aide de
+    plusieurs métriques
+    un ensemble de XML Schema provenant de services Web et nous avons
+    comparé ces résultats à ceux obtenus sur un ensemble général
+    provenant de diverses sources. Nous avons, de cette manière, validé
+    la possibilité d'appliquer des techniques structurelles sur les
+    données.
+  \item \emph{Pour mettre en \oeuvre le processus métier}, nous avons posé le
+    problème de sélection de services comme un problème
+    d'optimisation. Nous avons exposé un critère nouveau 
+    d'optimisation qui n'existe pas dans l'état de l'art actuel. Ce dernier
+    repose sur la compatibilité des types requis et fournis 
+    des services qui réalisent une activité. Le but est de choisir les
+    services qui s'intègrent le plus simplement dans la
+    composition. Nous avons proposé un algorithme performant hybride
+    utilisant une approche branch and bound ainsi que la programmation
+    dynamique.
+  \item \emph{Pour intégrer les services sélectionnés}, nous avons
+    adapté une solution de découverte d'appariement entre schémas XML
+    provenant du monde des bases de données hétérogènes et
+    réparties. Cette solution ne comblant pas toutes nos attentes,
+    particulièrement en ce qui concerne le bon typage, nous avons
+    proposé une nouvelles approche reposant sur des bases formelles
+    des automates d'arbres. 
+  \item \emph{Pour proposer une solution bout-en-bout}, nous avons
+    intégré ces différentes contributions dans un prototype utilisant
+    l'ingénierie des modèles et la plate-forme Eclipse. Pour cela nous
+    avons définis les modèles pour chaque préoccupations de la
+    génération de composition de services. Nous avons mis en place une
+    chaîne de production modulable et extensible sur laquelle se
+    branche les différentes solutions présenté précédemment. Nous
+    avons de plus adapté une solution de structuration des processus
+    non-structurés au domaine de l'ingénierie des modèles.
+  \item \emph{Pour un passge futur à une solution dynamique}, nous
+    avons testé nos solutions à l'exécution en comparant leurs
+    performances à celles des exécutions de compositions. Les résultats
+    nous ont permis d'en déduire la possibilité d'intégrer nos modules
+    dans des moteurs d'orchestration de services, ce que nous avons
+    fait avec le moteur ActiveBPEL.
+\end{enumerate}
+
+\paragraph{Perspectives à court terme} Nous avons choisi une approche
+orientée modèle mais nous avons mis en
+\oeuvre l'ensemble des traitements sur les modèles en langage de
+programmation généraliste Java. Nous ne pouvons assurer simplement de cette
+manière la cohérence du processus métier abstrait avec la composition
+de services lorsque cette dernière est modifiée directement. Nous avons
+actuellement que la génération dans un seul sens: du modèle abstrait
+vers la réalisation concrète. Or il serait beaucoup plus intéressant
+d'accepter la modification du document BPEL et de répercuter ces
+modifications aux niveau du BPMN par exemple. Ce genre de propriétés
+peut être offerte par des langages de transformation de modèle tel que
+QVT~\cite{qvt_final_adopted_specification}.
+
+Les solutions formelles de génération de traducteurs de XML Schéma
+présentées dans le chapitre~\ref{sec:typeGen} n'ont pas encore été
+entièrement réalisées. Un premier moteur d'inférence a été programmé
+en Java, ce dernier permet de créer des arbres d'induction. 
+La partie production et génération de programme XSLT n'est pas encore
+opérationnelle. Enfin il faut intégrer cette solution à ProcessShop qui
+met en \oeuvre actuellement que la solution adaptée des travaux de
+Boukottaya.
+
+Pour valider notre solution il nous faudra alors comparer les
+résultats que ce soit en termes de temps d'exécution pour un passage en
+dynamique mais aussi en qualité du traducteur généré. Pour cela il
+faut définir des critères de qualité et obtenir un corpus annoté pour
+évaluer des mesures classiques tel que la précision ou le rappel.
+
+Enfin ProcessShop doit être maintenue à jour et préparé pour une
+utilisation plus poussée passant d'un prototype de thèse à une version
+utilisable dans un cadre industriel.
+
+\paragraph{Perspectives à long terme}
+\emph{Les traducteurs} générables par notre nouvelle solution ne couvrent pas
+l'ensemble des traducteurs nécessaires dans un cadre réaliste. Nous
+avons identifiés dans le chapitre concerné~\ref{sec:typeGen} ces
+limitations. Il faut donc enrichir notre solution pour palier à ces
+limitations. 
+Cette solution est un cadre formel, l'ensemble de règles proposés
+dans le chapitre n'est qu'un ensemble parmi d'autres. Il serait
+envisageable \emph{d'apprendre} ces règles à partir de transformations
+faites par un humain, enrichissant ainsi le système à base de règles.
+
+\emph{La solution dynamique} n'est pour l'instant qu'une 
+étude de faisabilité. Les premières expérimentations sont
+encourageantes et nous pousse à offrir une solution plus complète. Le
+choix d'un autre moteur d'orchestration offrant une extensibilité plus
+aisée se basant sur des greffons serait un plus. De nouvelles
+expériences incluant la nouvelle solution de génération d'adaptateurs
+doivent être aussi effectuées.
+De plus, il se dessine les esquisses d'une solution de gestion de
+processus métier auto-régulée. Des briques pour de l'auto-réparation, de
+l'auto-optimisation et l'auto-configuration sont posées. Mais la
+boucle de décision associée à ces modules reste entièrement à
+définir. Actuellement les décisions telles que le choix d'un nouveau
+service et l'optimisation locale ou globale ne sont décidées que par
+l'intervention humaine. Par la suite, elles pourront être prises par
+une boucle de décision supervisant l'exécution des compositions et
+décidant d'agir lors de changement comme des pannes.
+
+\emph{ProcessShop} reste à l'état embryonnaire. Même s'il a été pensé
+pour traiter des formats différents, il n'accepte actuellement que des
+processus métier au format BPMN et produit seulement du BPEL. Au
+minimum, les diagrammes d'activités d'UML doivent être intégrés dans
+ce prototype pour envisager une utilisation dans des domaines variés.

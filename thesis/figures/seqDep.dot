@@ -1,0 +1,5 @@
+digraph G{
+	rankdir=LR;
+	margin=0;
+	p0->p1->p2->p3;
+}

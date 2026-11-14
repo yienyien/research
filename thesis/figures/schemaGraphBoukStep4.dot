@@ -1,0 +1,22 @@
+digraph G {
+	margin=0;
+	ordering=out;
+	
+	node[shape=record, fillcolor=lightgrey];
+	{ rank=same; street; place; country}
+	
+	tgtAddress[label="tgtAddress | select=./address \n mode=mode0 \n scrs=/"];
+	street[label="street | select=./street \n mode=mode1 \n scrs=/address/street"];
+	place[label="place | select=. \n mode=mode2 \n scrs=/address"];
+	name[label="name | select=./city \n mode=mode3 \n scrs=/address"];
+	postCode[style="filled,bold", label="postCode | select=./postCode \n mode=mode4 \n scrs=/address"];
+	country[label="country | select= \n mode= \n scrs="];
+
+	tgtAddress->street;
+	tgtAddress->place;
+	tgtAddress->country;
+
+	place->name;
+	place->postCode;
+
+}

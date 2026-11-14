@@ -1,0 +1,1261 @@
+%\bibliographystyle{alpha}
+\chapter{Contexte technologique}
+\label{sec:contexte}
+\minitoc
+
+\ochap{N}{os travaux} se situent à la croisée des chemins de nombreux
+modèles, technologies, et formalismes. Il est nécessaire
+d'être familiarisé avec le vocabulaire et les concepts sous-jacents
+avant de présenter les solutions que nous avons développé.  Pour
+chaque domaine nous précisons les termes utilisés en proposant des
+définitions, et en donnant éventuellement les synonymes communément
+utilisés. Puis nous détaillons quelques technologies connexes au
+domaine étudié.
+Ce chapitre n'est pas un état de
+l'art scientifique et ne vise donc pas à identifier les meilleurs
+choix mais plutôt à présenter les contraintes technologiques imposées par le
+caractère industriel de notre recherche.
+
+Pour illustrer la présentation de ces prérequis, nous allons
+tout d'abord décrire un cas d'utilisation dans la
+section~\ref{sec:utp} permettant d'inscrire ces technologies dans le
+concret. Cet exemple est décliné en quatre scénarios qui nous
+servirons dans tout le reste du manuscrit à éclairer notre
+discours. 
+Une fois le cas d'utilisation décrit, nous montrons l'ensemble des
+technologies permettant de le définir et de le mettre en \oeuvre sur
+une plate-forme SOA. Nous explorons ainsi dans un premier temps dans la
+section~\ref{sec:bp} les \emph{processus métier} qui permettent de
+fournir un support pour l'analyse des compositions de services. Puis
+nous voyons dans la section~\ref{sec:soa} la plate-forme cible,
+autrement dit les \emph{architectures orientées services} avec un focus
+particulier sur la technologie Service Web. Nous voyons que toutes
+ces normes et technologies font un usage intensif d'\emph{XML}, de
+plus ce méta-langage est au coeur d'une de nos contributions
+(section~\ref{sec:genadapt}), nous revoyons donc dans la
+section~\ref{sec:xml} les concepts pertinents d'XML, de la définition de
+sous-langage et de la transformation de documents.
+% Notre but était de nous appuyer
+% sur des \emph{formalismes mathématiques} solides pour proposer un
+% approche sûre et innovante, nous introduisons les prérequis en terme
+% de notation et de modélisations de base dans la
+% section~\ref{sec:tautomata}. Enfin nous avons adopté une approche
+% d'intégration verticale, nous avons donc assez naturellement utilisé
+% l'approche \emph{ingénierie des modèle} ou IDM pour la mise en \oeuvre
+% de l'ensemble des propositions, nous rappelons donc en
+% section~\ref{sec:idm} les bases de cette approche.
+
+\section{Un cas d'utilisation intéressant : UTP}
+\label{sec:utp}
+Nous allons maintenant définir un cas d'utilisation pour
+nos solutions qui servira de fil conducteur tout au long de ce
+manuscrit.
+<<Urban Trip Planner>>, ou UTP par la suite, a été défini par Fabien
+Baligand~\cite{fab2007} pour illustrer
+l'utilisation de sa plate-forme gérant la qualité de service sur les
+compositions de services. Depuis il a été réutilisé notamment dans le
+cadre du projet RNTL FAROS~\cite{faros12}. Dans le cadre de cette thèse, afin
+d'illustrer l'ensemble de nos contributions, nous avons modifié l'UTP
+original en rajoutant quelques fonctionnalités.
+
+\subsection{Description}
+Le processus métier UTP fournit à un utilisateur de téléphone mobile en
+environnement urbain un service lui permettant de se rendre à une
+destination choisie. Ce service est décomposé en sept
+activités métier: la localisation du l'utilisateur, la recherche du
+contact dans l'annuaire, le calcul de l'itinéraire en
+transport en commun, le calcul de l'itinéraire pédestre, la création
+d'un texto de réponse, ou d'un texto d'erreur et finalement l'envoi
+de texto.
+Le déroulement du processus métier est le suivant: une requête
+d'un client est constituée d'un numéro identifiant son mobile ainsi que
+le nom de la destination, une fois reçues par l'application  ces
+informations sont respectivement envoyées en parallèle d'une part au
+service de localisation qui retourne la position actuelle du client et
+d'autre part au service d'annuaire téléphonique qui retourne
+l'adresse de la destination. Ces deux informations sont agrégées pour
+être transmises au service de transport urbain calculant l'itinéraire
+complet en transport en commun et renvoyant celui-ci avec l'adresse
+de la dernière station. Cette dernière position ainsi que l'adresse de la
+destination finale sont ensuite associées pour être transmises à un
+service de cartographie calculant la carte du parcours pédestre
+restant à faire pour le client. L'itinéraire ainsi que la carte sont
+finalement agrégés pour être envoyé par texto à l'utilisateur. Si la
+destination n'est pas trouvée par l'annuaire, le service compose un
+texto d'erreur et le renvoie au client.
+Pour certains exemples nous n'utilisons qu'une version simplifiée du
+processus ou le traitement des erreurs n'est pas effectué.
+Nous voyons par la suite plusieurs façons d'exprimer ce processus
+métier avec différentes normes existantes. 
+
+Nous allons maintenant décrire plusieurs scénarios qui mettront en
+valeur nos contributions en déclinant ce cas d'utilisation sous
+plusieurs angles.
+
+\subsection{Scenarios}
+
+\paragraph{La mise en \oeuvre}
+Nous avons décrit un processus métier, c'est-à-dire une vue abstraite
+d'une tâche à accomplir divisé en tâches plus petites. En aucun cas nous
+avons défini une composition de services effective. Il y a donc un
+travail de mise en \oeuvre à effectuer pour concrétiser ce processus
+métier sur une architecture orientée services. Cette application
+produite à partir d'UTP sera nommée SmartUTP. L'ingénieur chargé de ce
+travail aura à choisir les services pour chaque activité, écrire le
+programme associé qui comportera les appels de services ainsi que
+les manipulations de données.
+
+Considérons pour l'instant que SmartUTP existe, et voyons quelques
+scénarios d'utilisation s'intéressant à un chercheur nommé Paul qui
+cherche à se rendre à une conférence et qui va utiliser SmartUTP 
+pour se simplifier la vie.
+
+\paragraph{L'utilisation nominale}
+Paul quitte son domicile pour se rendre à l'aéroport. Il remplit le
+champ ``destination'' de l'application SmartUTP avec le nom de
+l'aéroport désiré et la porte d'embarquement. La couche haute de
+l'application rajoute automatiquement l'identifiant du mobile de Paul
+et envoie le tout à la composition de services. Dans le cas nominal,
+tous les services sont disponibles. La composition de services peut donc
+immédiatement s'exécuter et produire l'itinéraire ainsi que la carte
+pour se rendre à la porte d'embarquement. Nous nous trouvons dans un
+cas statique, les travaux d'intégration et de sélection des services
+ont déjà été effectués lors de la mise en \noeuvre. De plus les
+services sont pérennes, ils sont tous disponibles lors de l'exécution.
+
+\paragraph{Découverte dans un environnement <<intelligent>>}
+Paul prend l'avion et arrive à destination. Il désire une nouvelle
+fois utiliser SmartUTP pour trouver son hôtel. Actuellement, sa
+version de SmartUTP a été pensée et développée pour s'exécuter à
+Paris, en utilisant les services de transports en commun
+parisiens. SmartUTP ne connait donc pas à priori les services
+étrangers. Heureusement pour Paul son mobile est en mesure de
+découvrir de nouveaux services et Paul se trouve dans une ville offrant
+un environnement <<intelligent>>.
+Il entre le nom de l'hôtel, SmartUTP questionne alors la plate-forme
+de découverte de services pour découvrir les services de transport en
+commun. SmartUTP doit, une fois ceux-ci trouvés, mais avant l'exécution,
+choisir un de ces services et l'intégrer dans la composition existante. Une fois
+ces étapes franchies, le programme peut lancer la nouvelle composition
+utilisant le nouveau service local. Ce scénario se déroule dans un
+monde ouvert ou des services peuvent venir s'ajouter et ne sont pas
+connus au préalable.
+
+\paragraph{Réparation}
+Finalement, Paul revient à Paris. Arrivé à l'aéroport il décide encore
+une fois d'utiliser SmartUTP pour revenir chez lui. Seulement le
+service habituellement utilisé pour tracer l'itinéraire pédestre
+n'est plus disponible suite à une panne. Le système détecte la panne
+et en informe SmartUTP qui se charge de retrouver un service connu. 
+Il cherche parmi un ensemble de services qui ont été référencés lors de
+la mise en \oeuvre et qui ne sont donc pas découvert à l'exécution
+mais connu depuis longtemps. SmartUTP remplace alors l'appel au
+service défectueux par un appel au service de rechange, l'intègre à la
+composition qui peut alors s'exécuter sans incident. Ce scénario peut se
+dérouler dans un monde fermé, tous les services étant connus avant
+l'exécution.
+
+\section{Les processus métier}
+\label{sec:bp}
+  
+Nous avons décrit UTP en langage naturel et avons affirmé que
+celui-ci était un processus métier. Nous allons voir dans cette
+section plus précisément ce qu'est un processus métier et les
+différents formalismes de modélisation permettant d'éviter des
+descriptions lourdes et approximative en langage naturel.
+
+Les processus métier sont connus sous plusieurs dénominations. Ainsi on peut les
+retrouver sous les termes de processus d'affaire, procédures
+d'entreprise ou encore procédés.
+Nous allons partir de la définition
+suivante~\cite{Johansson93} pour préciser ce qu'est un processus métier.
+% \begin{definition}{Business Process}
+%     A set of linked activities that take an input and transform
+%     it to create an output. Ideally, the transformation that occurs in
+%     the process should add value to the input and create an output
+%     that is more useful and effective to the recipient either upstream
+%     or downstream.
+%   \end{definition}
+\begin{definition}[Processus métier]
+  Un processus métier est un ensemble d'activités liées qui prend
+  une entrée et la transforme en une sortie. Idéalement, la
+  transformation qui s'effectue durant le processus doit créer de la
+  valeur ajoutée par rapport à l'entrée et produire une sortie qui est plus
+  utile et/ou efficace au bénéficiaire.
+\end{definition}
+Dans notre travail nous nous réduisons à une sous-partie des
+processus métier décrit par cette définition, à savoir les procédés
+informatisés. L'entrée et la sortie du processus
+sont des données informatiques et les activités sont des
+programmes.
+Nous précisons donc cette définition en adoptant une vision plus
+programmatique. 
+\begin{itemize}
+\item Ainsi, un processus métier est constitué d'un flot de contrôle: c'est un ensemble de dépendances imposant
+  un ordre chronologique sur l'exécution des activités. 
+\item Le processus contient également un flot de données: c'est un ensemble de relations entre les
+  activités indiquant le sens de circulation de l'information.
+\item Et finalement l'ensemble des activités est supporté par des participants.
+\end{itemize}
+
+Ils permettent de représenter de manière naturelle la décomposition
+d'un travail sur les données en étapes distinctes en exposant la
+logique contrôlant l'exécution de ces étapes.
+
+Ce sont des modèles d'analyse~\cite{softwareEngineering}, c'est-à-dire d'un haut niveau
+d'abstration permettant de réfléchir et communiquer sur le travail à
+effectuer lors de l'étape d'analyse. Ils se présentent généralement
+sous une forme graphique.
+Nous allons maintenant étudier les différentes normes
+permettant d'exprimer un processus métier et nous les appliquons
+sur l'exemple d'UTP.
+  
+
+% Nous étudions les normes disponibles pour définir un processus
+% métier sous les critères de
+% \begin{itemize}
+% \item structuré en bloc ou en graphe.
+% \end{itemize}
+% Description de ce qu'est un workflow:\cite{Sadiq1999}.
+\subsection{BPMN}
+BPMN~\cite{BPMN} est une norme graphique, la figure~\ref{fig:utp.bpmn} présente
+l'exemple d'UTP modélisé dans un diagramme conforme à cette norme.
+Elle est simple d'emploi, elle permet d'exprimer facilement des
+processus. Elle est largement adoptée dans le monde des processus métier.
+La norme donne
+une description des éléments graphiques pouvant intervenir dans un
+diagramme et liste les contraintes de construction définissant un
+processus bien formé. La sémantique des notations graphiques est
+exprimé en anglais.
+\begin{sidewaysfigure}
+  \includegraphics[width=1.\linewidth]{utp_bpmn}
+  \caption{UTP en BPMN.}
+  \label{fig:utp.bpmn}
+  \begin{minipage}{.5\linewidth}
+  \includegraphics[width=1.\linewidth]{controlflow_bpmn}
+  \end{minipage}
+  \begin{minipage}{.5\linewidth}
+  \includegraphics[width=1.\linewidth]{dataflow_bpmn}
+  \end{minipage}
+  \caption{Contrôle et données dans BPMN.}
+  \label{fig:cdflow.bpmn}
+\end{sidewaysfigure}
+
+La figure~\ref{fig:cdflow.bpmn} montre les éléments de base permettant
+de construire le flot de contrôle puis le flot de données.
+%\begin{sidewaysfigure}
+%\end{sidewaysfigure}
+BPMN se focalise sur le flot de contrôle ainsi que sur le flot de
+messages (échange des messages entre les participants) qui ne
+constitue qu'une partie du flot de données. La description des
+données elle-mêmes est réduite et la sémantique associée reste encore à
+éclaircir~\cite{otm/2007-1}
+
+\subsection{Diagrammes d'activités}
+Les diagrammes d'activités forment l'un des treize diagrammes
+d'UML. Ils font partie des diagrammes dit comportementaux qui
+décrivent le comportement du système modélisé. La
+figure~\ref{fig:utp.uml} présente l'exemple UTP sous la forme d'un
+diagramme d'activité.
+\begin{sidewaysfigure}
+  \includegraphics[width=1.\linewidth]{utp_uml}
+  \caption{UTP en diagramme d'activité UML.}
+  \label{fig:utp.uml}
+  \begin{minipage}{.5\linewidth}
+    \includegraphics[scale=.4]{controlflow_uml}
+  \end{minipage}
+  \begin{minipage}{.5\linewidth}
+  \includegraphics[scale=.4]{dataflow_uml}
+  \end{minipage}
+  \caption{Contrôle et données dans UML.}
+  \label{fig:cdflow.uml}
+\end{sidewaysfigure}
+Comme nous pouvons remarquer, l'aspect visuel est très proche des
+diagrammes BPMN. La figure~\ref{fig:cdflow.uml} présente les éléments
+constituant le flot de contrôle puis ceux intervenant dans le flot de
+données. Nous pouvons citer~\cite{UMLBPMN} pour une étude des
+similitudes et différences des deux normes.
+
+La sémantique des processus est également exprimée en anglais.
+%différence avec BPMN
+Malgré les similitudes avec les descriptions BPMN, les deux modéles ne
+sont pas identiques, BPMN est centré sur le processus. UML est centré
+sur les objets du système. Un des grand avantages des diagrammes
+d'activités est qu'ils peuvent faire référence à d'autre modèles d'UML,
+comme par exemple un diagramme de classe pour modéliser les
+données. 
+
+\subsection{D'autres normes  moins courantes}
+\paragraph{YAWL} pour Yet Another Workflow Language~\cite{journals/is/AalstH05} 
+est un langage de flot de travail. La figure~\ref{fig:utp.yawl} présente une
+modélisation graphique d'UTP en YAWL. Une partie de la modélisation
+n'est pas graphique, ainsi l'ensemble du flot de données n'est pas
+visible mais bien présent.
+\begin{sidewaysfigure}
+  \includegraphics[width=1.\linewidth]{utp_yawl}
+  \caption{UTP en diagramme YAWL.}
+  \label{fig:utp.yawl}
+  \includegraphics[scale=.5]{controlflow_yawl}
+  \caption{\'Eléments du flot de contrôle de YAWL.}
+  \label{fig:control.yawl}
+\end{sidewaysfigure}
+Le flot de contrôle d'un processus est construit grâce à un ensemble
+d'élément présenté dans la figure~\ref{fig:control.yawl}.
+C'est un langage qui vient d'une étude fine des besoins et des
+pratiques du domaine des processus métier. Les auteurs ont identifiés
+un ensemble de patrons récurrents et utiles dans la modélisation métier
+des processus~\cite{640516, workflowPatterns}. Puis ils ont construit
+à partir des réseaux de Petri~\cite{petriNet} un
+langage permettant de couvrir l'ensemble des besoins dans des
+environnement concret (utilisation et couplage avec des normes
+existantes). Les avantages du langage YAWL sont ses fondements
+mathématiques ainsi que l'expérience acquise par ses auteurs dans le
+domaine.
+\paragraph{XPDL} XML Process Definition Language~\cite{XPDLBPMNBPEL}
+(ou XPDL) est un langage de définition de
+processus en XML. Il repose sur une structure de graphe tout comme
+BPMN et YAWL. Ce langage s'est positionné comme un modèle d'échange
+entre les outils de modélisation. Il repose sur un métamodèle
+précis. Les dernières version (à partir de la v2.0) prennent en compte
+l'ensemble des fonctionnalités de BPMN. Il se positionne comme un
+intermédiaire entre les normes de notation (par exemple BPMN) et les normes
+d'exécution des processus (par exemple WSBPEL).
+
+\subsection{De multiples normes, un choix difficile}
+Il existe de nombreux langages de processus métier. Certain sont plus
+répendus que d'autres (BPMN) ou permettent une analyse formelle plus
+fine (YAWL). D'autres s'inscrivent dans un domaine plus vaste que la
+modélisation des processus (UML, diagramme d'activité). Certains sont
+destinés à l'échange comme XPDL, permettant l'interopérabilité entre les
+outils. Enfin, certains ont été définis dans le domaine de la SOA (BPEL,
+que nous étudions dans la section suivante~\ref{sec:soa}).
+Tous ces langages ont beaucoup de traits communs et une solution
+générique doit pouvoir prendre en compte l'ensemble des sources
+possibles. 
+Le choix de l'un d'entre eux ou la définition d'un nouveau comme
+langage pivot permet de s'abstraire de la diversité des
+sources, aucun d'entre eux n'ayant pris une réelle 
+prépondérance. Nous avons fait le choix par la suite d'exprimer nos
+processus métier en BPMN, norme répendue et bien outillée. Mais nous
+prendrons soin d'offrir des solutions qui ne sont pas trop
+dépendantes de cette notation.
+
+\section{XML}
+\label{sec:xml}
+Les technologies web en général et les services web en particulier, que nous
+étudirons dans la section~\ref{sec:soa}, font un usage intensif des documents XML~\cite{XML}. 
+SmartUTP est amené à manipuler des messages contenant des adresses
+ainsi que des données dites binaires pour les images. Nous utilisons
+ces exemples pour présenter les bases d'XML.
+
+XML pour eXtensible Markup Language est un langage informatique
+générique permettant de structurer l'information dans un arbre. 
+Un document XML est contraint par un schéma ou un document est valide
+par rapport à un schéma. Le schéma est là pour contraindre la
+structure d'un document XML et définit ainsi un sous-langage. 
+Les documents XML peuvent être manipulés et transformés grâce à un grand
+nombre de langages, nous voyons un bref aperçu des possibilités qui
+nous sont offertes dans ce domaine.
+
+
+\subsection{Les documents XML}
+La structure principale d'un document XML, si nous faisons abstraction
+de détails de moindre importance, est un arbre d'arité non fixée dans lequel
+le noeuds sont étiquetées et ordonnés. Les feuilles de l'arbre sont du
+texte. La figure~\ref{fig:xmlexemple} présente un exemple d'un
+document XML décrivant une adresse accompagnée de sa vision
+arborescente. Le module \code{Grapher} de SmartUTP pourrait recevoir
+un message XML contenant ce genre d'information (pour
+l'adresse de départ et d'arrivée).
+\begin{figure}
+\begin{minipage}{.5\textwidth}% grpRequest
+\begin{lstlisting}[language=XML, numbers=none, framexleftmargin=0pt]
+<tgtAddress>
+  <street>45 rue Saint Charles</street>
+  <place name="Paris"/>
+  <country>France</country>
+</tgtAddress>
+\end{lstlisting}
+\end{minipage}
+\begin{minipage}{.5\textwidth}
+\footnotesize
+\Tree [.tgtAddress [.street {45 rue \\Saint Charles} ]
+[.{place\\ \{name=Paris\}} ] [.country France ] ]
+\normalsize
+\end{minipage}
+\caption{Exemple d'un document XML accompagnée d'une représentation arborescente.}
+\label{fig:xmlexemple}
+\end{figure}
+Un noeud ou <<élément>> dans le vocabulaire XML est décrit par une balise
+ouvrante \code{<...>} et une balise fermante \code{</...>} entre lesquelles les
+sous-\noeuds sont insérés. Dans l'exemple précédent, \code{tgtAddress},
+\code{street}, \code{place} et \code{country} sont les
+étiquettes ou <<nom de balise>> dans le vocabulaire XML.
+Chaque balise peut contenir des attributs, ils peuvent être considérés
+comme des  associations clé/valeur, dans l'exemple précédent la balise
+\code{place} contient un attribut \code{name} 
+ayant pour valeur \code{Paris}.
+Cette forme arborescente étiquettée offre plusieurs avantages, elle
+structure l'information, permet des analyses syntaxique aisées,
+embarque des méta-données (les noms de balise) et permet une bonne
+navigation programmatique dans le document (modèle DOM~\cite{Role99b}).
+Un document texte répondant aux contraintes définissant les documents
+XML est dit \emph{bien formé}, il peut être interprété comme un arbre XML.
+
+XML ne fixe pas à priori les ensembles de noms pour les étiquettes, la
+seul condition est qu'ils respectent quelques contraintes~\cite{XML},
+par exemple un nom ne doit pas contenir de caractère espace. La structure
+des arbres est également non contrainte, tout élément peut être fils
+ou frère d'un autre élément.
+Les contraintes de noms et de structures sont donnés par les schémas
+XML que nous étudions dans la section suivante.
+
+
+\subsection{Les schémas XML}
+Comme nous venons de voir les documents XML ne sont que très peu
+contraints. Ils permettent de structurer l'information selon un
+arbre. Mais les noms de balise ainsi que la structure ne sont pas du
+tout contraints. Nous pouvons alors organiser la même information de
+plusieurs manières
+différentes. La figure~\ref{fig:xmlexempleAlt} propose un autre
+document XML pour la même information que l'exemple précédent (figure~\ref{fig:xmlexemple}).
+\begin{figure}
+  \begin{minipage}{.5\linewidth} % ypaResponse
+    \begin{lstlisting}[language=XML, numbers=none, framexleftmargin=0pt]
+<address>
+  <country>France</country>
+  <city>Paris</city>
+  <street>45 rue saint charles</street>
+</address>    
+\end{lstlisting}
+  \end{minipage}
+  \begin{minipage}{.5\linewidth}
+    \footnotesize
+    \Tree [.address [.country France ] [.city Paris ] [.street {45 rue \\Saint Charles} ]   ]
+    \normalsize
+  \end{minipage}
+  \caption{Structure différente pour une même information.}
+  \label{fig:xmlexempleAlt}
+\end{figure}
+Même s'il est facile grâce à un modèle objet de document de naviguer
+dans de telles informations structurées, il est parfois souhaitable,
+voir recommandé, de contraindre les documents XML dans l'emploi
+des noms de balises et de la structure pour n'accepter que des
+documents ayant une forme attendue, facilitant ainsi leur traitement.
+Les schémas XML permettent ainsi d'ajouter des contraintes sur les documents
+XML pour définir un sous-langage plus spécifique.
+
+Il existe plusieurs langages de schémas XML. Parmi eux nous pouvons
+citer les DTD~\cite{XML} pour Document Type Definition, les XML
+Schemas~\cite{XSDStruct} et RelaxNg~\cite{Relaxng}. Ces trois types de
+définition de schémas sont les plus utilisés. 
+Le schéma~\ref{code:xmlSchemaEx} extrait de la description du service
+\code{Grapher} accepte le premier exemple (figure~\ref{fig:xmlexemple}) mais
+rejette le second (figure~\ref{fig:xmlexempleAlt}).
+\vskip10pt
+\begin{lstlisting}[language=XSD, caption={Exemple de XML Schema.}, label=code:xmlSchemaEx]
+<xsd:schema targetNamespace="http://www.yienyien.net/process/ICIW09/grapher"
+  xmlns:tns="http://www.yienyien.net/process/ICIW09/grapher"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  elementFormDefault="qualified">
+
+  <xsd:element name="tgtAddress" type="tns:addressType"/>
+
+  <xsd:complexType name="addressType">
+    <xsd:sequence>
+      <xsd:element name="street" type="xsd:string"/>
+      <xsd:element name="place">
+        <xsd:complexType>
+          <xsd:attribute name="name" type="xsd:string" use="required"/>
+          <xsd:attribute name="postCode" type="xsd:integer"/>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="state" type="xsd:string" minOccurs="0"/>
+      <xsd:element name="country" type="xsd:string"/>
+      <xsd:element name="additional" type="xsd:string" minOccurs="0"/>
+    </xsd:sequence>
+  </xsd:complexType>
+
+</xsd:schema>
+\end{lstlisting}
+
+Un document qui est conforme aux contraintes d'un schéma XML est dit
+\emph{valide} pour ce schéma. Ainsi un document peut être \emph{bien formé} mais non
+\emph{valide} ou bien formé et valide. Il ne peut en aucun cas être mal formé
+et valide, les schémas XML ne définissant que des sous-langages
+de XML sans pouvoir l'étendre.
+
+Les langages de schémas ne sont pas tous strictement équivalents. En
+utilisant la théorie des langages formels et plus particulièrement des
+langages d'arbres, il est possible de classer ces spécifications en
+fonction de leur expressivité~\cite{1111631}. 
+Au niveau utilisation, les schémas RelaxNg, malgré leur simplicité et
+leur expressivité, ne sont que très peu utilisés en dehors du contexte
+académique. Les DTD étaient très utilisées, étant le premier
+langage de schéma pour XML utilisé de façon intensive. Ces
+DTD sont remplacées progressivement par les XML Schemas. Dans le cadre
+des services web, les données sont, dans la grande majorité des cas, décrites
+par un ou plusieurs XML Schema. Notons que la plupart des schémas
+RelaxNG~\cite{Relaxng} peuvent être transformés automatiquement en XML
+Schema.
+
+
+
+\subsection{La transformation de documents XML}
+Si nous voulons passer de la représentation XML de la
+figure~\ref{fig:xmlexemple} à la représentation de la
+figure~\ref{fig:xmlexempleAlt} ils nous faut transformer le document
+XML. Plusieurs langages permettent ce genre de manipulation. Chacun
+d'eux répond à un problème différent. Ainsi le XQuery~\cite{XQUERY}
+se veut un langage de requêtes sur les bases de données XML. Il
+peut être utilisé comme un langage de transformation mais ce n'est pas
+son but d'origine.  Le langage XSLT~\cite{XSLT2} pour eXtensible
+StyleSheet Language Transformation, était à l'origine une partie
+de la norme XSL (eXtensible StyleSheet Language) permettant de définir
+la présentation des données XML. 
+
+%\noindent\begin{minipage}{1.\textwidth}
+La présentation des données s'effectuait en deux phases:
+\begin{enumerate}
+\item transformer l'arbre XML en un
+  autre arbre XML grâce au langage XSLT pour extraire les informations
+  utiles pour la présentation, puis
+\item utilisation du langage de formatage XSL/FO pour
+  définir la mise en page (positions, couleurs, fonts).
+\end{enumerate}
+%\end{minipage}
+Il se trouve que le langage XSLT a eu un énorme succès pour la
+transformation d'arbres XML et s'est retrouvé à mener sa vie propre en
+se désolidarisant de l'approche XSL. Ainsi la nouvelle version
+2~\cite{XSLT2} a été repensée pour être un langage de transformation
+indépendamment des considérations de présentation.
+Par la suite nous choisirons d'utiliser XSLT car ce langage est très
+répandu. De plus, il permet de mettre en \oeuvre toutes les
+transformations désirées offrant un expessivité maximale car Turing
+équivalent~\cite{XSLTTuring}. Il permet ainsi d'exprimer le même ensemble de
+fonctions que les machines de Turing. 
+La classe des transformations manipulées n'est donc pas limitée par
+l'utilisation XSLT.
+De plus, il est supporté par la plupart des systèmes utilisant du XML, et en
+particulier les moteur d'orchestration que nous utilisons par la suite.
+
+Le langage XSLT est déclaratif et fonctionnel à base de règles. Il
+adopte une syntaxe XML et réutilise les expressions
+XPath~\cite{XPath} qui permettent de designer une portion
+d'un document XML. Un document XSLT est 
+constitué d'un ensemble de règles de transformation gardées par une
+expression à base de XPath \tvar{MATCH} et contenant du code créant un
+nouveau sous-arbre \tvar{CONTENT}. La syntaxe est la suivante:
+\vskip5pt
+\begin{lstlisting}[language=XSLT, frame=none, basicstyle=\small]
+  <xsl:template match='{MATCH}'> 
+    {CONTENT}
+  </xsl:template>
+\end{lstlisting}
+\vskip5pt
+Le principe de base du processeur est simple, pour un \noeud courant
+il cherche la règle dont la garde \tvar{MATCH} est validé et
+renvoie alors le résultat de l'exécution du \tvar{CONTENT} correspondant.
+Le contenu d'une fonction \tvar{CONTENT} peut contenir une commande
+\lstset{language=XSLT, basicstyle=\small}
+\begin{itemize}
+\item \lstinline!<xsl:element name='{ELEMENT}'/>! qui créé un nouvel élément
+  \tvar{ELEMENT} dans l'arbre résultant. Une commande
+\item \lstinline!<xsl:apply-templates select='{SELECT}'/>!  
+  qui appel récursivement le processeur XSLT sur les \noeuds sources
+  validés par \tvar{SELECT}. Et une commande
+\item \lstinline!<xsl:value-of select='{SELECT}'/>! récupère les
+  informations pointé par \tvar{SELECT}.
+\end{itemize}
+\lstset{basicstyle=\scriptsize}
+
+\vskip10pt
+\begin{minipage}{1.\linewidth}
+\begin{lstlisting}[language=XSLT, label=code:xslt, caption={Exemple de
+    transformation XSLT.}, ]
+<xsl:stylesheet xmlns:ns1="http://www.example.org/consumer/"
+  xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+  xmlns:ypa="http://www.yienyien.net/process/ICIW09/yellowPages"
+  xmlns:grp="http://www.yienyien.net/process/ICIW09/grapher"
+  version="2">
+  
+  <xsl:output encoding="UTF-8" indent="yes"
+    method="xml" version="1.0" />
+              
+  <xsl:template match="ypa:address">
+    <grp:street><xsl:value-of select="./ypa:street/."/></grp:street>
+    <grp:city name="{./ypa:place/.}"/>
+    <grp:country><xsl:value-of select="./ypa:country/."/></grp:country>
+  </xsl:template>      
+
+  <xsl:template match="/">
+      <grp:tgtAddress>
+        <xsl:apply-templates select="ypa:address"/>
+      </grp:tgtAddress>
+  </xsl:template>
+
+</xsl:stylesheet>
+\end{lstlisting}
+\end{minipage}
+
+Dans SmartUTP si nous voulons nous rendre chez Aurélien Moreau qui
+habite au 45 rue Saint Charles à Paris, le service d'annuaire appelé
+avec le nom <<Aurélien Moreau>> pourrait fournir une adresse sous le
+type de la figure~\ref{fig:xmlexempleAlt} mais le service utilisé
+pour mettre en \oeuvre l'activité de cartographie pourrait s'attendre
+à un message contenant une adresse conforme au type déjà présenté en 
+figure~\ref{fig:xmlexemple}. La transformation XSLT du
+programme~\ref{code:xslt} 
+transforme alors la première adresse en la seconde.
+
+\subsection{Un standard et des technologies matures}
+XML est maintenant incontesté dans sa niche technologique, très
+bien outillé. Un ensemble de standards comme le XSLT ou XML Schema deviennent
+également matures après plus de dix ans d'évolution. Nous avons fait un
+rapide survol des possibilités dans ce chapitre mais nous reviendrons
+plus tard dans la section~\ref{sec:typeGen} à une modélisation plus
+formelle des documents XML ainsi que des transformations, permettant
+de s'abstraire des détails trop spécifiques au modèle XML.
+
+\section{Architectures orientées services}
+\label{sec:soa}
+
+Nous avons vu comment nous pouvions exprimer UTP sous différents
+langages de processus métier. Cette vision abstraite est destinée, comme
+nous l'avions déjà précisé, à être mise en \oeuvre sur une
+architecture orientée service pour donner lieu à SmartUTP. Nous allons
+naturellement nous intéresser dans cette section à la définition et
+l'étude des architectures orientées services.
+
+Le terme <<Architecture orientée services>> ou <<Service Oriented
+Architecture>> (SOA) est utilisé pour regrouper des architectures qui
+se concentrent sur les services pour la mise en \oeuvre
+d'une application répondant à un certains nombres de contraintes.
+
+Ainsi la notion de SOA favorise des systèmes à couplage 
+faible s'appuyant sur des couches de médiation permettant 
+l'interopérabilité au niveau des communications. 
+Le couplage faible est une propriété 
+imposant de prendre le moins d'hypothèses possibles sur les élements
+en intéraction d'un système, dans le
+cas des SOAs, elle est possible grâce à une forte
+cohérence des normes mises en jeu avec l'utilisation de modèles
+d'échanges pivots le plus souvent basés sur XML.
+
+\subsection{Les services}
+La notion de service est au coeur de la SOA. C'est l'unité de travail exécutant
+une partie de l'application finale. Il est fortement découplé, il ne
+nécessite pas d'autres services de même niveau pour s'éxécuter. A
+l'inverse du composant, il ne nécessite pas d'être intégré avec
+d'autres composants pour pourvoir s'exécuter.
+Nous proposons une première définition pour les services web.
+\begin{definition}[Service Web]
+  Un service web est une application autonome qui peut être utilisée
+  et découverte par d'autres applications à travers un
+  réseau. L'ensemble de ces mécanismes reposent sur des
+  normes et technologies web.
+\end{definition}
+
+Cette définition est délibérement générique mais elle capture les points les plus
+importants. A savoir la notion de \emph{découplage} et d'autonomie
+du service web: un service web est indépendant des autres services
+d'une architecture, c'est une vue logique n'ayant pas de condition sur
+le contexte d'exécution autre que les technologies de base de Web
+Services. Les \emph{technologies} et \emph{normes} sont celles du
+web auxquelles on a rajouté des spécifiques aux domaines.
+Les services Web sont des applications destinées à être utilisées en
+partie dans un cadre \emph{machine-à-machine} de manière distribuée
+sur le réseau.
+
+\paragraph{Les normes Service Web}
+\label{sec:wsdef}
+La mise en \oeuvre interne des services web est indépendante des normes Web
+Services, des langages comme Java ou php  peuvent être utilisés. Le
+dénominateur commun est la définition d'une interface publique d'accès
+au service. Cette interface permet d'indiquer comment communiquer pour
+utiliser le service. Elle se définit à l'aide du standard Web Service
+Description Language (WSDL~\cite{WSDL}).
+Le document~\ref{code:wsdl} présente un WSDL permettant de
+définir l'interface du service \code{Grapher}. La
+figure~\ref{fig:grp.wsdl.synth} résume son contenu.
+\begin{figure}
+  \begin{centering}
+  \includegraphics[width=0.6\linewidth]{grpWSDLDesig}
+  \caption{Synthèse de l'interface WSDL de \code{Grapher}.}
+  \label{fig:grp.wsdl.synth}
+  \end{centering}
+\end{figure}
+Il expose les opérations offertes par le service, dans le cas de
+\code{Grapher} seule une opération \code{call} est disponible, celle-ci
+est définie ligne~29. Ces opérations peuvent recevoir et émettre des
+messages dont le type est défini ligne~22 à~27. Le contenu de ces
+messages est découpé en parties. Chacune d'elles peut faire référence à
+un type XML défini dans la section \code{types} des lignes~8 à~20. Les
+ensembles d'opérations ou \code{portTypes} sont associés à un protocole
+de communication tels que HTTP/SOAP grâce à la section
+\code{bindings} ligne~34. Finalement on renseigne l'adresse du service sur le
+Web ou ``endpoint'' en anglais dans une section \code{service} en
+ligne~37. Comme l'indique le schéma de la
+figure~\ref{fig:grp.wsdl.synth} le définition des types, des messages
+ainsi que des ensembles d'opérations constitue la partie abstraite de
+la définition du service, c'est la partie rééllement ``interface''  du
+document WSDL. Alors que la définition du protocole et de l'adresse du
+service est plus liée à la mise en \oeuvre du service.
+\vskip10pt
+\begin{minipage}{1.\linewidth}
+\begin{lstlisting}[language=WSDL, label=code:wsdl, caption= {Document
+    WSDL pour le service Grapher.}]
+<wsdl:definitions name="grapher"
+  xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/" 
+  xmlns:tns="http://www.yienyien.net/process/ICIW09/grapher"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema" 
+  xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+  targetNamespace="http://www.yienyien.net/process/ICIW09/grapher">
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://www.yienyien.net/process/ICIW09/grapher"
+      xmlns:tns="http://www.yienyien.net/process/ICIW09/grapher"
+      xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+      elementFormDefault="qualified">
+  
+      <xsd:element name="grpRequest">
+        (...)
+      </xsd:element>
+
+      <xsd:element name="grpResponse" type="xsd:base64Binary"/>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="grpRequest">
+    <wsdl:part name="parameter" element="tns:grpRequest"/>
+  </wsdl:message>
+  <wsdl:message name="grpResponse">
+    <wsdl:part name="parameter" element="tns:grpResponse"/>
+  </wsdl:message>
+  <wsdl:portType name="grpPT">
+    <wsdl:operation name="call">
+      <wsdl:input name="grpRequest" message="tns:grpRequest"/>
+      <wsdl:output name="grpResponse" message="tns:grpResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+  <wsdl:binding name="grapherSOAP" type="tns:grpPT">
+    (...)
+  </wsdl:binding>
+  <wsdl:service name="grapher">
+    <wsdl:port name="grapherSOAP" binding="tns:grapherSOAP">
+      <soap:address location="http://localhost:8080/net.yienyien.process.ICIW09.utp/services/utp" />
+    </wsdl:port>
+  </wsdl:service>
+</wsdl:definitions>
+\end{lstlisting}
+\end{minipage}
+
+\subsection{La composition de Services Web}
+% \label{sec:participant} 
+% Les meilleurs pratiques pour les services web~\cite{WSRedBook}.
+% Un survey sur la composition de services
+%     web~\cite{481111}.
+% Un livre sur les intergiciel~\cite{coupaye07}.
+% Un review sur le problème des compositions de
+%     services~\cite{Srivastava2003}.
+
+
+% Processus métier:
+% \label{sec:bp2wsc}
+%   \begin{itemize}
+%   \item Thèse sur les procédés, séparation entre fonctionnel,
+%     non-fonctionnel~\cite{procede}.
+%   \item Rapprochement XPDL/BPML/BPEL~\cite{XPDLBPMNBPEL}.
+%   \end{itemize}
+
+
+Un service complexe peut être construit en utilisant d'autres
+services. Les services complexes ne remettent pas en cause la
+notion d'autonomie que nous avons donné dans la définition du service
+Web. En effet, du point de vue utilisateur, le service complexe est un
+service tout comme les autres qui ne demande pas à être mis en
+relation avec d'autres intervenants pour s'exécuter, la dépendance avec
+les services utilisés étant géré à un niveau mise en \oeuvre. Il
+expose donc un comportement autonome à l'utilisateur.
+
+La construction d'une collaboration de services web est
+appelée \emph{composition de services web}. Beaucoup de normes ont
+été proposées pour mettre en \oeuvre de telles compositions. Nous
+nous intéressons ici à l'une d'entre elles qui est devenue
+incontournable dans le domaine.
+
+Le Business Process Executive Language (ou BPEL, BPEL4WS, WSBPEL) est
+un langage de composition de services web. Il permet de mettre en
+relation différents services, les identifier en fonction de leur rôle
+dans la composition, de traiter le flot de données ainsi que le flot de
+contrôle.
+
+Le document~\ref{code:utpBpel} nous montre l'exemple UTP
+définit en WSBPEL 2.0. Nous proposons un résumé de sa structure
+dans la figure~\ref{fig:utp.bpel.synth}
+\begin{figure}
+  \begin{centering}
+  \includegraphics[width=.8\linewidth]{utpBPELDesign}
+  \caption{Synthèse de la composition BPEL d'UTP.}
+  \label{fig:utp.bpel.synth}
+  \end{centering}
+\end{figure}
+Le document se décompose en trois grandes parties: de la ligne~14 à la
+ligne~25 les participants à la composition sont déclarés par
+l'intermédiaire des \code{partnerLink}s (nommés \code{PL} dans la
+figure~\ref{fig:utp.bpel.synth}). Ensuite de la ligne~27 à la ligne~41
+l'ensemble des variables du processus sont déclarées, ces variables sont
+typées soit par un type de message déclaré dans un WSDL (ligne~28) soit
+directement par un type XML (ligne~38). Enfin entre la ligne~43 et la
+ligne~127, les activités du processus sont organisées selon le
+flôt de contrôle grâce à des
+blocs structurés comme \code{sequence} (ligne~43) ou \code{flow}
+(ligne~65). Les activités atomiques peuvent appeler un service
+partenaire (\code{invoke}~ligne~66) ou bien travailler sur les
+variables grâce à des affectations (\code{assign}~ligne~56-63).
+L'appel à un service associe un partenaire à une variable d'entrée et
+une variable de sortie, le message créé à partir de la variable
+d'entrée est alors envoyé et le résultat est stocké dans la variable
+de sortie. Dans UTP le contenu des variables de sortie est alors
+transformé pour être adapté au type de la variable d'entrée de la
+prochaine invocation par exemple entre la ligne~73 et~86, le résultat
+de l'appel à la localisation et aux pages jaunes est tout d'abord
+agrégé (ligne~74 à~79) puis transformé (ligne~80 à~85) pour être
+adapté au service de transport urbain .
+\vskip10pt
+\begin{lstlisting}[language=BPEL, label=code:utpBpel,
+  caption={Composition (simplifiée) SmartUTP en BPEL.}]
+<bpel:process xmlns:bpel="http://docs.oasis-open.org/wsbpel/2.0/process/executable"
+  xmlns:loc="http://www.yienyien.net/process/ICIW09/location" 
+  xmlns:ypa="http://www.yienyien.net/process/ICIW09/yellowPages"
+  xmlns:uts="http://www.yienyien.net/process/ICIW09/urbanTransport"
+  xmlns:grp="http://www.yienyien.net/process/ICIW09/grapher" 
+  xmlns:utp="http://www.yienyien.net/process/ICIW09/utp"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:wsa="http://schemas.xmlsoap.org/ws/2003/03/addressing"
+  targetNamespace="http://www.yienyien.net/process/ICIW09/utp" 
+  exitOnStandardFault="no" name="utp">
+
+  <bpel:import (...) />
+
+  <bpel:partnerLinks>
+    <bpel:partnerLink name="locPL" partnerLinkType="loc:locPLT"
+      partnerRole="location" />
+    <bpel:partnerLink name="ypaPL" partnerLinkType="ypa:ypaPLT"
+      partnerRole="yellowPages" />
+    <bpel:partnerLink name="utsPL" partnerLinkType="uts:utsPLT"
+      partnerRole="urbanTransport" />
+    <bpel:partnerLink name="grpPL" partnerLinkType="grp:grpPLT"
+      partnerRole="grapher" />
+    <bpel:partnerLink name="utpPL" partnerLinkType="utp:utpPLT"
+      myRole="utp" />
+  </bpel:partnerLinks>
+
+  <bpel:variables>
+    <bpel:variable messageType="utp:utpRequest" name="utpRequest" />
+    <bpel:variable messageType="utp:utpResponse" name="utpResponse" />
+    <bpel:variable messageType="loc:locRequest" name="locRequest" />
+    <bpel:variable messageType="ypa:ypaRequest" name="ypaRequest" />
+    <bpel:variable messageType="uts:utsRequest" name="utsRequest" />
+    <bpel:variable messageType="grp:grpRequest" name="grpRequest" />
+    <bpel:variable messageType="loc:locResponse" name="locResponse" />
+    <bpel:variable messageType="ypa:ypaResponse" name="ypaResponse" />
+    <bpel:variable messageType="uts:utsResponse" name="utsResponse" />
+    <bpel:variable messageType="grp:grpResponse" name="grpResponse" />
+    <bpel:variable element="utp:mergeTmp1" name="mergeTmp1" />
+    <bpel:variable element="utp:mergeTmp2" name="mergeTmp2" />
+    <bpel:variable element="utp:mergeTmp3" name="mergeTmp3" />
+  </bpel:variables>
+
+  <bpel:sequence>
+    <bpel:receive createInstance="yes" operation="call"
+      partnerLink="utpPL" portType="utp:utpPT" variable="utpRequest" />
+
+    <bpel:assign>
+      <bpel:copy>
+        <bpel:from>
+          bpel:doXslTransform("xsl/utp-loc.xsl", $utpRequest.parameter)
+        </bpel:from>
+        <bpel:to>$locRequest.parameter</bpel:to>
+      </bpel:copy>
+    </bpel:assign>
+
+    <bpel:assign>
+      <bpel:copy>
+        <bpel:from>
+          bpel:doXslTransform("xsl/utp-ypa.xsl", $utpRequest.parameter)
+        </bpel:from>
+        <bpel:to>$ypaRequest.parameter</bpel:to>
+      </bpel:copy>
+    </bpel:assign>
+
+    <bpel:flow>
+      <bpel:invoke inputVariable="locRequest" operation="call"
+        outputVariable="locResponse" partnerLink="locPL" portType="loc:locPT"/>
+
+      <bpel:invoke inputVariable="ypaRequest" operation="call"
+        outputVariable="ypaResponse" partnerLink="ypaPL" portType="ypa:ypaPT"/>
+    </bpel:flow>
+
+    <bpel:assign>
+      <bpel:copy>
+        <bpel:from expressionLanguage="urn:active-endpoints:expression-language:xquery1.0">
+          &lt;utpns:mergeTmp1 xmlns:utpns="http://www.yienyien.net/process/ICIW09/utp"&gt;{$locResponse.parameter}{$ypaResponse.parameter}&lt;/utpns:mergeTmp1&gt;
+        </bpel:from>
+        <bpel:to>$mergeTmp1</bpel:to>
+      </bpel:copy>
+      <bpel:copy>
+        <bpel:from>
+          bpel:doXslTransform("xsl/tmp1-uts.xsl", $mergeTmp1)
+        </bpel:from>
+        <bpel:to>$utsRequest.parameter</bpel:to>
+      </bpel:copy>
+    </bpel:assign>
+  
+    <bpel:invoke inputVariable="utsRequest" operation="call"
+      outputVariable="utsResponse" partnerLink="utsPL" portType="uts:utsPT"/>
+    
+    <bpel:assign>
+      <bpel:copy>
+        <bpel:from expressionLanguage="urn:active-endpoints:expression-language:xquery1.0">
+          &lt;utpns:mergeTmp3 xmlns:utpns="http://www.yienyien.net/process/ICIW09/utp"&gt;{$utsResponse.parameter}{$ypaResponse.parameter}&lt;/utpns:mergeTmp3&gt;
+        </bpel:from>
+        <bpel:to>$mergeTmp3</bpel:to>
+      </bpel:copy>
+      <bpel:copy>
+        <bpel:from>
+          bpel:doXslTransform("xsl/tmp3-grp.xsl", $mergeTmp3)
+        </bpel:from>
+        <bpel:to>$grpRequest.parameter</bpel:to>
+      </bpel:copy>
+    </bpel:assign>
+    
+    <bpel:invoke inputVariable="grpRequest" operation="call"
+      outputVariable="grpResponse" partnerLink="grpPL" portType="grp:grpPT"/>
+
+    <bpel:assign>
+      <bpel:copy>
+        <bpel:from expressionLanguage="urn:active-endpoints:expression-language:xquery1.0">
+          &lt;utpns:mergeTmp2 xmlns:utpns="http://www.yienyien.net/process/ICIW09/utp"&gt;{$utsResponse.parameter}{$grpResponse.parameter}&lt;/utpns:mergeTmp2&gt;
+        </bpel:from>
+        <bpel:to>$mergeTmp2</bpel:to>
+      </bpel:copy>
+      <bpel:copy>
+        <bpel:from>
+          bpel:doXslTransform("xsl/tmp2-utp.xsl", $mergeTmp2)
+        </bpel:from>
+        <bpel:to>$utpResponse.parameter</bpel:to>
+      </bpel:copy>
+    </bpel:assign>
+
+    <bpel:reply operation="call" partnerLink="utpPL" portType="utp:utpPT"
+      variable="utpResponse"/>
+
+  </bpel:sequence>
+</bpel:process>
+\end{lstlisting}
+%$
+
+%La figure~\ref{fig:bpelDataFlow}
+%synthétise la manipulation des données ainsi que les receptions et
+%envoies de message au sein d'une exécution d'un document BPEL.
+%\begin{figure}
+%  \begin{center}
+%  \includegraphics[width=1.\linewidth]{bpelDataFlow}
+%  \caption{Le flot de donnés dans BPEL}
+%  \label{fig:bpelDataFlow}
+%  \end{center}
+%\end{figure}
+
+\paragraph{Les moteurs d'exécutions}
+Les compositions de services décrites dans ces documents peuvent alors
+être exécutés par un moteur d'exécution. Dans le domaine de la SOA, ces
+interpréteurs sont le plus souvent appelés \emph{moteur
+  d'orchestration}. Nous nous intéressons ici qu'à des interpréteurs
+liés à la norme BPEL. Le but n'est pas d'effectuer une description
+exhaustive mais de résumer les alternatives les plus utilisées, leurs
+avantages et leurs inconvénients. Nous voyons par la suite que nos
+solutions ne font que très peu d'hypothèses sur ces moteurs en ne
+procurant que des document BPEL conforme à la norme. Cependant pour
+les besoins de quelques expériences nous avons besoin d'utiliser le
+mécanisme d'extension de BPEL. 
+Les remarques les plus pertinantes concernant quelques moteurs
+d'exécution sont résumées dans le tableau de la
+figure~\ref{tab:engineComp}.
+La grille de lecture adoptée les étudie selon les critères suivants: 
+l'ouverture des sources, permettant une
+modification du code, la licence, permettant une réutilisation
+industrielle, les mécanismes d'extensions permettant une
+intégration de nos solutions au sein même du moteur et la notoriété,
+s'assurant des choix pérennes. 
+
+\begin{figure}
+\begin{tabular}{l|lll}
+Produit & licence & mécanisme d'extension & notoriété \\
+\hline
+ODE~\cite{ODE} & Apache Licence 2 & très bon & moyen \\
+Nova Orchestra~\cite{ORCHESTRA} & LGPL & moyen & moyen \\
+ActiveBPEL~\cite{ACTIVEBPEL} &  GPL v2. & inexistant & très bonne \\
+\end{tabular}
+\caption{Comparatif de quelques moteurs d'orchestrations.}
+\label{tab:engineComp}
+\end{figure}
+
+\paragraph{Quelques autres alternatives}
+Une des alternatives la plus viables et peut-être, finalement, la plus utilisée est
+le développement de la composition dans le cadre d'un langage généraliste de programmation, ainsi des
+langages comme Java ou Python disposent de plusieurs bibliothèques
+permettant de manipuler les services web et ainsi de les exécuter en
+composition. Le code~\ref{code:utpJava} propose un programme permettant
+d'éxécuter la composition de service sous-jacente à SmartUTP. Ce
+programme est relativement court et lisible pour un développeur du
+domaine. Les principaux défauts sont le manque de lisibilité pour les
+non-experts de Java ainsi que la dépendance forte au framework utilisé
+pour manipuler les services (ici Axis2).
+\vskip10pt
+\begin{lstlisting}[language=JAVA, label=code:utpJava,
+  caption={Composition (simplifiée) SamartUTP en Java et Axis2.}]
+/**
+ * UtpSkeleton java skeleton for the axisService
+ */
+public class UtpSkeleton implements UtpSkeletonInterface {
+  private OMFactory factory = OMAbstractFactory.getOMFactory();
+
+  private OMNamespace utp = factory.createOMNamespace(
+      "http://www.yienyien.net/process/ICIW09/utp", "utp");
+
+  private EndpointReference grpPL = new EndpointReference(
+      "http://localhost:8080/net.yienyien.process.ICIW09.grp/services/grapher");
+  private EndpointReference locPL = new EndpointReference(
+      "http://localhost:8080/net.yienyien.process.ICIW09.loc/services/location");
+  private EndpointReference utsPL = new EndpointReference(
+      "http://localhost:8080/net.yienyien.process.ICIW09.uts/services/urbanTransport");
+  private EndpointReference ypaPL = new EndpointReference(
+      "http://localhost:8080/net.yienyien.process.ICIW09.ypa/services/yellowPages");
+
+  private OMElement utpResponse, locRequest, ypaRequest, utsRequest,
+      grpRequest, locResponse, ypaResponse, utsResponse, grpResponse,
+      mergeTmp1, mergeTmp2, mergeTmp3;
+
+  public org.apache.axiom.om.OMElement call(
+      org.apache.axiom.om.OMElement utpRequest) {
+
+    /* adapt */
+    locRequest = transform(utpRequest, "utp-loc.xsl");
+    ypaRequest = transform(utpRequest, "utp-ypa.xsl");
+
+    /* flow */
+    final Semaphore sem = new Semaphore(-1);
+    new Thread() {
+      public void run() {
+        /* loc */
+        locResponse = invoke(locPL, locRequest);
+        sem.release();
+      }
+    }.start();
+    new Thread() {
+      public void run() {
+        /* ypa */
+        ypaResponse = invoke(ypaPL, ypaRequest);
+        sem.release();
+      }
+    }.start();
+    try {
+      sem.acquire();
+    } catch (InterruptedException e) {
+    }
+
+    /* adapt */
+    mergeTmp1 = merge("mergeTmp1", locResponse, ypaResponse);
+    utsRequest = transform(mergeTmp1, "tmp1-uts.xsl");
+
+    /* uts */
+    utsResponse = invoke(utsPL, utsRequest);
+
+    /* adapt */
+    mergeTmp3 = merge("mergeTmp3", utsResponse, ypaResponse);
+    grpRequest = transform(mergeTmp3, "tmp3-grp.xsl");
+
+    /* grp */
+    grpResponse = invoke(grpPL, grpRequest);
+
+    /* adapt */
+    mergeTmp2 = merge("mergeTmp2", utsResponse, grpResponse);
+    utpResponse = transform(mergeTmp2, "tmp2-utp.xsl");
+
+    return utpResponse;
+  }
+
+  /**
+   * Invoke a Web Service
+   * @param to the target endpoint reference
+   * @param data message to send
+   * @return the response of the invocation
+   */
+  public OMElement invoke(EndpointReference to, OMElement data) {
+    Options op = new Options();
+    op.setTo(to);
+    op.setAction("call");
+    op.setTransportInProtocol(Constants.TRANSPORT_HTTP);
+
+    try {
+      ServiceClient sender = new ServiceClient();
+      sender.setOptions(op);
+      return sender.sendReceive(data);
+    } catch (AxisFault e) {
+      return null;
+    }
+  }
+
+  /**
+   * Merge @param subs elements to a single with @param top root.
+   * @param top the root
+   * @param subs the sub-elements
+   * @return return the new content
+   */
+  public OMElement merge(String top, OMElement... subs) {
+    (...)
+  }
+
+  /**
+   * Apply a xsl transformation @param xslTransformation on @param from
+   * @param from the source data
+   * @param xslTransformation the transformation
+   * @return the result data
+   */
+  public OMElement transform(OMElement from, String xslTransformation) {
+    (...)
+  }
+}
+\end{lstlisting}
+
+Certaines approches hybrides existent avec par
+exemple le projet BPEL to Java (B2J~\cite{B2J}) d'Eclipse qui propose de générer un programme
+Java à partir de la description en BPEL permettant de bénéficier de la
+visibilité de BPEL tout en produisant une exécution efficace et
+indépendante de tout moteur d'orchestration. C'est une nouvelle
+instance de la guerre interprété/compilé. Ces considérations
+n'impactent qu'une très petite partie de nos travaux car nous visons à
+produire un BPEL valide, celui peut être par la suite compilé ou
+interprété, cela n'influence pas notre approche statique mais devra
+être pris en compte lors de la mise en \oeuvre de certaines de nos
+adaptations dynamiques. 
+
+
+\subsection{Les services web sémantiques}
+Les services web sémantiques se situent à la convergence du web sémantique~\cite{BerLHL01} et des
+services web. Alors que les services web se proposent de découper les
+fonctionnalités de manière logique et réutilisable, le web sémantique
+s'efforce de rendre ces fonctionnalités et les données  
+compréhensibles pour un programme informatique. Le but est de
+pouvoir mener automatiquement des raisonnements complexes sur des
+méta-données décrivant les éléments du web.
+
+Dans une vision classique des services web, l'interface d'un service
+décrite en WSDL définit les différentes opérations du service ainsi
+qu'une description syntaxique des données. Ce sont les informations
+touchant directement son fonctionnement, elles constituent la
+description fonctionnelle.
+
+Les informations sur le but
+du service, son utilisation, le sens de ses données et toutes autres
+informations nécessaires pour sa bonne utilisation peuvent être notées dans
+les balise de commentaires prévues à cet effet. Ces informations sont
+nommées meta-données, elle ne portent pas sur le métier du service, <<ce
+qu'il fait>>, mais sur le service en particulier, <<comment et qui le
+fait>>. Elles peuvent servir de documentation ou de
+guide pour un ingénieur.
+
+Dans le cas de service web sémantique ces méta-données ne sont plus
+destinées seulement à un traîtement par un humain. Une partie du travail
+voulant être automatisée, elles doivent être lisibles et facilement traitables par un
+programme informatique. La langue naturelle (anglais ou autre) est mal
+adaptée pour ce genre de traîtement. Le semantic web propose de
+décrire ces méta-données à l'aide, par exemple, de logiques de
+description~\cite{BaaN03} comme les Web Ontology Language
+(OWL~\cite{OWLGuide04}). C'est une description sémantique du service.
+
+Le lien entre la description fonctionnelle et 
+la description sémantique peut se faire par l'utilisation de normes
+adaptés comme OWL-S~\cite{OWLS04}, WSMO~\cite{WSMO05} ou encore la
+norme Semantic Annotation for WSDL (SAWSDL-~\cite{SAWSDL03}). Nous
+avons choisis d'utiliser SAWSDL dans nos travaux car elle est facile
+d'emploi et ne fait pas d'hypothèse lourde sur la logique utilisée
+pour la description sémantique. Dans nos travaux nous ne nous
+intéressons principalement qu'aux types des données échangées par les
+services Web. Nous n'utilisons à aucun  moment des informations
+sémantiques des autres constituant d'un WSDL. Nous présentons dans le
+document~\ref{code:sawsdl} le schéma qui contraint des données
+échangées par le %!!!! Le schéma XML n'est pas introduit
+service \code{Grapher} annoté par des concepts à l'aide de la norme
+SAWSDL. Les URI \code{\#SRC\_ADDRESS}, \code{\#TGT\_ADDRESS},
+\code{\#STREET}, \code{\#CITY}, \code{\#POSTCODE}, \code{\#STATE},
+\code{\#COUNTRY} et \code{\#MAP} font référence à des concepts dans une
+ontologie l'attribut \code{sawsdl:modelReference} définit par SAWSDL
+permet de faire le lien entre un élément du schéma XML et le concept
+de l'ontologie. 
+\vskip10pt
+\begin{lstlisting}[language=SAWSDL, caption={XML Schema annoté à
+    l'aide de SAWSDL.}, label=code:sawsdl]
+<xsd:schema targetNamespace="http://www.yienyien.net/process/ICIW09/grapher"
+xmlns:tns="http://www.yienyien.net/process/ICIW09/grapher"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  xmlns:sawsdl="http://www.w3.org/ns/sawsdl"
+  elementFormDefault="qualified">
+  
+  <xsd:element name="grpRequest">
+    <xsd:complexType>
+      <xsd:sequence>
+        <xsd:element name="srcAddress" type="tns:addressType" 
+                     sawsdl:modelReference="#SRC_ADDRESS"/>
+        <xsd:element name="tgtAddress" type="tns:addressType" 
+                     sawsdl:modelReference="#TGT_ADDRESS"/>
+      </xsd:sequence>
+    </xsd:complexType>
+  </xsd:element>
+  
+  <xsd:complexType name="addressType">
+    <xsd:sequence>
+      <xsd:element name="street" type="xsd:string" 
+                   sawsdl:modelReference="#STREET"/>
+      <xsd:element name="place" 
+                   sawsdl:modelReference="#CITY">
+        <xsd:complexType>
+          <xsd:attribute name="name" type="xsd:string" use="required" 
+                         sawsdl:modelReference="#CITY"/>
+          <xsd:attribute name="postCode" type="xsd:integer" 
+                         sawsdl:modelReference="#POSTCODE"/>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="state" type="xsd:string" minOccurs="0" 
+                   sawsdl:modelReference="#STATE"/>
+      <xsd:element name="country" type="xsd:string" 
+                   sawsdl:modelReference="#COUNTRY"/>
+      <xsd:element name="additional" type="xsd:string" minOccurs="0" 
+                   sawsdl:modelReference="#OTHER"/>
+    </xsd:sequence>
+  </xsd:complexType>
+
+  <xsd:element name="grpResponse" type="xsd:base64Binary" 
+               sawsdl:modelReference="#MAP"/>
+</xsd:schema>
+\end{lstlisting}
+
+
+\subsection{Un consensus émerge, une évolution s'amorce}
+Après avoir étudié les possibilités de modélisation du processus métier
+UTP, nous avons exposé la SOA qui consitue la plate-forme cible de la
+mise en \oeuvre de SmartUTP. 
+
+A la différence des processus métier, le domaine de la SOA n'est pas
+très redondant en normes et technologies concurrentes. Il y a bien eu une
+bataille au niveau de la définition d'un langage de composition, mais
+BPEL semble l'avoir assez facilement emporté. Par la
+suite nous utilisons ce formalisme pour décrire les compositions de
+services.  
+
+Nous avons de plus présenté les services web sémantiques qui
+constituent une évolution intéressante aux services web d'origine,
+permettant un meilleur raisonnement artificiel sur l'utilisation, la
+découverte et l'intégration des services web.
+

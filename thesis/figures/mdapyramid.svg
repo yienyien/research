@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Creator: fig2dev Version 3.2.9a -->
+<!-- CreationDate: 2026-11-15 00:11:58 -->
+<!-- Magnification: 1.05 -->
+<svg	xmlns="http://www.w3.org/2000/svg"
+	xmlns:xlink="http://www.w3.org/1999/xlink"
+	width="457pt" height="356pt"
+	viewBox="3308 1223 7242 5639">
+<g fill="none">
+<!-- Text -->
+<text xml:space="preserve" x="3645" y="6705" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Logiciel (Java)</text>
+<!-- Line -->
+<polyline points=" 6928,1530 10528,6840 6928,6840"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<polyline points=" 4950,4455 8910,4455"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<polyline points=" 4095,5715 9765,5715"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<polyline points=" 5850,3150 8010,3150"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp0">
+	<path clip-rule="evenodd" d="M 3308,1223 H 10550 V 6862 H 3308 z
+		M 5410,3559 5360,3609 5293,3586 5392,3793 5413,3788z"/>
+</clipPath>
+</defs>
+<polyline points=" 6390,2295 6389,2294 6386,2293 6380,2290 6371,2286 6359,2280
+ 6343,2273 6323,2263 6299,2253 6271,2241 6240,2227 6206,2213 6170,2199 6131,2184
+ 6091,2170 6050,2156 6008,2143 5965,2131 5922,2121 5879,2113 5836,2107 5794,2104
+ 5751,2103 5709,2106 5667,2112 5626,2123 5585,2138 5545,2158 5506,2183 5468,2214
+ 5433,2252 5400,2295 5375,2336 5354,2380 5335,2427 5319,2475 5305,2525 5294,2576
+ 5286,2628 5280,2680 5275,2732 5273,2785 5272,2839 5273,2892 5275,2946 5278,3000
+ 5282,3054 5287,3109 5293,3163 5300,3216 5307,3270 5315,3322 5323,3373 5331,3423
+ 5339,3470 5347,3516 5355,3558 5363,3597 5370,3633 5376,3665 5382,3693 5387,3716
+ 5391,3736 5394,3751 5396,3763 5400,3780" clip-path="url(#cp0)"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="bevel"/>
+<!-- Forward arrow to point 5400,3780 -->
+<polygon points=" 5293,3586 5394,3755 5410,3559 5360,3609 5293,3586"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8" fill="#000000"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp1">
+	<path clip-rule="evenodd" d="M 3308,1223 H 10550 V 6862 H 3308 z
+		M 4562,4819 4511,4868 4444,4843 4537,5052 4557,5048z"/>
+</clipPath>
+</defs>
+<polyline points=" 5400,3780 5399,3779 5395,3778 5390,3775 5381,3771 5368,3765
+ 5352,3758 5331,3749 5307,3738 5280,3726 5249,3714 5216,3701 5181,3687 5144,3674
+ 5106,3662 5067,3650 5028,3640 4988,3631 4949,3624 4909,3619 4870,3617 4831,3618
+ 4793,3622 4754,3630 4717,3642 4679,3658 4643,3680 4608,3708 4575,3741 4545,3780
+ 4521,3819 4501,3861 4483,3906 4469,3953 4457,4001 4448,4049 4442,4099 4438,4148
+ 4435,4199 4434,4249 4435,4300 4438,4351 4441,4403 4446,4454 4451,4505 4458,4556
+ 4465,4607 4472,4656 4480,4705 4488,4751 4496,4796 4504,4837 4511,4875 4518,4910
+ 4524,4941 4529,4967 4534,4989 4538,5007 4541,5020 4545,5040" clip-path="url(#cp1)"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="bevel"/>
+<!-- Forward arrow to point 4545,5040 -->
+<polygon points=" 4444,4843 4540,5015 4562,4819 4511,4868 4444,4843"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8" fill="#000000"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp2">
+	<path clip-rule="evenodd" d="M 3308,1223 H 10550 V 6862 H 3308 z
+		M 3750,5989 3699,6038 3632,6014 3727,6222 3747,6218z"/>
+</clipPath>
+</defs>
+<polyline points=" 4545,5040 4544,5039 4541,5038 4535,5035 4527,5032 4515,5026
+ 4499,5019 4480,5011 4457,5001 4431,4990 4402,4979 4371,4966 4338,4954 4303,4942
+ 4267,4930 4230,4920 4193,4910 4155,4902 4118,4895 4080,4891 4043,4889 4006,4890
+ 3970,4893 3933,4901 3898,4912 3862,4927 3828,4947 3795,4973 3764,5004 3735,5040
+ 3713,5076 3693,5116 3677,5157 3663,5200 3652,5245 3644,5290 3637,5336 3633,5382
+ 3631,5429 3630,5476 3631,5523 3633,5570 3637,5618 3641,5666 3646,5714 3652,5761
+ 3659,5808 3666,5854 3674,5899 3681,5942 3689,5983 3696,6022 3703,6057 3709,6089
+ 3715,6118 3720,6142 3725,6163 3728,6179 3731,6191 3735,6210" clip-path="url(#cp2)"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="bevel"/>
+<!-- Forward arrow to point 3735,6210 -->
+<polygon points=" 3632,6014 3730,6185 3750,5989 3699,6038 3632,6014"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8" fill="#000000"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp3">
+	<path clip-rule="evenodd" d="M 3308,1223 H 10550 V 6862 H 3308 z
+		M 6306,2090 6282,2157 6211,2165 6388,2310 6405,2297z"/>
+</clipPath>
+</defs>
+<polyline points=" 7425,2295 7426,2294 7429,2291 7434,2286 7441,2278 7452,2267
+ 7466,2252 7483,2234 7503,2212 7526,2187 7551,2159 7579,2128 7607,2095 7637,2060
+ 7667,2023 7696,1986 7725,1947 7753,1909 7779,1870 7804,1831 7826,1792 7845,1753
+ 7861,1714 7873,1676 7882,1638 7886,1600 7885,1563 7878,1527 7865,1491 7846,1457
+ 7819,1425 7785,1395 7751,1373 7712,1353 7670,1335 7627,1320 7582,1306 7536,1295
+ 7491,1285 7446,1277 7402,1270 7359,1264 7317,1259 7276,1256 7236,1252 7197,1250
+ 7159,1248 7122,1247 7085,1246 7049,1245 7012,1245 6976,1245 6940,1246 6903,1247
+ 6865,1248 6827,1250 6787,1252 6747,1256 6705,1259 6662,1264 6618,1270 6572,1277
+ 6526,1285 6479,1295 6431,1306 6383,1320 6337,1335 6292,1353 6249,1373 6210,1395
+ 6172,1423 6140,1453 6115,1485 6095,1518 6080,1553 6071,1587 6066,1623 6065,1658
+ 6067,1694 6073,1730 6082,1767 6094,1803 6108,1840 6124,1876 6141,1913 6160,1950
+ 6180,1986 6201,2021 6223,2056 6244,2089 6265,2120 6285,2150 6304,2177 6321,2202
+ 6337,2224 6351,2243 6363,2259 6372,2271 6379,2281 6390,2295" clip-path="url(#cp3)"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="bevel"/>
+<!-- Forward arrow to point 6390,2295 -->
+<polygon points=" 6211,2165 6374,2275 6306,2090 6282,2157 6211,2165"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8" fill="#000000"/>
+<!-- Text -->
+<text xml:space="preserve" x="6705" y="2700" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="333" text-anchor="start">M3</text>
+<!-- Text -->
+<text xml:space="preserve" x="6705" y="3915" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="333" text-anchor="start">M2</text>
+<!-- Text -->
+<text xml:space="preserve" x="6705" y="5220" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="333" text-anchor="start">M1</text>
+<!-- Text -->
+<text xml:space="preserve" x="6705" y="6345" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="333" text-anchor="start">M0</text>
+<!-- Text -->
+<text xml:space="preserve" x="6165" y="3015" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">MOF</text>
+<!-- Text -->
+<text xml:space="preserve" x="5310" y="4365" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">UML</text>
+<!-- Text -->
+<text xml:space="preserve" x="4455" y="5625" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="233" text-anchor="start">Diagrame de classes</text>
+<!-- Line -->
+<polyline points=" 6930,1530 3330,6840 6930,6840"
+	stroke="#000000" stroke-width="15px" stroke-linejoin="round"/>
+</g>
+</svg>

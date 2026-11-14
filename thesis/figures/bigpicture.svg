@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Creator: fig2dev Version 3.2.9a -->
+<!-- CreationDate: 2026-11-15 00:11:58 -->
+<!-- Magnification: 1.05 -->
+<svg	xmlns="http://www.w3.org/2000/svg"
+	xmlns:xlink="http://www.w3.org/1999/xlink"
+	width="716pt" height="490pt"
+	viewBox="822 593 11361 7769">
+<g fill="none">
+<!-- Text -->
+<text xml:space="preserve" x="7425" y="1035" fill="#008f00" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">PPM4BPMN</text>
+<!-- Ellipse -->
+<ellipse cx="6300" cy="5535" rx="765" ry="360"
+	stroke="#0000ff" stroke-width="8px"/>
+<!-- Ellipse -->
+<ellipse cx="8955" cy="6615" rx="765" ry="360"
+	stroke="#0000ff" stroke-width="8px"/>
+<!-- Ellipse -->
+<ellipse cx="2115" cy="2745" rx="765" ry="360"
+	stroke="#0000ff" stroke-width="8px"/>
+<!-- Ellipse -->
+<ellipse cx="7965" cy="990" rx="765" ry="360"
+	stroke="#008f00" stroke-width="8px"/>
+<!-- Ellipse -->
+<ellipse cx="10890" cy="990" rx="765" ry="360"
+	stroke="#008f00" stroke-width="8px"/>
+<!-- Ellipse -->
+<ellipse cx="4905" cy="990" rx="765" ry="360"
+	stroke="#008f00" stroke-width="60px"/>
+<!-- Ellipse -->
+<ellipse cx="8955" cy="7965" rx="765" ry="360"
+	stroke="#0000ff" stroke-width="60px"/>
+<!-- Ellipse -->
+<ellipse cx="2115" cy="990" rx="765" ry="360"
+	stroke="#d10000" stroke-width="8px"/>
+<!-- Ellipse -->
+<ellipse cx="4905" cy="2160" rx="765" ry="360"
+	stroke="#d10000" stroke-width="8px"/>
+<!-- Ellipse -->
+<ellipse cx="10935" cy="3780" rx="765" ry="360"
+	stroke="#d10000" stroke-width="8px"/>
+<!-- Ellipse -->
+<ellipse cx="7875" cy="3780" rx="765" ry="360"
+	stroke="#d10000" stroke-width="8px"/>
+<!-- Ellipse -->
+<ellipse cx="7912" cy="2475" rx="765" ry="360"
+	stroke="#d10000" stroke-width="8px"/>
+<!-- Line -->
+<rect x="855" y="1620" width="11295" height="5490" rx="105"
+	stroke="#000000" stroke-width="30px"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp0">
+	<path clip-rule="evenodd" d="M 822,593 H 12183 V 8362 H 822 z
+		M 4950,1623 4905,1653 4860,1623 4887,1818 4923,1818z"/>
+</clipPath>
+</defs>
+<polyline points=" 4905,1350 4905,1800" clip-path="url(#cp0)"
+	stroke="#000000" stroke-width="30px"/>
+<!-- Forward arrow to point 4905,1800 -->
+<polygon points=" 4860,1623 4905,1773 4950,1623 4905,1653 4860,1623"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8" fill="#000000"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp1">
+	<path clip-rule="evenodd" d="M 822,593 H 12183 V 8362 H 822 z
+		M 8010,1938 7965,1968 7920,1938 7947,2133 7983,2133z"/>
+</clipPath>
+</defs>
+<polyline points=" 7965,1350 7965,2115" clip-path="url(#cp1)"
+	stroke="#000000" stroke-width="30px"/>
+<!-- Forward arrow to point 7965,2115 -->
+<polygon points=" 7920,1938 7965,2088 8010,1938 7965,1968 7920,1938"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8" fill="#000000"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp2">
+	<path clip-rule="evenodd" d="M 822,593 H 12183 V 8362 H 822 z
+		M 10935,3243 10890,3273 10845,3243 10872,3438 10908,3438z"/>
+</clipPath>
+</defs>
+<polyline points=" 10890,1350 10890,3420" clip-path="url(#cp2)"
+	stroke="#000000" stroke-width="30px"/>
+<!-- Forward arrow to point 10890,3420 -->
+<polygon points=" 10845,3243 10890,3393 10935,3243 10890,3273 10845,3243"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8" fill="#000000"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp3">
+	<path clip-rule="evenodd" d="M 822,593 H 12183 V 8362 H 822 z
+		M 2115,2208 2070,2238 2025,2208 2052,2403 2088,2403z"/>
+</clipPath>
+</defs>
+<polyline points=" 2070,1350 2070,2385" clip-path="url(#cp3)"
+	stroke="#000000" stroke-width="30px"/>
+<!-- Forward arrow to point 2070,2385 -->
+<polygon points=" 2025,2208 2070,2358 2115,2208 2070,2238 2025,2208"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8" fill="#000000"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp4">
+	<path clip-rule="evenodd" d="M 822,593 H 12183 V 8362 H 822 z
+		M 9000,7428 8955,7458 8910,7428 8937,7623 8973,7623z"/>
+</clipPath>
+</defs>
+<polyline points=" 8955,6975 8955,7605" clip-path="url(#cp4)"
+	stroke="#000000" stroke-width="30px"/>
+<!-- Forward arrow to point 8955,7605 -->
+<polygon points=" 8910,7428 8955,7578 9000,7428 8955,7458 8910,7428"
+	stroke="#000000" stroke-width="15px" stroke-miterlimit="8" fill="#000000"/>
+<!-- Line -->
+<polyline points=" 2115,3105 3645,3375 4905,2520"
+	stroke="#0000ff" stroke-width="15px"/>
+<!-- Line -->
+<polyline points=" 6255,4860 7695,4140"
+	stroke="#0000ff" stroke-width="15px"/>
+<!-- Line -->
+<polyline points=" 3645,4590 6300,4860"
+	stroke="#0000ff" stroke-width="15px"/>
+<!-- Line -->
+<polyline points=" 6345,5895 8910,6075 10935,4140"
+	stroke="#0000ff" stroke-width="15px"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp5">
+	<path clip-rule="evenodd" d="M 822,593 H 12183 V 8362 H 822 z
+		M 3690,3693 3645,3723 3600,3693 3635,3881 3656,3881z"/>
+</clipPath>
+</defs>
+<polyline points=" 3645,3375 3645,3870" clip-path="url(#cp5)"
+	stroke="#0000ff" stroke-width="15px"/>
+<!-- Forward arrow to point 3645,3870 -->
+<polygon points=" 3600,3693 3645,3843 3690,3693 3645,3723 3600,3693"
+	stroke="#0000ff" stroke-width="15px" stroke-miterlimit="8" fill="#0000ff"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp6">
+	<path clip-rule="evenodd" d="M 822,593 H 12183 V 8362 H 822 z
+		M 6300,4998 6255,5028 6210,4998 6245,5186 6266,5186z"/>
+</clipPath>
+</defs>
+<polyline points=" 6255,4860 6255,5175" clip-path="url(#cp6)"
+	stroke="#0000ff" stroke-width="15px"/>
+<!-- Forward arrow to point 6255,5175 -->
+<polygon points=" 6210,4998 6255,5148 6300,4998 6255,5028 6210,4998"
+	stroke="#0000ff" stroke-width="15px" stroke-miterlimit="8" fill="#0000ff"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp7">
+	<path clip-rule="evenodd" d="M 822,593 H 12183 V 8362 H 822 z
+		M 8955,6078 8910,6108 8865,6078 8900,6266 8921,6266z"/>
+</clipPath>
+</defs>
+<polyline points=" 8910,6075 8910,6255" clip-path="url(#cp7)"
+	stroke="#0000ff" stroke-width="15px"/>
+<!-- Forward arrow to point 8910,6255 -->
+<polygon points=" 8865,6078 8910,6228 8955,6078 8910,6108 8865,6078"
+	stroke="#0000ff" stroke-width="15px" stroke-miterlimit="8" fill="#0000ff"/>
+<!-- Line -->
+<defs>
+<clipPath id="cp8">
+	<path clip-rule="evenodd" d="M 822,593 H 12183 V 8362 H 822 z
+		M 7965,3198 7920,3228 7875,3198 7910,3386 7931,3386z"/>
+</clipPath>
+</defs>
+<polyline points=" 7920,2880 7920,3375" clip-path="url(#cp8)"
+	stroke="#0000ff" stroke-width="15px"/>
+<!-- Forward arrow to point 7920,3375 -->
+<polygon points=" 7875,3198 7920,3348 7965,3198 7920,3228 7875,3198"
+	stroke="#0000ff" stroke-width="15px" stroke-miterlimit="8" fill="#0000ff"/>
+<!-- Text -->
+<text xml:space="preserve" x="1530" y="2790" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Abstract BPEL</text>
+<!-- Text -->
+<text xml:space="preserve" x="3060" y="4275" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Abstract BPEL</text>
+<!-- Text -->
+<text xml:space="preserve" x="5715" y="5580" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Abstract BPEL</text>
+<!-- Text -->
+<text xml:space="preserve" x="8370" y="6660" fill="#0000ff" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Abstract BPEL</text>
+<!-- Text -->
+<text xml:space="preserve" x="10350" y="1035" fill="#008f00" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">DFM4BPMN</text>
+<!-- Text -->
+<text xml:space="preserve" x="4590" y="1035" fill="#008f00" font-family="Times" font-style="normal" font-weight="bold" font-size="200" text-anchor="start">BPMN</text>
+<!-- Text -->
+<text xml:space="preserve" x="8730" y="8010" fill="#0000ff" font-family="Times" font-style="normal" font-weight="bold" font-size="200" text-anchor="start">BPEL</text>
+<!-- Text -->
+<text xml:space="preserve" x="9165" y="6180" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Gestion des données</text>
+<!-- Text -->
+<text xml:space="preserve" x="6420" y="5010" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Gestion des participants</text>
+<!-- Text -->
+<text xml:space="preserve" x="3780" y="3570" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Gestion du flot de control</text>
+<!-- Text -->
+<text xml:space="preserve" x="9921" y="6399" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">[Leymann &amp; Roller]</text>
+<!-- Text -->
+<text xml:space="preserve" x="10551" y="6639" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">+</text>
+<!-- Text -->
+<text xml:space="preserve" x="10251" y="6819" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">[Moreau]</text>
+<!-- Text -->
+<text xml:space="preserve" x="7116" y="5259" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">[Moreau]</text>
+<!-- Text -->
+<text xml:space="preserve" x="4476" y="3834" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">[Ouyang]</text>
+<!-- Text -->
+<text xml:space="preserve" x="1935" y="1035" fill="#d10000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">PIM</text>
+<!-- Text -->
+<text xml:space="preserve" x="4725" y="2205" fill="#d10000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">BPD</text>
+<!-- Text -->
+<text xml:space="preserve" x="10755" y="3825" fill="#d10000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">DFM</text>
+<!-- Text -->
+<text xml:space="preserve" x="7650" y="3825" fill="#d10000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">PMM</text>
+<!-- Text -->
+<text xml:space="preserve" x="7695" y="2520" fill="#d10000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">PPM</text>
+<!-- Text -->
+<text xml:space="preserve" x="8325" y="3105" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Sélection</text>
+<!-- Text -->
+<text xml:space="preserve" x="8325" y="3330" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">[Moreau]</text>
+<!-- Ellipse -->
+<ellipse cx="3645" cy="4230" rx="765" ry="360"
+	stroke="#0000ff" stroke-width="8px"/>
+</g>
+</svg>

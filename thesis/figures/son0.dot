@@ -1,0 +1,12 @@
+digraph G {
+	margin=0;
+	ranksep=.30;
+
+	bot[style=bold, label="⊥"];
+
+	n->o->s->bot;
+//	n->o->s->qStart->bot;
+//	n->o->qs->s->bot;
+//	n->qo->o->s->bot;
+//	qn->n->o->s->bot;
+}

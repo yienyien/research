@@ -1,0 +1,1275 @@
+\chapter{\'Etat de l'art sur l'adaptation  et la sélection}
+\minitoc 
+
+\ochap{C}{e chapitre} présente les principales contributions scientifiques connexes à celles
+de notre thèse. Nos propres contributions visent à faciliter le travail de
+génération de composition de service à partir de description de
+processus métier. 
+Nous nous attaquons à deux problèmes identifiés comme des verrous dans
+ce domaine, à savoir l'intégration de données dans les
+compositions de services et le choix des participants ou services
+concrets.
+
+Le chapitre est organisé de la manière suivante. Nous étudions dans la
+section~\ref{sec:selection} les différents travaux qui effectuent une
+sélection de services pour mettre en \oeuvre les activités du
+processus métier. Nous verrons que les solutions les plus proches de
+nos préocupations s'intéressent à l'optimisation de la qualité de
+service globale d'une composition.
+
+La section~\ref{sec:matching} dresse ensuite un état de l'art des solutions
+d'appariement de schémas. Cette étape est nécessaire afin de trouver les
+liens entre les schémas sortant d'un service producteur de données et
+ceux du service consommateur. Ces travaux reposent sur la
+recherche d'alignements entre les structures XML considérées comme
+partiellements équivalentes. Les liens sont réutilisés dans des
+systèmes de production d'adaptateurs permettant d'effectuer le travail
+d'intégration des services sélectionnés précédemment. Ces adaptateurs
+produisent un document XML conforme au schéma cible à partir d'un
+document conforme au schéma source en reportant les données des
+sous-structures sources vers les sous-structures cibles auxquelles
+elles s'apparente. Nous effectuons une étude des différents systèmes
+existants dans la section~\ref{sec:adaptGen}. 
+
+\section{Selection de services}
+\label{sec:selection}
+Cette section explore les travaux relatifs au problème de sélection de
+services dans les compositions. 
+Nous avons décidé de nous baser sur l'hypothèse de travail suivante:
+le processus métier nous est fourni dans un langage de haut niveau, la
+logique métier est déjà définie.
+Nous mettons donc de côté les travaux 
+visant à générer la logique métier même du processus. Ces techniques
+sont très différentes
+et font le plus souvent appels à des approches issues de la
+planification~\cite{Carman2003}.
+
+Notre problématique est plus simple, et les recherches effectuées les plus
+proches concernent la sélection de services sur des critères de qualité de
+service (ou QdS par la suite). Ces solutions exposent un problème
+d'optimisation et
+proposent de le résoudre avec diverses méthodes, exactes ou
+heuristiques.
+
+\subsection{Le problème de sélection de service sous contraintes de QdS}
+Nous factorisons dans cette partie les points
+similaires des différentes approches.
+Dans l'ensemble, le problème est posé de la manière suivante. Nous
+disposons d'un ensemble de classes de services, chacune d'elles
+correspond à une activité du processus métier. Tous les services d'une
+même classe ont la même fonction mais offrent des propriétés de QdS
+différentes. Ces propriétés sont dans la
+plupart des cas: le temps de réponse, le coût du service et la
+disponibilité. On associe à ces propriétés des opérations
+d'agrégation permettant de calculer la QdS d'une composition. Par exemple le
+temps de réponse de deux services exécutés en séquence est la somme
+des temps de réponse des services.
+Finalement nous avons un processus qui peut être
+défini par différents formalismes de graphes. Une sous-partie des
+sommets du graphes constitue les appels de services, chacun d'eux est
+associé à une classe de services. La seconde partie constitue la
+logique métier et permet de définir le flot de contrôle à l'aide de
+\noeuds disjonctifs (une seule des branches sortantes est prise) ou
+conjonctif (toutes les branches sortantes sont exécutées en parallèle).
+Le problème d'optimisation global est alors de choisir pour chaque sommet
+d'appel de service un service parmi la classe correspondante pour que
+les critères de QdS soient globalement optimisés.
+
+Le figure~\ref{fig:qosSelection} récapitule les différents points du
+problème sur l'exemple d'UTP. Nous avons grisé une sélection possible
+de services permettant d'exécuter la composition en moins de $10ms$,
+maximisant sous cette contrainte la disponibilité et minimisant le coût.
+\begin{figure}
+  \begin{centering}
+  \includegraphics[width=1.\linewidth]{qosSelection}
+  \caption{Sélection de services sur critères de QdS.}
+  \label{fig:qosSelection}
+  \end{centering}
+\end{figure}
+
+% Attention le problème du sac à dos => résolution par la
+% programmation linéaire en nombre entiers.
+
+\subsection{Une modélisation: le problème du sac à dos}
+Une modélisation du problème qui est souvent faite se base sur le
+problème du sac à dos~\cite{bpm/ArdagnaP05}. Celui-ci s'exprime de la
+manière suivante. On dispose d'un sac à dos qui offre une certaine
+capacité en volume ainsi que divers objets qui ont 1) un certain volume
+et 2) une valeur. Résoudre le problème du sac à dos consiste à sélectionner
+les objets qui maximise la valeur emportée tout en respectant la
+limite de volume.
+
+Dans la majeure partie des cas, on se fixe un objectif sur l'une des
+dimensions de QdS, par exemple on cherche une composition s'exécutant
+en moins de $t$ millisecondes. Disposant de classes de services on utilise la
+variante du problème nommée ``problème du sac à dos à choix
+multiple''. Dans cette variante, les objets à emporter dans le sac à
+dos sont regroupés en classes et une nouvelle contrainte impose le
+choix d'un seul objet par classe.
+
+Enfin l'ensemble des critères de QdS sont agrégés dans une fonction
+d'utilité permettant de transformer le problème d'optimisation
+multi-critères à un problème à critère unique. 
+
+Dans l'article~\cite{1319726}, le processus est défini sous la
+forme d'un graphe orienté acyclique. L'article compare trois méthodes
+différentes pour le résoudre: la méthode naïve exhaustive, la
+programmation dynamique et l'algorithme de
+Pisinger~\cite{Pisinger95aminimal}. Ces trois algorithmes trouvent une
+des solutions optimales (méthode exacte).
+L'ensemble de ces techniques s'applique sur un processus en
+séquence. Dans le cas plus général d'un graphe orienté acyclique deux
+approches sont proposées pour résoudre le problème.
+
+L'article~\cite{1319726} réalise un ensemble de mesures de
+performances sur les trois méthodes de
+résolutions (exhaustive, programmation dynamique, Pisinger) sur un
+processus en séquence. 
+Dans ce cas les activités s'exécutent les unes après les autres
+séquentiellement, il n'y a pas de branche s'exécutant en parallèle ni
+de choix dans entre deux activités (pas de branche disjonctive).
+Dans ces
+conditions, la résolution par l'algorithme de Pisinger paraît être
+la plus performante.
+La résolution du problème
+général sur un graphe orienté acyclique n'est pas mesurée. 
+
+La modélisation du processus en graphe orienté acyclique n'est pas
+représentative de la réalité. Il est censé représenter l'ensemble
+des chemins possibles d'exécution mais ne fait pas la différence entre
+les branches conjonctives (mise en parallèle de services) et les
+branches disjonctives (choix parmi les branches). L'ensemble des
+mesures effectuées se fait sur une séquence de services qui est un
+sous-problème plus facile à résoudre, le vrai défi est au niveau des
+compositions complexes avec branches conjonctive et disjonctive.
+
+\subsection{La résolution par programmation en nombres
+  entiers}
+Une méthode courante de résolution du problème utilise la
+programmation linéaire en nombres entiers~\ref{1404235}. Nous allons
+voir maintenant les
+différentes variantes qui ont été explorées pour la sélection de service.
+
+L'article~\cite{587700} propose d'utiliser la programmation en
+nombres entiers pour sélectionner les services d'une composition.
+Il décrit très précisément la modélisation du problème et sa
+résolution. La modélisation du processus repose sur des diagrammes
+d'états (statecharts). Les résultats sont convaincants et l'article
+reste une référence dans l'approche par programmation en nombres entiers.
+
+Dans l'article~\cite{4031497} le processus est modélisé de façon
+beaucoup plus précise en utilisant les réseaux de
+Petri~\cite{petriNet}. Le modèle ne
+se limite pas aux graphes dirigés acycliques mais prend aussi en
+compte les boucles dans le graphe.
+
+Un ensemble de contraintes est alors extrait du processus afin
+d'obtenir un problème de programmation multi-objectifs. 
+%La grille n'est qu'un prétexte et n'apporte aucune
+%contrainte supplémentaire au problème.
+La modélisation du processus est intéressante mais aucun résultat
+n'est présenté. Nous n'avons donc pas d'indice sur l'impact de la mise
+en équations du problème sur l'ensemble des performances. 
+
+En règle générale, cette approche par programmation en nombres entiers
+est considérée comme gourmande en temps~\cite{4032014}.
+\subsection{La résolution par heuristiques}
+L'article~\cite{4032014} simplifie le problème en ne s'occupant que
+des compositions en séquence. Il s'appuie une nouvelle fois sur la
+définition d'une fonction d'utilité agrégeant l'ensemble des critères
+de QdS. Faisant le constat que les solutions s'appuyant sur la
+programmation linéaire en nombres entiers restent gourmandes en temps,
+ils proposent dans un premier temps de résoudre la relaxation continue
+du problème de programmation linéaire en nombres entiers avec un
+algorithme classique sur les rééls tel que le simplexe~\ref{1404235}, puis
+sélectionnent les services
+grâce à un algorithme de retour arrière se basant sur les résultats de
+la relaxation. Une première solution est ainsi trouvée puis améliorée à
+l'aide de deux méta-heuristiques. La première remplace aléatoirement
+des services pour tenter d'améliorer la fonction objectif, la seconde
+est basée sur le recuit simulé permettant d'accepter des solutions
+moins bonnes temporairement.
+
+Les résultats sont intéressants, les solutions approchées sont bonnes
+et les temps sont plutôt rapides. Mais, le fait que
+l'optimisation ne s'applique qu'à des processus
+en séquence limite beaucoup son utilisation en pratique.
+
+L'utilisation d'algorithmes génétiques~\cite{1068189} permet de
+capturer un très grand nombre de dimensions de QdS qu'il serait
+difficile de modéliser sous les formes précédemment explorées.
+En effet les approches précédentes par programmation en nombres
+entiers nécessitent la linéarité des opérateurs de composition de
+QdS. Les algorithmes génétiques n'imposent pas cette contrainte. Le
+codage du problème est très simple, les génomes manipulés sont
+des tableaux d'index pointant pour chaque appel de service abstrait sur
+le service concret correspondant.
+
+Les performances sont bonnes, l'avantage majeur par rapport aux solutions
+par nombres entiers est la possibilité d'augmenter sensiblement le
+nombre de services disponibles par appel de service abstrait tout en
+gardant des temps acceptables pour l'exécution de l'algorithme de
+sélection. Même si ce n'est pas avancé dans
+l'article~\cite{1068189},  nous pensons qu'un autre avantage à cette approche est la
+flexibilité face aux structures complexes que peut prendre le
+processus.
+Nous avions vu dans la
+précédente heuristique qu'elle était
+limitée qu'aux séquences d'activités; au contraire ici toutes les structures,
+même au-delà des patrons classiques, peuvent être
+envisagées.
+
+La découverte de solutions sous-optimales et le paramétrage parfois
+fastidieux de certaines variables de l'algorithme restent les
+désavantages majeurs de cette approche.
+\subsection{Des solutions possibles trop complexes et mal adaptés à
+  nos besoins}
+Nous avons vu quelques travaux permettant de sélectionner des services
+pour un processus contenant des appels de services abstraits sur des
+critères de qualité de service. La littérature est assez fournie dans
+ce domaine mais réutilise souvent des variantes reposant sur des bases
+communes. La modélisation par exemple sous la forme du problème du sac
+à dos est une approche très courante. L'utilisation de programmation
+en nombres entiers pour la résolution du problème est souvent choisie
+malgré des performances médiocres lorsque le problème se complexifie.
+
+Nous avons exploré quelques autres solutions
+n'utilisant pas ces paradigmes pour effectuer le travail
+d'optimisation, ces approches permettent parfois d'accélérer la
+résolution et peuvent également permettre de relâcher les contraintes
+sur le problème initial comme la nature linéaire des agrégateurs de
+qualité de service ou la complexité des processus support.
+
+Nous cherchons quand à nous à choisir nos services sur des critères
+de qualité de composition.
+Cette adéquation n'est pas dépendante de
+l'utilisation d'un service en particulier mais provient de la
+sélection conjointe de plusieurs services communicant ensemble. Les
+solutions que nous venons d'étudier ne permettent pas toutes de
+prendre en compte facilement cette dimension. De plus, elles sont pour
+la plupart très complexes et nous pensons qu'il est possible de
+proposer un algorithme à la fois plus performant et plus simple pour
+notre problème précis, ce que nous nous faisons dans le
+chapitre~\ref{sec:optimSelect}.
+
+
+%\section{Les métriques et distances sur les XML Schema}
+%Comme nous l'avons vu
+
+% % Distances
+%   \begin{itemize}
+%   \item Algorithme de base pour l'édit distance des
+%     arbres~\cite{76082}.  
+%   \item Pour la distance entre les automates de langages
+%     régulier~\cite{DBLP:journals/ijfcs/Mohri03}.
+%   \item Gammaire probabiliste~\cite{journals/tcs/NederhofS08}.
+%   \item Sur les distance d'éditions sur les arbres,
+%     classique~\cite{1085283}.
+%   \item La base pour la distance d'édition entre langage
+%     régulier~\cite{HB96-001}.
+%   \item Rapprochement entre distance d'édition et complexité de
+%     kolmogorov~\cite{EDKolmo}.
+%   \item Un bon article sur distance d'edition avec XML Schema et
+%     optimisation~\cite{Lu2005}.
+%   \item Une expérimentation sur la réutilisation et matching de
+%     schemas~\cite{Lu2005} Le même ????.
+%   \item Alignement vs. Edit distance entre arbres~\cite{Touzet2005}.
+%   \item Distance de Hausdorff sur les langage context-free est
+%     incalculable~\cite{Choffrut2002}.
+%   \item Présentation différente de Bunke mais
+%     similaire~\cite{Kari2003}.
+%   \item Distance sur les documents XML~\cite{conf/dmin/LongSS05}.
+%   \item Sur la distance d'édition entre les arbres~\cite{C:DT03}.
+%   \item Une distance d'edition modifié intéressante~\cite{968865}.
+%   \item Une distance liée à l'information~\cite{bennett98information}.
+%   \item Encore une mesure de distance intéressante~\cite{1531896}.
+%   \item Similarité entre arbre (binaire) intéressant~\cite{1066243}.
+%   \item La distance d'édition normalisée~\cite{628518}.
+%   \item Une autre distance ~\cite{644253}.
+%   \end{itemize}
+
+% % Autres
+% \begin{itemize}
+%   \item Des join de XML, intéressant~\cite{guha02approximate}.
+%   \item Les PCFG~\cite{Chi1999}.
+%   \item Résultat sur les PCFG~\cite{Nederhof2006, Nederhof2004}.
+%   \item Problème de type dans les workflow avec résolution SAWSDL/
+%     sémantique~\cite{ecs14774}.
+%   \item Des notions de préservation des informations lors de
+%     transformation de données sous XML Schema~\cite{1083606}.
+%   \item Contrat sur les services web avec des types c
+%     intéressant~\cite{esop/CarpinetiL06}.
+%   \item Bien pour la définition de la
+%     problématique~\cite{DBLP:journals/entcs/CharifS06}.
+%   \item L'alignement des chaînes annotées
+%     structurellement~\cite{1184810}.
+%   \item Rapport entre schema et
+%     ontologies~\cite{mediate/2005/paper8}.
+%   \item Un autre rapprochement entre schema et
+%     ontlogies~\cite{FZT:LXS-04}.
+%   \item La subsumption pour les types XML~\cite{kuper01subsumption}.
+%   \item On s'intéresse a fond a une mesure de similarite sur les donnees
+%     structurees. Donne une definition precise d'une information
+%     structurelle. Tres intéressant mais coton. Un bon papier sur
+%     l'information structurelle.~\cite{Wei2006}.
+% \end{itemize}
+
+
+% Les visions
+% duales contrôle/données a déjà été exploré dans le cadre des
+% logiciels~\cite{Gustafson:1981:CFD}.
+\section{Les méthodes d'appariement de schémas}
+\label{sec:matching}
+% Formalisation
+L'appariement de schémas consiste à identifier des composants
+sémantiquement similaires dans deux schémas de données à l'aide
+éventuellement d'informations auxiliaires.  Ce problème a été
+formalisé par Smiljanic et al.~\cite{Smiljanic2004, Smiljanic2005} qui
+rappellent que ce travail est très difficile. Il est dit AI-complet,
+c'est-à-dire que pour le résoudre complètement il faudrait un système
+comparable à l'intelligence humaine~\cite{Bernstein2004}.
+
+% Etudes comparatives 
+Malgré cette limite, il existe un grand nombre de travaux dans le domaine
+tendant à prouver qu'il est possible d'obtenir de bons résultats. Il
+en existe même tellement qu'il est parfois difficile de faire un tri
+parmi eux. Une première étude comparative très complète initiée par
+Rahm et Bernstein~\cite{rahm01survey} a été reprise par
+Yatskevich~\cite{Mika03} puis par Mohsenzadeh et
+al.~\cite{Mohsenzadeh2005}. 
+Ces études utilisent quelques critères de classification pour
+comparer les travaux du domaine. Nous pouvons ranger ces critères
+selon trois axes: les entrées, les sorties et les traitements.
+\paragraph{Les entrées}
+Cet axe regroupe l'ensemble des critères liés
+aux informations disponibles pour le système.
+\begin{itemize}
+  \item \emph{Instances ou schémas}: l'appariement peut se faire en
+    utilisant seulement les schémas ou peut se servir également
+    des instances de schémas c'est-à-dire des données échangées. Il
+    est à noter qu'on dispose assez rarement
+    des instances lors de la conception de la composition. Elles sont
+    par contre disponibles lors de l'exécution.
+  \item \emph{Information auxiliaire}: l'appariement utilise dans la
+    plupart des cas des informations supplémentaires pour mettre en
+    correspondance les schémas. Ces sources d'information peuvent être
+    des dictionnaires, des ontologies ou encore des thésaurus.
+  \item \emph{Relationnel ou XML}: le type des schémas à apparier peut
+    être varié, mais dans une grande majorité des cas les systèmes
+    attendent des schémas relationnels provenant de base de données
+    relationnelle~\ref{59116}
+    ou des schémas XML.
+\end{itemize}
+
+\paragraph{Les sorties}
+Cet axe regroupe les critères dépendant de la
+nature des résultats produits par le système d'appariement.
+\begin{itemize}
+  \item \emph{\'Element ou structure}: l'appariement peut porter sur des
+    éléments simples comme des attributs ou porter sur des morceaux de
+    structures complètes.
+  \item \emph{Cardinalité des appariements}: l'appariement des
+    éléments sources avec les éléments cibles peut être de quatre
+    types de cardinalités $1:1, 1:n, n:1, n:m$, la grande majorité des
+    systèmes produisent des appariements $1:1$ c'est-à-dire
+    rapprochant un élément de la source avec un élément de la
+    cible. Aucun système à notre connaissance n'est réellement capable
+    de produire automatiquement des appariements généraux de
+    cardinalité $n:m$.
+  \item Sémantique \emph{forte ou faible}: les techniques
+    d'appariement peuvent utiliser des informations sous forme de
+    logiques de description et des raisonneurs pour rendre des
+    résultats sous la forme de relations d'équivalence ou de
+    subsomption noté par $\equiv, \subseteq, \supseteq$. 
+    D'autres font le choix d'utiliser que peu
+    d'informations dites sémantiques et rendent des résultats
+    sous forme numérique. Une valeur élevée correspond à un
+    appariement dont on accorde beaucoup de confiance.
+\end{itemize}
+
+\paragraph{Les traitements}
+Enfin cet axe rassemble les critères
+relatifs aux méthodes et à la qualité des traitements effectués par le
+système.
+\begin{itemize}
+  \item \emph{Langage ou contraintes}: l'appariement peut se baser sur
+    des informations linguistiques, le nom des balises par exemple, ou
+    sur les contraintes comme les relations entre les éléments.
+    %!!!! lesquels
+  \item \emph{Hybride ou composite}: un système hybride va utiliser
+    plusieurs critères d'appariement dans un même algorithme, alors
+    qu'une solution composite va utiliser plusieurs algorithmes sur
+    une représentation pivot des schémas.
+  \item \emph{Performances}: des mesures statistiques classiques telles que le rappel ou la
+    précision~\ref{390534} permettent d'estimer les performances qualitatives des
+    systèmes d'appariement. 
+    Dans certains cas les performances quantitatives, c'est-à-dire par
+    exemple la vitesse d'exécution, est aussi importante.
+\end{itemize}
+
+
+\paragraph{Nos exigences} Dans notre cas, nous cherchons un système
+d'appariement se basant sur 
+les \emph{schémas} seuls car nous visons une utilisation
+hors-ligne dans un atelier de conception. 
+
+Nous n'imposons pas de limites à
+l'utilisation d'\emph{informations auxiliaires} à partir du moment où
+celles-ci sont génériques voir au plus spécialisées dans les domaines. En
+aucun cas ces informations auxiliaires ne doivent entraîner un
+couplage entre les services et les schémas. 
+Les services utilisent la
+technologie XML pour communiquer, nous cherchons donc des systèmes
+prenant en entrée des schémas \emph{XML}. 
+
+En ce qui concerne les sorties, nous souhaitons utiliser les résultats
+pour la génération de transformation XSLT. Nous pensons que les
+résultats numériques, c'est à dire à sémantique faible sont plus adaptés.
+Nous allons maintenant passer en revue quelques travaux du domaine et
+voir si ceux-ci peuvent répondre à nos besoins.
+
+\subsection{Similarity Flooding}
+L'algorithme Similarity Flooding~\cite{879024} (SF par la suite) est
+une approche qui s'appuie beaucoup sur les indices structuraux. Il
+est souvent utilisé car il est simple à mettre en \noeuvre.
+
+\subsubsection{Traitements}
+L'algorithme se décompose en quatre phases. Dans une première phase le
+schéma d'entrée est importé et transformé en un graphe dans un format pivot.
+
+Puis un tableau de valeurs de l'intervalle $[0,1]$ est créé en
+comparant deux à deux les éléments du schéma d'entrée. Cette
+comparaison est basée sur la similarité des noms.
+
+La troisième phase est le \coeur du système, c'est
+l'algorithme de propagation des similarités. 
+Il est basé sur l'hypothèse que deux éléments sont d'autant plus
+proches que leurs contextes le sont. La propagation de telle
+similarité se fait par itération sur les valeurs initiales jusqu'à
+obtention de valeurs fixes. C'est donc globalement un algorithme de
+point fixe.
+
+Enfin la dernière étape filtre les paires 
+obtenues pour ne sélectionner que les appariements plausibles c'est à
+dire ayant obtenu une note supérieure à un certain seuil.
+
+\subsubsection{Conclusion}
+La propagation de similarité est un algorithme intéressant mais n'est
+pas suffisant seul. Il a l'avantage de prendre en compte des schémas
+récursifs en profondeur comme il est décrit dans la
+section~\ref{sec:xml}.
+L'algorithme \emph{Similarity Flooding} est présenté sur les schémas
+relationnels mais des tests ont été effectués sur des schémas
+XML. L'utilisation du graphe pivot permet d'être indépendant des types
+de schémas d'entrée.
+L'étude faite par Yateskevich~\cite{Mika03} montre nettement la
+faiblesse de cette approche face à des solutions utilisant des indices
+diversifiés comme Cupid ou COMA que nous allons décrire par la suite.
+
+
+\subsection{Cupid}
+Le système Cupid~\cite{672191} est développé dans les équipes de
+Microsoft Research par Bernstein, Rahm et Madhavan. Ce travail vient
+d'une analyse fine du domaine et une étude des solutions existantes de
+l'époque~\cite{Bernstein2001}.  Il dispose sur le papier de très
+bonnes propriétés, il utilise les informations linguistiques, prend
+en compte les structures sans pour autant lui accorder trop d'importance,
+se focalise sur les appariements des éléments des feuilles là ou
+l'essentiel du sens est capturé, exploite les contraintes telles que les
+clefs ou les références, permet des appariements dépendant du contexte
+d'utilisation des types partagés par plusieurs grosses structures et
+génère des appariements $1:1$ et $1:n$.
+
+\subsubsection{Traitements}
+Cupid procède en trois phases. La première, appelée \emph{étape
+linguistique}, consiste à calculer une note de similarité dans
+$[0,1]$ entre les éléments des schémas. Le résultat obtenu est un
+tableau de valeurs donnant la similarité entre chaque élément source et
+chaque élément cible. Le calcul est indépendant
+de la position dans la structure. Il s'appuie entre autres sur les
+noms, types et domaines des éléments.  Le terme linguistique provient
+de l'attention particulière donnée aux noms. Un thésaurus est utilisé
+pour identifier les synonymes, les acronymes, les formes raccourcies et
+d'autres déviations des noms possibles. 
+
+La seconde, appelée \emph{étape structurelle},
+s'appuie sur les notes précédemment calculés pour évaluer des
+similarités dépendantes des contextes structurels de l'utilisation des
+éléments. Ainsi deux éléments similaires le sont d'autant plus si
+leur enfants, leurs frères, et leurs parents le sont. L'algorithme de
+base s'appuie sur un modèle arborescent des schémas et procède à un
+parcours postfixe. Cet algorithme est alors étendu à des schémas non
+arborescent, représentés sous la forme de graphes enracinés appelé
+graphe de schéma et l'algorithme est légèrement modifié.  Une valeur
+est une nouvelle fois obtenue pour chaque paire d'éléments
+source/cible. Cette note structurel est associé aux notes syntaxiques à
+l'aide d'une somme pondérée. Le résultat est une nouvelle fois un
+tableau de valeurs.
+
+Enfin la dernière est la \emph{génération
+  d'appariement}, elle choisit les paires d'éléments ayant obtenu
+les meilleurs notes supérieur à un certain seuil pour créer les
+appariements. 
+
+\subsubsection{Conclusion}
+Cupid propose une approche donnant de bons résultats, que ce soit en termes
+de performance qu'en termes de qualité d'appariement~\cite{Mika03}. De
+plus il répond à l'ensemble des exigences que nous avions
+identifiées. La méthode utilisée pour créer le graphe de schéma ne
+permet pas de prendre en compte les schémas récursifs en profondeur.
+Les informations obtenues ne sont que des appariements simples faisant
+correspondre un élément source avec un ou plusieurs éléments cibles
+sans autres indications sur la sémantique de l'appariement. Finalement
+l'interaction avec l'utilisateur est possible mais rudimentaire.
+
+\subsection{COMA}
+Alors que Cupid est un système hybride, le système COMA~\cite{Do2002}
+est un système composite proposant un format pivot sous la forme d'un
+graphe acyclique à plusieurs algorithmes.
+Chacun d'eux traite des préoccupations d'appariement différentes.
+L'interaction utilisateur est prise en compte directement dans le
+processus.
+
+\subsubsection{Traitements}
+Le processus se déroule également en trois phases, après une étape
+préliminaire qui consiste à importer le schéma dans un format pivot.
+La première, nommée \emph{interaction utilisateur}, 
+récupère des informations fournies par l'utilisateur sur les
+appariements possibles et impossibles. 
+
+L'étape principale exécute en parallèle un ensemble de
+systèmes d'appariement de base qui
+évaluent des distances entre chaque paire d'éléments possibles
+source/cible. Si le schéma source et cible contiennent respectivement
+$n$ et $m$ éléments, et qu'on dispose de $k$ systèmes d'appariement,
+le résultat de cette phase est un cube de dimension $n\times m\times
+k$ de valeurs comprises dans $[0,1]$.
+
+La dernière étape est composée d'une phase
+\emph{d'agrégation} des résultats et de \emph{sélection}. L'agrégation
+se fait par l'utilisation d'un opérateur d'agrégation qui peut être
+par exemple une moyenne pondérée ou un maximum sur l'ensemble des
+valeurs rendues par les $k$ systèmes pour une même paire. Puis une
+stratégie de sélection est appliquée pour extraire de cet ensemble les
+appariements possibles.
+
+
+\begin{figure}
+  \begin{center}
+  \includegraphics[width=1.\linewidth]{coma}
+  \caption{Processus générique d'appariement du système COMA.}
+  \label{fig:coma}
+  \end{center}
+\end{figure}
+
+Ces trois étapes peuvent être réappliquées itérativement pour affiner le
+résultat. 
+La figure~\ref{fig:coma} est extraite de l'article
+d'origine~\cite{Do2002} et résume le processus précédemment
+décrit. Ce n'est qu'un cadre de travail générique permettant de
+combiner simplement un ensemble de systèmes d'appariement. Plus d'une
+dizaine de ces systèmes sont proposées dans
+l'article~\cite{Do2002}. Ils sont classés en trois
+catégories: simple, hybride et orienté réutilisation.
+
+\begin{description}
+\item[Simple] La plupart des systèmes d'appariement
+simples se basent sur le nom de l'élément. Les distances habituelles sur
+les chaînes de caractères sont utilisées, ainsi on peut trouver une
+études de suffixes/préfixes, synonymes, phonétique, distance
+d'édition. Une comparaison des types de données est aussi
+faite. L'interaction utilisateur est aussi considérée comme un système
+d'appariement simple à part entière, il permet d'imposer ou
+d'interdire certains appariements.
+\item[Hybride] Quelques systèmes hybrides sont présentés
+parmi lesquels on peut trouver un système prenant en compte les enfants d'un
+\nnoeud, donc indirectement la structure du schéma. Un autre système
+utilise seulement les feuilles dominées par le \nnoeud courant. On peut
+également utiliser une solution qui utilise à la fois le nom et le
+chemin des \nnoeuds. Ce chemin est constitué du chemain de la racine
+au \nnoeud.
+\item[Orienté réutilisation] Ce module d'appariement
+propose de réutiliser des résultats calculés précédemment par
+l'algorithme. L'utilisation d'informations extérieures comme un
+dictionnaire de synonymes ou un thésaurus est une réutilisation
+d'information confirmée au niveau élément 
+%!!!! bizarre
+simple. Le module orienté
+réutilisation cherche à généraliser cette approche en réutilisant des
+appariements structurels qui auraient pu être fait précédemment.
+\end{description}
+
+\subsubsection{Conclusion}
+L'approche de COMA est complémentaire aux solutions hybrides. Elle
+permet d'expérimenter des combinaisons de systèmes d'appariement en
+proposant un cadre d'intégration simple. Ce système permet de prendre
+en compte un grand nombre de faisceaux 
+%!!!! préciser les faisceaux
+d'indice ainsi que de
+réutiliser des appariements qui aurait pu être découvert précédemment.
+Il met en place donc d'une certaine manière une stratégie
+d'apprentissage.  Le système est prévu pour 
+interagir avec l'utilisateur. Que ce soit sur le choix des différents
+systèmes à
+composer ou sur le guidage d'appariements imposés ou interdits. Le
+système permet d'obtenir des résultats de meilleure
+qualité~\cite{Mika03}.  Comme l'ensemble des modules sont exécutés en
+parallèle, la réutilisation des notes d'un module comme indices pour
+un second ne se fait que par l'intermédiaire de l'itération. Il n'est
+pas évident alors que les valeurs convergent.  De plus COMA propose un
+cadre générique qui doit être spécialisé pour chaque domaine
+d'utilisation en réglant les différents points de généricité comme les
+modules à sélectionner, les fonctions d'agrégation à utiliser, le nombre
+d'itérations à effectuer.
+
+\subsection{LSD}
+% Parler d'intégration
+Le système LSD~\cite{Doan2001} est souvent cité aussi comme référence
+dans le monde de l'appariement de schémas. Il s'appuie sur de
+l'apprentissage 
+%!!!! référence et préciser
+automatique pour tisser des liens d'un schéma local
+vers un schéma global. S'inscrivant ainsi dans une effort
+d'intégration. Contrairement aux solutions précédentes LSD s'appuie
+sur des instances et des systèmes d'appariement de niveau instance
+pour réaliser le travail.
+Même si nous avions fixés nos critères sur des systèmes n'utilisant
+que les schémas il est intéressant d'étudier les possibilités offertes
+en s'offrant la possibilité d'utiliser de l'apprentissage sur les instances.
+\subsubsection{Traitements}
+
+LSD repose sur une modélisation du problème d'appariement comme une
+classification. Il cherche à apprendre puis à utiliser des
+machines d'apprentissage classant les instances
+conformes au schéma
+local dans des classes correspondant aux éléments du schéma global.
+Il opère en deux phases: l'apprentissage
+et l'appariement tous deux
+résumées par la figure~\ref{fig:lsd} extraite de~\cite{Doan2001}.
+\begin{figure}
+  \begin{center}
+  \includegraphics[width=1.\linewidth]{lsd}
+  \caption{Phase d'entraînement de LSD, et phase d'appriement.}
+  \label{fig:lsd}
+  \end{center}
+\end{figure}
+
+La phase \emph{d'apprentissage} consiste à récupérer des
+instances et à créer manuellement un classement des
+parties de ces instances dans des éléments du schéma global.  Chacun de
+ces jeux de données classés est alors soumis à un ensemble de
+machines d'apprentissage spécifiques à un domaine.  La crédibilité
+accordée à chacun de ces systèmes indépendant est calculée par une machine
+d'apprentissage de niveau méta, c'est-à-dire travaillant au niveau de
+l'ensemble des machines et non pas au niveau des instances.
+Cette machine fournit des valeurs
+permettant de pondérer chacun des systèmes d'apprentissage de niveau
+instance.  LSD peut être alors utilisé en phase d'appariement.
+
+La phase \emph{d'appariement} a également besoin des
+instances pour fonctionner. Elle récupère un ensemble de données 
+conforme au schéma local de manière identique au début de la phase
+d'apprentissage. Puis
+ces instances sont classées par les machines d'apprentissage
+spécifiques au
+domaine. Pour un élément source, on dispose de plusieurs prédictions de
+classes, une pour chaque machine. L'ensemble de ces prédictions sont
+alors agrégées en une seule proposition. Finalement, cette classification
+est soumise à un gestionnaire de contraintes dépendant du
+domaine. %!!!! préciser gestionnaire de contrainte
+
+\subsubsection{Conclusion}
+LSD est intéressant sous bien des aspects. Il sort
+effectivement de nos limitations d'origine mais il peut compléter
+par la suite une étude statique du rapprochement de schéma par une
+étude plus dynamique ayant des exemples d'instances de données. Il
+nous est que très peu utile en l'état car il s'inscrit dans une
+optique d'intégration avec un schéma global constant. 
+Or nous cherchons à faire de la traduction où le schéma cible,
+correspondant au schéma global dans une optique d'intégration, 
+n'est pas constant.
+
+\subsection{Boukottaya}
+\label{sec:Bouko}
+
+La thèse de Boukottaya~\cite{3108/THESES} sur l'appariement de
+schémas en vue de générer des transformations de documents structurés
+XML propose une solution intéressante. Deux contributions distinctes
+sont apportées: un système d'appariement et une génération de
+transformations XSLT utilisant les appariements précédemment calculés.
+Nous détaillons ici la partie appariement de schéma pour laisser la
+seconde à la section~\ref{sec:adaptGen} consacrée à la génération des
+adaptateurs.
+
+\subsubsection{Traitements}
+Afin d'établir les appariements, les travaux de Boukottaya utilisent
+quatre niveaux d'appariement assemblés dans une approche hybride.
+
+
+L'étape \emph{linguistique} commence à étudier les
+éléments des schémas source et cible selon leurs noms et calcule des
+notes de toutes les paires de manière identique à plusieurs approches
+déjà étudiées. Cette note est basée sur une distance entre les
+noms reposent sur le thésaurus WordNet~\cite{fellbaum1998wel}.
+
+\emph{L'analyse de compatibilité de types} corrige les
+notes précédemment calculés en se basant sur les types de données des
+éléments feuilles des schémas. Pour cela un tableau de correspondances
+des types XML Schema~\cite{XSDData} donne les valeurs
+modifiant les valeurs de l'étape précédente. Ainsi on favorise
+l'appariement de deux éléments de même type ou de types proches.
+
+\emph{L'étude de la hiérarchie de types} permet de récupérer
+les indices liés à la conception des types  XML Schémas en se concentrant
+sur l'héritage et les groupes de substitution, deux outils de
+constructions des XML Schemas.
+Ces informations peuvent
+être précieuses car elles retranscrivent des décisions du concepteur
+de schéma qui pour des besoins de réutilisation factorise des
+propriétés sémantiques. Ce module est utile mais ne couvre que très
+peu de cas actuellement.
+
+\emph{L'appariement structurel} est l'étape principale du
+processus. Elle définit le \emph{contexte} d'un élément comme étant
+trois ensembles d'éléments. Le contexte père est une liste ordonnée
+des éléments parents de l'élément considéré. Le contexte fils est
+l'ensemble des fils directs et le contexte feuille est l'ensemble des
+feuilles dominées par l'élément. Pour deux éléments à comparer chacun des
+trois contextes sont comparés. Les notes de l'analyse linguistique
+sont alors utilisés dans une somme pondérée pour obtenir un
+nouveau note prenant en compte la structure.
+
+\emph{La génération des appariements} produit alors les
+appariements en se basant sur les notes finales. Les paires de \noeuds
+dont la note de similarité est supérieure à un certain seuil sont dit
+compatibles. Pour chaque \noeud compatible un contexte est créé,
+celui-ci est différent des contextes définis pour l'étape de
+l'appariement structurel. Il est définit récursivement: si un
+\noeud est fils d'un \noeud du contexte et n'est pas compatible, il
+appartient également au contexte. Finalement, les paires de \noeuds
+compatibles associées à leurs contextes permettent de choisir la bonne
+transformation à appliquer.
+
+\subsubsection{Conclusion}
+L'approche de Boukottaya ressemble beaucoup, de par la structure, à
+Cupid~\cite{672191}. Elle a l'avantage d'être orientée pour la
+génération de transformation de document à base de XSLT. Elle génère
+de la même manière des appariements associés à des notes dans
+$[0,1]$ mais ces appariements sont typés avec une annotation
+correspondant à la transformation à effectuer sur les instances.
+Cette solution génère de plus des appariements plus complexes que des
+$1:1$. Les résultats annoncés sur les exemples proposés sont
+supérieurs en terme de précision et rappel à ceux obtenus de Cupid
+et Similarity Flooding.
+
+
+\subsection{Autres propositions utilisant des techniques similaires}
+Il existe un grand nombre de systèmes d'appariement automatiques. Nous
+venons de présenter plus précisément cinq d'entre eux. Mais d'autres
+voies ont été explorées. Nous pouvons citer les travaux d'IBM Research
+avec leur outil Clio~\cite{Miller2001,671677,Yan2001}, les travaux de
+Claypool et Hegde~\cite{1154253} qui propose QMatch qui s'appuie sur
+de précédents travaux autour de la qualité
+d'appariement~\cite{Tansalarak2003}.  Zamboulis avec
+AutoMed~\cite{bncod/Zamboulis04} s'intéresse également à un
+problème d'intégration. Domshlak et al.~\cite{10.1109/TKDE.2007.1010}
+s'intéresse à l'agrégation et la validation croisée des résultats de
+plusieurs systèmes d'appariements pour en tirer de meilleurs
+résultats; il propose ainsi une sorte de méta-système d'appariement.
+
+Nous pouvons noter que les systèmes offrant les meilleurs résultats
+utilisent un ensemble de techniques de base différentes dont les
+résultats sont agrégés d'une manière horizontale (composite) ou
+verticale (hybride). La grande majorité des solutions
+traitent soit des schémas relationnels soit des schémas XML \emph{et} des schémas relationnels, mais rares sont les solutions spécialisées
+seulement pour les schémas XML. 
+
+L'information structurelle est utilisée en termes de \emph{contexte}
+d'un \nnoeud, mais nous pensons qu'elle est sous-exploitée. Un grand
+nombre d'algorithmes s'occupant de la structure ont une vision trop
+arborescente du schéma. Même les solutions étendues à un
+graphe ne sont pas fidèles à la nature propre des schémas
+XML qui sont fondamentalement des grammaires d'arbres~\cite{1111631}
+définissant un
+langage d'arbres comme il sera présenté en section~\ref{sec:xmlschema}. Or
+ces grammaires n'ont pas de représentation sous forme de graphe et encore
+moins d'arbre. Pour résumer ces techniques traitent les schémas sous
+une forme trop syntaxique dépendante de leur expression sans se
+préoccuper de leur sémantique. La sémantique d'un schéma XML correspond
+à l'ensemble des documents XML reconnus, elle n'est pas à confondre
+avec la sémantique des données décrites par ces documents.
+%!!!! important base de la thèse
+
+%Le modèle le plus proche de même nature pour une
+%grammaire d'arbres est un hypergraphe~\cite{gallo93directed}.
+
+
+% Garbage
+% Beaucoup de références, matching de schémas,
+%    modularité~\cite{Dhamankar2004}.
+%  \item Encore une proposition pour schema matching avec
+%    survey~\cite{kes/ChengLS05}.
+%Toujours une solution pour le schema
+%    matching~\cite{milo98using}.
+% Les problématiques
+%Problème rencontré dans les XML Schemas trop gros, avec ns
+%etc...~\cite{Rahm2004}.
+
+\section{Production d'adaptateurs}
+\label{sec:adaptGen}
+Les appariements calculés avec les techniques précédemment étudiées ne
+permettant pas de transformer les données, ils se contentent d'indiquer
+les correspondances qui pourrait guider les traductions.  De plus
+nous voulons produire des adaptateurs bien typés, c'est-à-dire
+qui n'acceptent que les arbres conformes au schéma d'origine qui produisent
+des arbres du schéma de destination. 
+
+Nous allons donc nous intéresser dans un premier temps aux travaux
+permettant de générer de tels adaptateurs. Certaines de ces approches
+réutilisent les appariements générés tels que nous l'avons vu,
+d'autres proposent des approches de bout en bout. Même si nous
+cherchons à générer des traductions au format XSLT, nous faisons
+ici un survol plus large de techniques diverses. 
+%Une transformation
+%XSLT peut être classée en deux grandes familles: les transformations
+%poussantes et tirantes~\cite{todo}.
+Nous étudions ensuite des travaux sur le typage et la vérification
+des types des transformations de document XML.
+
+\subsection{Boukottaya}
+
+Nous avons déjà vu précédemment dans la section~\ref{sec:Bouko} le
+système proposé par Boukottaya~\cite{3108/THESES} pour effectuer
+l'appariement de schémas. Il s'avère que le but de ce travail est
+plus complet et va jusqu'à la génération de traductions au format
+XSLT. Nous étudions ici cette seconde partie.
+
+Nous avons choisi de nous inspirer de cette solution pour notre
+approche. Nous détaillons tout particulièrement cette procédure dans
+la section~\ref{sec:generation}. La génération se déroule en deux
+étapes, une règle d'appariement est choisie pour chaque \noeud
+du schémagraphe cible, puis il est parcouru en profondeur pour générer
+les fragments XSLT correspondant au type de l'appariement sélectionné
+pour le \noeud courant.
+
+% \subsubsection{Traitements}
+% La génération XSLT chez Boukottaya se fait en deux phases, la première
+% permet d'obtenir un appariement dit structuré qui peut être
+% considéré comme une traduction indépendante de la plate-forme. La
+% seconde partie consiste à le transformer en document XSLT.
+
+
+
+% \emph{Structuration}. Pour chaque appariement, on effectue
+% un parcours en profondeur du schéma cible. Puis, selon le type de
+% l'élément cible, un appariement structuré est généré. Si l'élément est
+% un élément complexe, le parcours procède récursivement. Si l'élément
+% n'intervient dans aucun appariement on termine le parcours. 
+
+% \emph{Génération}.% Le style de XSLT produit est une
+% %transformation tirante. 
+% Nous avons vu dans l'étape de structuration
+% que celle-ci se faisait par un parcours du schéma cible, adoptant
+% ainsi une approche de récupération de l'information dans le document
+% source. Le XSLT produit est une traduction de la structure obtenue à
+% la phase précédente gardant cette propriété.  
+% % Le patron générique
+% % produit se présente sous la forme suivante: 
+% % \lstset{frame=none}
+% % \begin{lstlisting}{language=XSLT}
+% % <xsl:template match='{MATCH}' name='{NAME}' priority='{PRIO}' mode='{MODE}'>
+% % </xsl:template>
+% % \end{lstlisting}
+% % \lstset{frame=trBL}
+% % Boukottaya utilise alors trois styles différents: le style patron qui
+% % n'utilise pas \tvar{NAME} ni \tvar{MODE}, le style nom qui exige de
+% % renseigner l'attribut \tvar{NAME} mais pas \tvar{MATCH}, et le style
+% % mode, demandant l'attibut \tvar{MODE} et \tvar{MATCH}.
+% La génération du code XSLT se fait par un parcours en profondeur
+% conjoint du schéma de destination ainsi que des appariements structurés.
+
+\subsubsection{Conclusion}
+Bien que le moteur de génération de XSLT soit expliqué sur
+des exemples et que l'algorithme principal soit donné en annexe, la
+méthode employée reste imprécise et dans la majeur partie du temps ad
+hoc. Il existe clairement des points d'améliorations possibles.
+Ainsi lors du traitement d'un élément à contenu disjonctif,
+c'est-à-dire permettant des alternative dans les fils, le choix
+de l'utilisation d'une forme ou d'une autre n'est pas fait. La
+première option est toujours choisie. Les attributs ou éléments optionnels sont
+systématiquement ignorés. La conformité du document de sortie n'est pas
+assuré. Bref, la génération de XSLT par cette technique n'est possible
+que pour un très petit nombre de formes de schémas simples et aucune garantie
+n'est donnée sur la qualité de la transformation obtenue ainsi que ses
+limites. 
+
+\subsection{Ken Pu}
+
+Pu et al.~\cite{ken06} propose une approche de bout en bout
+entièrement basée sur les grammaires. Son but premier est de créer des
+compositions de services automatiquement en satisfaisant les besoins
+de données d'un service complexe. Mais cette approche peut être
+utilisée de la même manière pour créer des transformations d'instances.
+
+\subsubsection{Production de la transformation}
+Pu et al. s'inspire du domaine de la preuve logique pour créer un
+système d'inférence de traducteurs d'arbres. Ils exposent un
+formalisme très similaire au calcul des séquents de Gentzen. Ils
+définissent des formules $B\vdash t$ qui peuvent être lues de la
+manière suivante: on peut créer le fragment de schéma XML $t$ de l'ensemble de
+fragments de schémas XML $B$. L'équivalent des séquents défini, ils posent un certain
+nombre de règles permettant de déstructurer les fragments de schémas
+XML afin d'obtenir des fragments triviaux à construire. Ces règles prennent la
+forme \infer[r]{B\vdash t}{A_1 \vdash
+  s_1 \ldots A_n \vdash s_n} qui peuvent être lues de la manière
+suivante: pour tous $i$, si $s_i$ peut être créé de l'ensemble
+$A_i$ alors $t$ peut être créé de  l'ensemble $B$. Un coût est
+également associé à chaque règle reflétant la complexité de
+l'opération correspondante. La figure~\ref{fig:drules} présente
+quelques règles simples permettant de déstructurer les fragments de
+schémas XML.
+\begin{figure}
+\begin{centering}
+  \begin{math}
+    \begin{array}{lcr}
+  \infer[MEM,\text{si t}\in A\text{~~~~}]{A\vdash t}{\emptyset}  & 
+  \infer[CON]{\bigcup_{i} A_i \vdash c(t_1, \ldots t_n)}{A_1\vdash t_1 &
+    \ldots & A_n\vdash t_n}
+  \\
+  &\\
+  \infer[INS]{A\vdash t\leftarrow_{p} s}{A\vdash t & A\vdash s} &
+  \infer[REP]{A\vdash t[s]_p}{A\vdash t &  A\vdash s}
+  \\
+  & \\
+  \infer[DEL]{A\vdash t_{\overline{p}}}{A\vdash t}&\\
+\end{array}
+\end{math}
+\caption{Quelques règles de dérivation du sytème de Ken Pu.}
+\label{fig:drules}
+\end{centering}
+\end{figure}
+La règle $CON$ permet de construire un fragment de schéma XML qui
+valide un arbre de racine $c$ qui contient $n$ fils $t_1,\ldots t_n$.
+La règle $INS$ permet de constuire un fragment de schéma XML qui
+valide les arbres validé par $t$ et dont les sous-arbres à la
+position $p$ sont validés par $s$.
+La règle $REP$ est similaire à $INS$, la seul différence est qu'elle
+construit un fragment de schéma XML dont le sous-abre à la position
+$p$ et validé par $s$ n'a pas été inséré mais remplace le sous-abre à
+la position $p$ dans $t$.
+
+Ces règles sont ensuite utilisées dans des dérivations qui
+peuvent être vues comme des arbres inversés, c'est-à-dire dont la racine
+est en bas, très similaires aux dérivations en calcul des
+séquents. Chaque \noeud de l'arbre est une règle. Cet arbre est une
+dérivation si les règles s'enchaînent bien, pour cela la conclusion
+d'une règle doit
+faire partie de l'hypothèse de la règle fille. Nous présentons sur la
+figure~\ref{fig:deriv} une dérivation possible d'un type d'UTP pour un
+ensemble $A$ contenant les fragments de schémas XML offerts par le service source.
+\begin{sidewaysfigure}
+    \begin{math}
+    \infer[CON]{A\vdash tgtAddress(street(string), place(name(string),postcode[0:1](integer)), country(string))}{
+      \infer[MEM]{A\vdash street(string)}{\emptyset} 
+      &
+      \infer[DES]{A\vdash place(name(string,postcode[0:1](integer)), country(string))}{
+        \infer[DES]{A\vdash name(string)}{
+          \infer[CON]{A\vdash string}{
+            \infer[MEM]{A\vdash city(string)}{\emptyset}
+          }
+        }
+      }
+      &
+      \infer[MEM]{A\vdash country(string)}{\emptyset}
+    }
+    \end{math}
+  \caption{Exemple de dérivation dans le système de Ken Pu.}
+  \label{fig:deriv}
+\end{sidewaysfigure}
+
+Chercher le meilleur adaptateur revient alors à chercher une dérivation qui
+minimise la somme des coûts des règles la constituant.
+Les règles proposées par Pu et al. permettent à la fois de prendre en
+compte l'hétérogénéité des données, mais aussi de représenter l'appel
+d'un service de base. 
+Ces dernières règles ne seraient pas alors
+utilisées dans notre cas car nous disposons déjà de la logique du
+processus. 
+
+\subsubsection{Conclusion}
+Le problème traité par cette approche est plus difficile que ce que
+nous tentons de réaliser. Non seulement ils produisent des adaptateurs
+en utilisant leurs règles de traductions structurelles mais en plus
+ils cherchent à découvrir les services Web à appeler.
+Si nous utilisons cette approche dans le cas dégénéré où il n'existe
+pas de services Web, c'est-à-dire qu'il n'y a aucune règle associée à
+un appel de service, nous pouvons la réutiliser pour faire de la
+traduction de données. Nous avons alors en hypothèse de départ le
+schéma d'entrée et en but le schéma cible.
+L'algorithme proposé pour la recherche de la dérivation de plus bas
+coût n'est pas très efficace en tant que tel car il repose sur une
+modélisation ensembliste. %De plus il est erroné dans
+%l'article~\cite{ken06}, nous
+%proposons la version corrigée dans l'annexe~\ref{}. 
+Les dérivations peuvent  être retranscrites en XSLT mais l'algorithme
+le permettant n'est pas présenté. 
+Il n'y a pas d'étude que ce soit formelle ou par un corpus d'exemple de
+la puissance des traducteurs générés. 
+Finalement ce système a le même biais qu'exposé pour les algorithmes
+d'appariement: il s'attarde trop sur la syntaxe des XML Schema et
+oublie leur nature de grammaire d'arbres. Néanmoins l'approche est
+intéressante et inspira nos travaux.
+
+
+\subsection{XSLTGen}
+
+Waworuntu et Bailey proposent~\cite{er/WaworuntuB04} de
+générer automatiquement une transformation XSLT à partir d'un document
+XML d'entrée et un document HTML ou XML de sortie. Le système ne prend
+en compte aucun schéma et s'occupe de la transformation d'un document
+en un autre de structure différente. 
+
+\subsubsection{Traitements}
+\begin{figure}
+  \begin{center}
+  \includegraphics[width=1.\linewidth]{xsltgen}
+  \caption{Architecture générale du système XSLTGen.}
+  \label{fig:xsltgenArch}
+  \end{center}
+\end{figure}
+Le processus général de XSLTGen est résumé dans la
+figure~\ref{fig:xsltgenArch} extraite de
+l'article~\cite{er/WaworuntuB04} se compose de six tâches
+consécutives
+permettant de rapprocher les documents d'entrée et de sortie et de
+générer le programme XSLT correspondant.
+\begin{itemize}
+\item \emph{Le constructeur DOM} convertit les documents XML et
+HTML sous une forme pivot (le DOM). Permettant de naviguer facilement
+dans l'arborescence XML ou HTML.
+\item \emph{L'appariement de texte}, de manière habituelle aux
+systèmes d'appariement, découvre des associations entre les \noeuds du
+DOM XML et du DOM HTML. Ce module se base seulement sur des
+correspondances exactes ou des relations de sous-chaîne, pour comparer
+les \nnoeuds.
+\item \emph{L'appariement structurel} cherche des correspondances de
+formes. Deux \noeuds sont associés si des \noeuds proches le
+sont aussi. Arrivé à ce point, les appariements trouvés sont de type
+1:1. L'étape suivante consiste à retrouver des correspondances entre
+des structures plus complexes.
+\item \emph{Le vérificateur de séquences} infère des expressions
+régulières sur les ensembles de fils pour découvrir des structures
+séquentielles en utilisant un moteur d'inférence de DTD nommé
+XTRACT~\cite{Garofalakis2003}. Puis, il tente d'associer des morceaux
+de ces expressions régulières afin d'obtenir des appariements $1:n$. 
+Arrivé à ce stade, le système dispose d'appariements simples,
+d'appariements structurels et d'appariements $1:n$.
+\item \emph{Le générateur de XSLT} va générer pour chaque élément
+de ces ensembles une règle XSLT selon le type d'appariement en suivant
+des patrons prédéfinis.
+Nous obtenons alors un document XSLT complet. Seulement parfois
+l'application de cette transformation au document d'origine ne produit
+pas un document conforme à la cible.
+\item \emph{La correction de la transformation XSLT} va alors
+comparer le document généré par la transformation au document cible
+pour en tirer des corrections. Les problèmes les plus courants sont
+des désordres entre fils portant le même nom. Il faut corriger pour le
+\noeud concerné l'ordre des instructions dans le
+contenu des règles correspondantes.
+\end{itemize}
+
+\subsubsection{Conclusion}
+Le système de Waworuntu et Bailey ne produit pas de traducteur
+générique entre deux langages mais une transformation possible entre
+deux instances de ces langages, c'est-à-dire entre deux documents XML.
+C'est donc un générateur de transformation XSLT de
+niveau instance. Il est intéressant de voir qu'à une étape du
+traitement le système procède à une généralisation structurelle en
+utilisant XTRACT pour découvrir des expressions régulières sur des
+fils. Ce travail ne nous concerne que très indirectement. Une solution
+possible à notre problème serait d'effectuer plusieurs fois le travail
+de génération de XSLT sur plusieurs documents conformes. Une fois
+obtenu cet ensemble de transformations il serait envisageable de
+les généraliser pour obtenir une transformation plus générique qui ne
+couvrirai pas forcément l'ensemble des possibilités.
+
+
+\subsection{Correcteur XML}
+
+Le problème de correction des documents XML est le suivant: étant
+donné un schéma XML et un document XML éventuellement non conforme au
+schéma, il faut construire un nouveau document XML proche du précédent
+et conforme au schéma. Rougemont~\cite{rougemont03}
+propose un algorithme efficace qui permet de répondre à ce problème.
+
+
+\subsubsection{Correction d'un document}
+La modélisation du problème utilise les automates d'arbres qui sont
+présentés dans la section~\ref{sec:tautomata}. 
+L'algorithme procède en deux parcours successifs de l'arborescence à
+corriger, l'un ascendant et l'autre descendant. 
+Le but général est de chercher une interprétation de l'arbre selon
+l'automate correspondant au schéma. Trouver une telle interprétation
+revient à associer à chaque \noeud un état de l'automate. 
+La première phase consiste à un \emph{parcours ascendant} qui va
+permettre d'identifier des *-\nnoeuds. Un *-\noeuds peut accepter
+n'importe quel état de l'automate lors d'une recherche
+d'interprétation. Tous les autres \noeuds auront un état déduit de
+l'affectation faite pour les *-\nnoeuds.
+Cette étape est suivie d'une \emph{phase descendante} qui va
+chercher une interprétation possible pour l'arbre, pour cela elle va
+tenter plusieurs affectations pour les *-\noeuds et effectuer des
+corrections d'édition locales, c'est-à-dire des insertions et des
+destructions. L'interprétation dont les corrections globales sont le
+moins coûteuse est alors retenue.
+
+On obtient la séquence des opérations et l'arbre obtenu est bien
+conforme au schéma car on peut exhiber son interprétation dans
+l'automate reconnaisseur.
+
+\subsubsection{Conclusion}
+Les avantages d'une telle approche sont nombreux. En premier lieu,
+l'algorithme est rapide, $O(n)$ pour la taille de l'arbre
+d'entrée. Ensuite il assure un document résultat
+conforme au schéma de sortie. Un autre point intéressant est qu'il est
+capable de donner une distance entre le document d'origine et sa forme
+corrigée.
+
+En contrepartie, nous sommes dans une approche de correction, cela
+impose que le document source soit proche du
+schéma cible, en effet, alors qu'il est linéaire en taille de l'arbre à corriger
+il est exponentiel en fonction de la distance maximale qu'on est
+capable d'admettre entre le document d'origine et le schéma. 
+De plus l'algorithme s'effectue entièrement lors de l'exécution de la
+composition. Il n'y a pas de pré-calcul, pas de production de document
+XSLT. 
+
+Il existe d'autres travaux~\cite{963853,1141467} sur la distance entre
+document XML et schéma et son application, mais ces approches sont
+orientées vers la classification de documents.
+
+\subsection{Apprentissage}
+
+
+Nous avons vu dans la partie consacrée à la découverte d'appariements
+que certaines approches se basent sur des jeux de données annotées pour
+entraîner des systèmes d'apprentissage.
+De manière similaire, des solutions basées sur l'apprentissage
+existent dans le domaine de l'induction de traducteurs d'arbres.
+Même si notre solution finale n'utilisera pas directement ce genre de
+systèmes d'apprentissage, il est intéressant de noter que certaines problématiques sont
+très proches. Ainsi le choix de la modélisation du problème et en
+particulier du traducteur d'arbres qui mettra en \oeuvre l'adaptateur
+est un problème commun et dont les contraintes sont similaires. 
+Par exemple le compromis qui doit être fait entre la simplicité du
+formalisme de traduction et de son expressivité est très similaire
+entre l'apprentissage et notre génération automatique: le modèle doit
+être avant tout simple mais doit couvrir le plus de traductions
+possible.
+Nous avons choisi d'étudier les travaux de Carme et
+al.~\cite{CarmeGilleronLemayNiehren07} sur
+l'apprentissage de sélectionneur de \nnoeud. Dans ces travaux le but
+est d'induire des traducteurs d'arbres qui sélectionne des \noeuds
+dans un arbre source à partir d'un ensemble d'arbres annotés. 
+
+\subsubsection{Traitements}
+Carme et al. commencent par définir un modèle de sélecteurs de \noeuds
+appelé <<Node Selecting Tree Transducers>> (NSTTs). Ce sélecteur
+s'appuie sur un automate d'arbres nommé <<stepwise tree
+automata>>~\cite{Carme2004} qui travaille sur un encodage binaire des
+arbres à arité non fixée. Le sélecteur est un NSTT qui reconnaît en parallèle
+l'arbre de départ et un arbre de même forme mais dont les \noeuds
+prennent une valeur booléenne. Au final, un \noeud est sélectionné s'il
+existe un couple arbre source/ arbre booléen reconnu par le sélecteur
+dont le \noeud correspondant dans l'arbre booléen est annoté par
+vrai.
+
+L'idée ensuite est d'utiliser une extension d'un algorithme
+d'inférence d'ensembles d'arbres~\cite{Garca1993} pour inférer les
+NSTTs.
+
+\subsubsection{Conclusion}
+La modélisation des traducteurs d'arbres est intéressante, elle est
+simple et efficace. Le problème auquel répond ce travail n'est pas
+le nôtre, il sélectionne des \noeuds mais en aucun cas ne reconstruit
+une nouvelle arborescence à partir d'eux. Mais les principes sont
+proches et peuvent inspirer la génération d'adaptateur.
+
+
+\subsection{Typage}
+Pour finir cet état de l'art sur la génération de transformations,
+nous allons nous intéresser à un travail visant à vérifier le type
+d'un traducteur d'arbres. Le problème est le suivant, étant donné un
+schéma XML d'entrée $t_{in}$ et un schéma de sortie $t_{out}$
+il faut vérifier que la transformation XSLT accepte en entrée tous et
+seulement les arbres validés par $t_{in}$, et les transforme en des
+arbres validés par $t_{out}$. C'est un problème dual à la génération de
+transformation bien typées.
+Le langage XSLT, contrairement à d'autres
+langages de transformation tels que le langage
+CDuce~\cite{Benzaken2003}, n'a pas été pensé pour effectuer des
+transformations typés. Milo et al.~\cite{milo00typechecking} propose
+de palier ce manque en offrant une solution permettant de vérifier
+le type d'une transformation XSLT à posteriori.
+
+\subsubsection{Traitements}
+Milo et al. utilise une modélisation appelée \emph{k-pebble tree
+  transducer}. 
+Cette modélisation est différente des traducteurs rationnels présenté
+dans le TATA~\cite{tata2007} mais fait partie des traducteurs dit de
+navigation dans les arbres. Un \emph{k-pebble tree transducer} est une
+machine à états qui dépose, retire et déplace des \emph{galets} sur
+l'arbre, les règles de transitions décrivent alors le déplacement des
+galets ainsi que leur changement d'état. 
+
+Ensuite l'article décrit comment construire une formule de logique
+monadique du second ordre (MSO pour Monadic Second Order Logic) à
+partir du \emph{k-pebble tree transducer} liant les schémas d'entrée et
+de sortie. Cette formule permet de vérifier si la transformation est
+du bon type ou non.
+
+\subsubsection{Conclusion}
+Ces travaux présentent une formalisation des traducteurs
+d'arbres XSLT. Les traducteurs à galets sont expressifs, très proches
+des transformations XSLT et permettent de vérifier le bon
+typage. Malheureusement, ils paraissent difficiles à créer de toute
+pièce car trop complexes. Le problème de vérification de type est
+proche du problème de génération de traducteur bien typé sans être
+identique. Lors de la vérification, on dispose d'une tranformation et
+on tente de vérifier à posteriori son type. Alors que dans la
+génération, on cherche à créer une transformation qui respecte un type
+donné.
+
+\subsection{Peu de travaux avec peu de garanties}
+La génération automatique d'adaptateurs de données n'est pas un
+problème simple. Même en se basant sur une analyse permettant de
+rapprocher les données comme nous avons vu dans la précédente section,
+le travail plus mécanique, et donc nous l'aurions pensé, plus
+facilement automatisable n'est qu'assez rarement mis en \oeuvre
+dans des solutions concrètes et fonctionnelles. Lorsque c'est le cas
+comme nous venons de voir, les adaptateurs produits apportent peu de
+garanties sur la qualité de l'adaptation et la conformité des
+types. Les langages tel que XSLT ne facilitent pas le travail, n'offrant
+pas à la base un système de traductions bien typées. 
+
+% Garbage
+%   \begin{itemize}
+%   \item Les plus court chemins dans un hyper-graphe (utile pour l'algo
+%     final)~\cite{440730}.
+%   \item La bisimulation dans les automates
+%     d'arbres~\cite{conf/wia/AbdullaKH06}.
+%   \item Sur les traducteurs
+%     d'arbres~\cite{YAMASAKIKatsunori:20020501}.
+%   \item Relation Tree Automata et réécriture~\cite{TreeRewriting}.
+%   \item Vérififaction de type des traducteurs~\cite{656437}.
+%   \item transducer + XML ~\cite{pankowski:2003:txd}.
+%   \item Article d'intro aux hypergraphes~\cite{gallo93directed}.
+%   \item Encore bisimulation sur tree
+%     automata~\cite{HoegbergMalettiMay:2007b}.
+%   \end{itemize}
+
+
+
+
+
+

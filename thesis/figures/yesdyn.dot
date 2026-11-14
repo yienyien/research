@@ -1,0 +1,12 @@
+digraph G {
+	rankdir=LR;
+	margin=0;
+	
+
+	p0d[label="p0'"];
+
+	p0d->p1->p3;
+	p0->p2->p3;
+
+
+}

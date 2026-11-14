@@ -1,0 +1,132 @@
+%\chapter*{Résumé}
+\begin{center}
+  \huge\textbf{Résumé}
+\end{center}
+\ochap{D}{ans} le domaine des approches fondées sur les services, les
+processus métier permettent de décrire le procédé de création
+d'un bien, ou d'un service, à partir de biens et/ou de services plus
+élémentaires. Ils ont été pensés pour réfléchir, analyser et
+communiquer. Ils sont donc des descriptions de haut niveau d'abstraction
+ne traitant pas des problèmes de mise en \noeuvre. 
+
+A l'autre bout du spectre, les services Web sont des technologies et
+normes permettant d'offrir des services dans le cadre
+d'une architecture orientée services (SOA). 
+Ils peuvent être regroupés au sein d'une composition de services pour
+effectuer des tâches plus complexes.
+
+Ainsi les services Web et plus généralement la SOA offrent une
+fondation technique intéressante pour la mise en \oeuvre des
+processus métier du domaine informatique. Le rapprochement de ces deux
+mondes a déjà été effectué: des initiatives comme la gestion de
+processus métier (Business Process Management) du côté métier, ou
+les langages comme le Business Process Execution Language du côté SOA
+ont déjà posé les bases pour une collaboration de ces deux
+domaines.
+
+Nous proposons dans cette thèse, effectuée dans un cadre industriel,
+une solution de bout-en-bout pour la
+mise en \oeuvre automatique des processus métier dans une
+architecture SOA. Pour ce faire nous avons dû répondre à deux
+problèmes bloquants peu traités jusqu'à maintenant dans la
+littérature.
+Le premier problème est \emph{la
+  synthèse automatique d'adaptateurs de données pour l'intégration
+  de services Web hétérogènes}: lorsqu'un processus métier est
+matérialisé par une composition de services, certains d'entre eux
+peuvent se retrouver à collaborer alors qu'ils sont
+hétérogènes, c'est-à-dire développés par des organismes différents
+pour des domaines potentiellement différents. Au-delà des problèmes
+de compatibilité sémantique et logique, les services
+communiquent au travers d'envois de messages XML. Ces derniers
+peuvent être sémantiquement équivalents tout en ayant une
+structure différente. Nous proposons deux solutions pour générer
+automatiquement les transformations afin d'assurer la bonne conversion
+et ainsi réaliser l'intégration des services d'un point de vue fonctionnel.
+Une première solution s'inspire de travaux du domaine des bases de
+données réparties hétérogènes en les adaptant à notre problème. 
+Nous avons identifié plusieurs limitations, dont l'absence de garanties
+sur les types produits par les adaptateurs. Ces limitations sont
+traitées dans une seconde proposition qui repose sur une modélisation formelle
+des adatapteurs de données et sur leur mécanisme de génération.
+
+Le second problème est intimement lié au premier. 
+Il porte sur \emph{la sélection de services sur critères de qualité
+  de composition}.
+Si nous disposons
+d'un ensemble de services pour la mise en \oeuvre des
+processus métier, une sélection doit être effectuée. Nous proposons
+une solution permettant de diminuer les risques d'erreur en sélectionnant
+les services échangeant des messages proches sémantiquement et
+syntaxiquement, c'est-à-dire sollicitant peu d'adaptations. Après
+avoir bien défini le problème d'optimisation sous-jacent, nous
+proposons et comparons plusieurs algorithmes pour la résolution dont
+le plus abouti est une approche hybride entre un branch and bound et
+de la programmation dynamique.
+
+Ces deux contributions ont été mises en \oeuvre dans un prototype opérationnel
+réutilisant également les travaux à la pointe de la recherche dans
+le domaine pour offrir un atelier complet de projection de processus
+métier dans une architecture SOA. Ce prototype extensible et
+modulaire a servi de base pour
+des recherches connexes.
+
+Enfin nous rapportons des expériences qui ont été menées pour dépasser
+le cadre de l'atelier de création statique de composition de services
+et amener les premières briques de résolution à l'exécution des
+problèmes d'adaptation et de sélection.
+\vspace{1cm}
+\begin{center}
+Mots clefs:\bf
+  Architecture Orienté Services, Services Web,  Intégration, XML,
+  Transformation de données, Processus métier, Optimisation de compositions. 
+\end{center}
+
+\newpage
+\begin{center}
+{\Large\textsc{Automatic Implementation of Business
+    Processes in Service Oriented Architectures}}
+\end{center}
+\begin{center}
+  \huge\textbf{Abstract}
+\end{center}
+We propose in this thesis, undertaken in an industrial setting, an
+end-to-end solution to automatically implement business processes in
+SOAs. In order to chieve this, we tackle two key issues raised in the
+literature.
+The first  problem is ``the automatic synthesis of data adapters for
+the integration of heterogeneous Web Services'' and the second problem
+is ``the selection of services on quality of composition''.
+
+
+Both contributions have been implemented in a working prototype. This is
+a complete tool which maps businesses process on a SOA platform.
+
+Finally we report experiments that were conducted to go beyond the
+static composition of services and 
+and lay down the foundations for an online resolution of the both
+issues.
+
+\vspace{1cm}	
+\begin{center}
+Key words:\bf Service Oriented Architecture, Web Services, Business
+Process, Integration, XML, Data Transformation, Orchestration Optimization.
+\end{center}
+
+\newpage
+~
+\vspace{5cm}
+\begin{center}
+Cette thèse c'est déroulée les trois premières années à\\
+{\Large 
+\textbf{Orange Labs} Issy-les-Moulineaux \\
+38-40 rue du Général Leclerc\\ 
+92794 Issy-les-Moulineaux Cedex 9, France} \\
+\vspace{5cm}
+Puis 1 an au  \\
+{\Large
+\textbf{L}aboratoire d'\textbf{I}nformatique de \textbf{P}aris
+\textbf{VI} (\textbf{Lip6})\\
+104 avenue du Président Kennedy  \\
+75016 Paris.}  \\
+\end{center}

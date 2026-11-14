@@ -1,0 +1,38 @@
+digraph G {
+	margin=0;
+	
+	node[shape=box];
+	{ rank=same; street; place; state; country; additional}
+
+	street[label="{addressType}street"];
+	place[label="{addressType}place"];
+	name[label="{place}name"];
+	postCode[label="{place}postCode"];
+	state[label="{addressType}state"];
+	country[label="{addressType}country"];
+	additional[label="{addressType}additional"];
+
+	integer[label="xs:integer"];
+	string[label="xs:string"];
+
+	tgtAddress->addressType;
+
+	addressType->street;
+	addressType->place;
+	addressType->state;
+	addressType->country;
+	addressType->additional;
+
+	place->name;
+	place->postCode;
+
+	name->string;
+	postCode->integer;
+
+	street->string;
+	state->string;
+	country->string;
+	additional->string;
+
+
+}

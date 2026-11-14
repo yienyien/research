@@ -1,0 +1,13 @@
+digraph G {
+	rankdir=LR;
+
+	qStart;
+	qs;
+	qo[style="bold,filled", filledcolor=lightgrey];
+	qn;
+
+	qStart->qs[label="s"];
+	qs->qo[label="o"];
+	qo->qn[label="n"];
+
+}

@@ -1,0 +1,40 @@
+digraph G {
+	rankdir=bt;
+	margin=0;
+
+	h0[label="", shape=point, width=0.01, height=0.01];
+	h1[label="", shape=point, width=0.01, height=0.01];
+	h2[label="", shape=point, width=0.01, height=0.01];
+	h3[label="", shape=point, width=0.01, height=0.01];
+	h4[label="", shape=point, width=0.01, height=0.01];
+	h5[label="", shape=point, width=0.01, height=0.01];
+	h6[label="", shape=point, width=0.01, height=0.01];
+
+	
+	h0->p0;
+	h1->p0;
+	h2->p2;
+	h3->p3;
+	h4->p5;
+	h6->p6;
+
+	p1->h0[arrowhead=none];
+	p2->h0[arrowhead=none];
+	p3->h0[arrowhead=none];
+	p4->h0[arrowhead=none];
+	
+	p5->h1[arrowhead=none];
+	p6->h1[arrowhead=none];
+
+	p7->h2[arrowhead=none];
+	
+	p8->h3[arrowhead=none];
+	p9->h3[arrowhead=none];
+	p10->h3[arrowhead=none];
+	
+	p11->h4[arrowhead=none];
+	p12->h4[arrowhead=none];
+
+	p13->h6[arrowhead=none];
+	
+}
