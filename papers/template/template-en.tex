@@ -1,0 +1,44 @@
+% Paper template (English version), translated from template-fr.tex.
+% To start a paper: copy papers/template/ to papers/<name>/, rename this file
+% to <name>-en.tex and template-fr.tex to <name>-fr.tex. A publisher class
+% (llncs, acmart, elsarticle...) can replace 'article'; keep \usepackage{notation}
+% and define the theorem environments the class does not provide.
+\documentclass[a4paper,11pt]{article}
+\usepackage{fontspec}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\graphicspath{{figures/}{build/figures/}}
+\usepackage{notation}
+\usepackage[backend=biber, style=alphabetic]{biblatex}
+\addbibresource{references.bib}
+\usepackage{hyperref}
+
+\newtheorem{definition}{Definition}
+
+\title{Paper title}
+\author{Aurélien Moreau}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Trees and hedges are handled by transducers~\cite{tata2007}.
+
+\begin{definition}
+Let $\Sigma$ be an alphabet and $\Consts$ a set of constants disjoint from
+$\Sigma$, written $\hole, \hole_0, \ldots, \hole_n$. The set
+$\Regex(\Sigma, \Consts)$ is the set of regular tree expressions over
+$\Sigma$ and $\Consts$.
+\end{definition}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.3\linewidth]{example}
+  \caption{A tree.}
+\end{figure}
+
+\printbibliography
+\end{document}

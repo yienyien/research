@@ -1,0 +1,7 @@
+// Example figure: a small tree, converted to PDF by scripts/build.sh.
+digraph example {
+  node [shape=plaintext, fontname="Latin Modern Roman"];
+  f -> a;
+  f -> g;
+  g -> b;
+}

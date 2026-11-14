@@ -1,0 +1,44 @@
+% Paper template (French version).
+% To start a paper: copy papers/template/ to papers/<name>/, rename this file
+% to <name>-fr.tex and template-en.tex to <name>-en.tex. A publisher class
+% (llncs, acmart, elsarticle...) can replace 'article'; keep \usepackage{notation}
+% and define the theorem environments the class does not provide.
+\documentclass[a4paper,11pt]{article}
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\usepackage{csquotes}
+\usepackage{amsthm}
+\usepackage{graphicx}
+\graphicspath{{figures/}{build/figures/}}
+\usepackage{notation}
+\usepackage[backend=biber, style=alphabetic]{biblatex}
+\addbibresource{references.bib}
+\usepackage{hyperref}
+
+\newtheorem{definition}{Définition}
+
+\title{Titre de l'article}
+\author{Aurélien Moreau}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+Les arbres et les haies sont manipulés par des transducteurs~\cite{tata2007}.
+
+\begin{definition}
+Soit $\Sigma$ un alphabet et $\Consts$ un ensemble de constantes disjoint de
+$\Sigma$, notées $\hole, \hole_0, \ldots, \hole_n$. L'ensemble
+$\Regex(\Sigma, \Consts)$ est l'ensemble des expressions régulières d'arbres
+sur $\Sigma$ et $\Consts$.
+\end{definition}
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.3\linewidth]{example}
+  \caption{Un arbre.}
+\end{figure}
+
+\printbibliography
+\end{document}
