@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Build documents: convert stale SVG/DOT figures to PDF, run latexmk, check the log.
 # Usage: scripts/build.sh [DOC.tex ...]   (no argument: every document)
+#        scripts/build.sh --list           (print the documents, one per line)
 # A document is a .tex file in thesis/ or papers/<name>/ containing \documentclass.
 set -euo pipefail
 
@@ -47,6 +48,11 @@ build() {
   latexmk -r "$root/.latexmkrc" -cd "$doc" || return 1
   "$root/scripts/check-log.sh" "$dir/build/$name" || return 1
 }
+
+if [[ "${1:-}" == "--list" ]]; then
+  discover
+  exit 0
+fi
 
 if [[ $# -gt 0 ]]; then
   docs=("$@")

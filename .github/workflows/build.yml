@@ -1,0 +1,75 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["*-v*", "thesis-2009"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      documents: ${{ steps.list.outputs.documents }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - id: list
+        run: echo "documents=$(scripts/build.sh --list | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: discover
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      # TeX Live 2026 (current release, published as "latest"), pinned by digest.
+      image: texlive/texlive:latest@sha256:07e8062637249c4f780ca59f42cc2ed592bc2dc1db4320769406aee3f98aa70e
+    strategy:
+      fail-fast: false
+      matrix:
+        document: ${{ fromJSON(needs.discover.outputs.documents) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install figure converters
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends inkscape graphviz
+      - name: Build
+        run: scripts/build.sh "${{ matrix.document }}"
+      - id: pdf
+        run: |
+          doc="${{ matrix.document }}"
+          name="$(basename "$doc" .tex)"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "path=$(dirname "$doc")/build/$name.pdf" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ steps.pdf.outputs.name }}
+          path: ${{ steps.pdf.outputs.path }}
+          if-no-files-found: error
+
+  release:
+    # Tag "thesis-2009" or "thesis-v*" publishes thesis.pdf; "<name>-v*" publishes papers/<name>.
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          case "$TAG" in
+            thesis-*) files=(dist/thesis.pdf) ;;
+            *-v*)     files=(dist/"${TAG%-v*}"-*.pdf) ;;
+          esac
+          ls "${files[@]}"
+          gh release create "$TAG" "${files[@]}" --repo "$GITHUB_REPOSITORY" --generate-notes
