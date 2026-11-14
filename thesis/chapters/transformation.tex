@@ -96,8 +96,8 @@ construits sur l'alphabet $\Sigma$ en respectant les arités.
 
 \begin{ex} Dans ce formalisme, une chaîne de caractères peut être vue comme une
 construction de symboles unaires et d'un symbole constant. La chaîne
-$maison$ peut être modélisée sous le terme $n(o(s(i(a(m(\bot))))))$
-avec l'alphabet $\Sigma=\{m(),a(),i(),s(),o(),n(),\bot\}$. L'écriture
+$maison$ peut être modélisée sous le terme $n(o(s(i(a(m(\nil))))))$
+avec l'alphabet $\Sigma=\{m(),a(),i(),s(),o(),n(),\nil\}$. L'écriture
 inversée du terme n'est pas intuitive mais par la suite nous nous
 intéressons à des automates ascendants qui <<remontent>> les arbres,
 c'est-à-dire qu'ils commencent à traiter les feuilles pour finir par
@@ -126,21 +126,21 @@ manière analogue.
 \begin{definition}[Arbre support]
 L'arbre support d'un document XML $doc$ ayant pour ensemble de balises
 $\Sigma$ et pour ensemble de noms d'attributs $\Sigma'$ est un arbre
- $\mathcal{S}(doc)\in T(\Sigma\cup\Sigma'\cup \{pcdata\})$, où $n$
+ $\supportTree(doc)\in T(\Sigma\cup\Sigma'\cup \{pcdata\})$, où $n$
 est le nombre de données feuilles et $pcdata$ est une constante
 n'appartenant ni à $\Sigma$ ni à $\Sigma'$. Nous supposons, quitte à
 renommer les balises et attributs, que $\Sigma\cap\Sigma'=\emptyset$.
-La fonction $\mathcal{S}$ définie sur les fragments de documents XML $x$ produit
+La fonction $\supportTree$ définie sur les fragments de documents XML $x$ produit
 l'arbre support en procédant par récurrence:
 \begin{itemize}
   \item Si $x=\sigma$ est un \noeud du document ayant $n$ fils dans l'ordre
     $c_1, \ldots c_n$ et $m$ attributs $a_1 \ldots a_m$, alors
-    $\mathcal{S}(x)=\sigma(\mathcal{S}(c_1), \ldots \mathcal{S}(c_n), \mathcal{S}(a_1),
-    \ldots \mathcal{S}(a_m))$.
+    $\supportTree(x)=\sigma(\supportTree(c_1), \ldots \supportTree(c_n), \supportTree(a_1),
+    \ldots \supportTree(a_m))$.
   \item Si $x=\sigma'$ est un attribut alors
-    $\mathcal{S}(x)=\sigma'(pcdata)$.
+    $\supportTree(x)=\sigma'(pcdata)$.
   \item Si $x$ est une feuille donnée du document XML, alors
-    $\mathcal{S}(x)=pcdata$.
+    $\supportTree(x)=pcdata$.
 \end{itemize}
 \end{definition}
 
@@ -224,7 +224,7 @@ type suivant:
   f(q_1(x_1), \ldots, q_n(x_n)) &\to & q(f(x_1, \ldots x_n)) \\
 \end{eqnarray*}
 où $n\geq 0, f\in \Sigma_n, q_1\ldots q_n \in Q, x_1,\ldots,
-x_n\in\mathcal{X}$. $\mathcal{X}$ est un ensemble de constantes dites
+x_n\in\Vars$. $\Vars$ est un ensemble de constantes dites
 \emph{variables de substitution}.
 \end{definition}
 
@@ -298,14 +298,14 @@ caractères mises sous la forme d'arbres.
 \begin{ex} L'automate à états finis reconnaissant le langage constitué seulement du
   mot <<son>> est constitué des règles de transition de gauche.
   Nous avons noté à droite les règles correspondantes permettant de reconnaitre
- $n(o(s(\bot)))$.
+ $n(o(s(\nil)))$.
 \begin{center}
 \begin{math}
 \begin{array}{rcl@{\qquad}|@{\qquad}rcl}
     \multicolumn{3}{c}{\text{Automate}} &
     \multicolumn{3}{c}{\text{Automate d'arbres}} \\
     \hline
-    &&& \bot &\to& q_{start}(\bot)\\
+    &&& \nil &\to& q_{start}(\nil)\\
     q_{start}&\overset{s}{\longrightarrow}& q_s & s(q_{start}(x))&\to& q_s(s(x))\\
     q_s & \overset{o}{\longrightarrow} & q_o & o(q_s(x))&\to& q_o(o(x))\\
     q_o & \overset{n}{\longrightarrow} & q_n & n(q_o(x))&\to& q_n(n(x))\\
@@ -356,56 +356,56 @@ de l'arbre est un peu plus difficile à traiter. En effet il existe
 plusieurs feuilles de l'arbre ou le nouvel arbre peut venir se
 greffer. Pour résoudre ce problème la concaténation se fait à une
 position explicite par substitution de variables.
-Soit $\mathcal{K}$ un ensemble de constantes disjoint de
-$\Sigma$. Ces constantes sont notées $\Box, \Box_0,\ldots \Box_n$. 
-La  concaténation $._{\Box}$ d'un arbre $t$ avec un arbre $t'$, tous deux
-des arbres de $T(\Sigma\cup\mathcal{K})$, est la
-substitution de la constante $\Box$ dans $t$ par $t'$ notée $t{\Box\leftarrow t'}$.
+Soit $\Consts$ un ensemble de constantes disjoint de
+$\Sigma$. Ces constantes sont notées $\hole, \hole_0,\ldots \hole_n$. 
+La  concaténation $._{\hole}$ d'un arbre $t$ avec un arbre $t'$, tous deux
+des arbres de $T(\Sigma\cup\Consts)$, est la
+substitution de la constante $\hole$ dans $t$ par $t'$ notée $t{\hole\leftarrow t'}$.
 \begin{ex}
   \begin{displaymath}
     \begin{array}{lclcl}
-      \Tree [.a [.b c d ] {$\Box$} ] & ._{\Box} & \Tree [.e f g ] &=&
+      \Tree [.a [.b c d ] {$\hole$} ] & ._{\hole} & \Tree [.e f g ] &=&
       \Tree [.a [.b c d ] [.e f g ] ] 
     \end{array}
   \end{displaymath}
 \end{ex}
 
-Il est alors possible de définir l'opérateur étoile $^{*,\Box}$ sur les
+Il est alors possible de définir l'opérateur étoile $^{*,\hole}$ sur les
 langages d'arbres en utilisant des concaténations successives des
 arbres du langage.
 \begin{ex}
   \begin{displaymath}
     \begin{array}{lccl}
-    \Tree [.a b {$\Box$} ] & ^{*,\Box} & = &\{ \Tree [.a b {$\Box$}
-      ] , \quad \Tree [.a b [.a b {$\Box$} ] ], \ldots , \quad \Tree [.a b
-      [.{\vdots} [.a b {$\Box$} ] ] ] \}
+    \Tree [.a b {$\hole$} ] & ^{*,\hole} & = &\{ \Tree [.a b {$\hole$}
+      ] , \quad \Tree [.a b [.a b {$\hole$} ] ], \ldots , \quad \Tree [.a b
+      [.{\vdots} [.a b {$\hole$} ] ] ] \}
     \end{array}
   \end{displaymath}
 \end{ex}
 
 \begin{definition}[Expressions régulières d'arbres]
-  L'ensemble $Regex(\Sigma, \mathcal{K})$ des expressions régulières
-  sur $\Sigma$ et $\mathcal{K}$ est le plus petit ensemble tel que:
+  L'ensemble $\Regex(\Sigma, \Consts)$ des expressions régulières
+  sur $\Sigma$ et $\Consts$ est le plus petit ensemble tel que:
   \begin{itemize}
-    \item l'ensemble vide $\emptyset$ est dans $Regex(\Sigma,
-      \mathcal{K})$,
-    \item si $a\in \Sigma_0 \cup \mathcal{K}$ est une constante, alors
-      $a\in Regex(\Sigma,\mathcal{K})$
+    \item l'ensemble vide $\emptyset$ est dans $\Regex(\Sigma,
+      \Consts)$,
+    \item si $a\in \Sigma_0 \cup \Consts$ est une constante, alors
+      $a\in \Regex(\Sigma,\Consts)$
     \item si $f\in \Sigma_n$ a une arité $n>0$ et $E_0,\ldots,E_n$
-      sont des expressions de $Regex(\Sigma,\mathcal{K})$ alors
+      sont des expressions de $\Regex(\Sigma,\Consts)$ alors
       $f(E_0,\ldots,E_n)$ est une expression régulière de
-      $Regex(\Sigma,\mathcal{K})$.
+      $\Regex(\Sigma,\Consts)$.
     \item si $E,E'$ sont deux expressions régulières de
-      $Regex(\Sigma,\mathcal{K})$ alors $(E|E')$ est une expression
-      régulière de $Regex(\Sigma,\mathcal{K})$.
+      $\Regex(\Sigma,\Consts)$ alors $(E|E')$ est une expression
+      régulière de $\Regex(\Sigma,\Consts)$.
     \item si $E,E'$ sont deux expressions régulières de
-      $Regex(\Sigma,\mathcal{K})$ et $\Box$ est un élément de
-      $\mathcal{K}$ alors $E._{\Box}E'$ est une expression
-      régulière de $Regex(\Sigma,\mathcal{K})$.
+      $\Regex(\Sigma,\Consts)$ et $\hole$ est un élément de
+      $\Consts$ alors $E._{\hole}E'$ est une expression
+      régulière de $\Regex(\Sigma,\Consts)$.
     \item si $E$ est une expression régulière de
-      $Regex(\Sigma,\mathcal{K})$ et $\Box$ est un élément de
-      $\mathcal{K}$ alors $E^{*,\Box}$ est une expression
-      régulière de $Regex(\Sigma,\mathcal{K})$.
+      $\Regex(\Sigma,\Consts)$ et $\hole$ est un élément de
+      $\Consts$ alors $E^{*,\hole}$ est une expression
+      régulière de $\Regex(\Sigma,\Consts)$.
   \end{itemize}
 \end{definition}
 
@@ -414,7 +414,7 @@ expressions. Celles-ci sont étendues pour traiter des arbres à
 arités non fixées dans la seconde partie de ce chapitre.
 
 \begin{ex}
-  L'expression régulière $a(b(c,d),\Box)^{*,\Box}._{\Box}e(f,g)$ définit
+  L'expression régulière $a(b(c,d),\hole)^{*,\hole}._{\hole}e(f,g)$ définit
   le langage suivant:
   \begin{displaymath}
     \Tree [.a [.b c d ] [.e f g ] ],\qquad
@@ -492,10 +492,10 @@ travail retenue dans le reste de la thèse.
     & \text{ou} & \\
     q(x_1)&\to&q'(u), (\epsilon-\text{rule}),
   \end{eqnarray*}
-  où $t\in \Sigma_n, u\in T(\Sigma',\mathcal{X}_n), q,q_1,q',\ldots q_n
-  \in Q$. $T(\sigma',\mathcal{X}_n)$ est l'ensemble des arbres qu'il
+  où $t\in \Sigma_n, u\in T(\Sigma',\Vars_n), q,q_1,q',\ldots q_n
+  \in Q$. $T(\sigma',\Vars_n)$ est l'ensemble des arbres qu'il
   est possible de construire sur $\Sigma'$ ayant pour feuilles des variables de
-  substitution de $\mathcal{X}_n$.
+  substitution de $\Vars_n$.
 \end{definition}
 
 Encore une fois, il n'y a pas d'états initiaux. Ces derniers sont remplacés par les
@@ -831,34 +831,34 @@ domaine des haies. Les algorithmes de génération de traducteurs se basent
 sur cette représentation des XML Schemas.
 
 \begin{definition}[Expressions Régulières de haies]
-L'ensemble $Hregex(\Sigma,\mathcal{K})$ des expressions régulières de
-haies sur $\Sigma$ et $\mathcal{K}$ est le plus petit ensemble défini:
+L'ensemble $\Hregex(\Sigma,\Consts)$ des expressions régulières de
+haies sur $\Sigma$ et $\Consts$ est le plus petit ensemble défini:
 \begin{itemize}
   \item l'ensemble vide $\emptyset$ est dans
-    $Hregex(\Sigma,\mathcal{K})$,
-  \item si $a\in\Sigma_0\cup\mathcal{K}$ est une constante, alors
-    $a\in Hregex(\Sigma,\mathcal{K})$,
+    $\Hregex(\Sigma,\Consts)$,
+  \item si $a\in\Sigma_0\cup\Consts$ est une constante, alors
+    $a\in \Hregex(\Sigma,\Consts)$,
   \item si $f\in \Sigma_n$ a une arité $n>0$ et $E_1,\ldots,E_n$
     sont des expressions régulières de haies de
-    $Hregex(\Sigma,\mathcal{K})$ alors $f(E_1,\ldots,E_n)$ est une
-    expression régulière de $Hregex(\Sigma,\mathcal{K})$,
+    $\Hregex(\Sigma,\Consts)$ alors $f(E_1,\ldots,E_n)$ est une
+    expression régulière de $\Hregex(\Sigma,\Consts)$,
   \item si $E,E'$ sont des expressions régulières de haies de
-    $Hregex(\Sigma,\mathcal{K})$ alors $(E|E')$ est une expression
-    régulière de haies de $Hregex(\Sigma,\mathcal{K})$,
+    $\Hregex(\Sigma,\Consts)$ alors $(E|E')$ est une expression
+    régulière de haies de $\Hregex(\Sigma,\Consts)$,
   \item si $E,E'$ sont deux expressions régulières de
-    $Hregex(\Sigma,\mathcal{K})$ et $\Box$ est un élément de
-    $\mathcal{K}$ alors $E._{\Box}E'$ est une expression
-    régulière de $Hregex(\Sigma,\mathcal{K})$.
+    $\Hregex(\Sigma,\Consts)$ et $\hole$ est un élément de
+    $\Consts$ alors $E._{\hole}E'$ est une expression
+    régulière de $\Hregex(\Sigma,\Consts)$.
   \item si $E$ est une expression régulière de
-    $Hregex(\Sigma,\mathcal{K})$ et $\Box$ est un élément de
-    $\mathcal{K}$ alors $E^{*,\Box}$ est une expression
-    régulière de $Hregex(\Sigma,\mathcal{K})$.
+    $\Hregex(\Sigma,\Consts)$ et $\hole$ est un élément de
+    $\Consts$ alors $E^{*,\hole}$ est une expression
+    régulière de $\Hregex(\Sigma,\Consts)$.
   \item si $E,E'$ sont deux expressions régulières de
-    $Hregex(\Sigma,\mathcal{K})$ alors $E.E'$ est une expression
-    régulière de $Hregex(\Sigma,\mathcal{K})$.
+    $\Hregex(\Sigma,\Consts)$ alors $E.E'$ est une expression
+    régulière de $\Hregex(\Sigma,\Consts)$.
   \item si $E$ est une expression régulière de
-    $Hregex(\Sigma,\mathcal{K})$ alors $E^{*}$ est une expression
-    régulière de $Hregex(\Sigma,\mathcal{K})$.
+    $\Hregex(\Sigma,\Consts)$ alors $E^{*}$ est une expression
+    régulière de $\Hregex(\Sigma,\Consts)$.
 \end{itemize}
 \end{definition}
 
@@ -870,12 +870,12 @@ haies est définie par le langage qu'elle représente.
   de haies $[\![E]\!]$ défini de la manière suivante:
   \begin{itemize}
   \item $[\![\emptyset]\!]=\emptyset$,
-  \item $[\![a]\!]=\{a\}$ pour tout $a\in \Sigma_0\cup \mathcal{K}$,
+  \item $[\![a]\!]=\{a\}$ pour tout $a\in \Sigma_0\cup \Consts$,
   \item
     $[\![f(E_1,\ldots,E_n)]\!]=\{f(s_1,\ldots,s_n)|s_1\in[\![E_1]\!],\ldots,s_n\in[\![E_n]\!]\}$,
   \item $[\![E|E']\!]=E\cup E'$,
-  \item $[\![E._{\Box}E']\!]=[\![E]\!]\{\Box\leftarrow[\![E']\!]\}$,
-  \item $[\![E^{*,\Box}]\!]=[\![E]\!]^{*,\Box}$
+  \item $[\![E._{\hole}E']\!]=[\![E]\!]\{\hole\leftarrow[\![E']\!]\}$,
+  \item $[\![E^{*,\hole}]\!]=[\![E]\!]^{*,\hole}$
   \item $[\![E.E']\!]=\{h.h' | h\in [\![E]\!]\text{ et } h'\in[\![E']\!] \}$,
   \item $[\![E^*]\!]=[\![E]\!]^{*}$
   \end{itemize}
@@ -883,7 +883,7 @@ haies est définie par le langage qu'elle représente.
 
 \begin{ex}
   Soit l'expression régulière de haies suivante:
-  $(a(b^*\Box))^{*,\Box}._{\Box}e$. Le langage associé contient entre
+  $(a(b^*\hole))^{*,\hole}._{\hole}e$. Le langage associé contient entre
   autres les arbres suivants:
   \begin{displaymath}
     \Tree [.a e ],
@@ -925,12 +925,12 @@ généralisé aux langages de haies:
   \begin{itemize}
   \item l'ensemble $A^*B$ est le plus petit langage solution pour $X$
     dans l'équation $X=AX\cup B$,
-  \item l'ensemble $A^{*,\Box}._{\Box} B$ est le plus petit langage
-    solution pour $X$ dans l'équation $X=A._{\Box}X\cup B$,
+  \item l'ensemble $A^{*,\hole}._{\hole} B$ est le plus petit langage
+    solution pour $X$ dans l'équation $X=A._{\hole}X\cup B$,
   \end{itemize}
   où $A,B$ et $X$ sont des langages de haies de
-  $H(\Sigma\cup\mathcal{X})$, $\Box\in\mathcal{X}$, $\epsilon\notin A$
-  et $\Box\notin A$.
+  $H(\Sigma\cup\Vars)$, $\hole\in\Vars$, $\epsilon\notin A$
+  et $\hole\notin A$.
 \end{lemme}
 
 
@@ -943,32 +943,32 @@ l'inclusion:
 La démonstration du premier point se fait de manière analogue à celle
 du lemme d'Arden original. La seconde en est très proche. Elle se
 déroule en deux temps, pour montrer les implications $X\subseteq
-A^{*,\Box}._{\Box}B$ et $X\supseteq A^{*,\Box}._{\Box}B$
+A^{*,\hole}._{\hole}B$ et $X\supseteq A^{*,\hole}._{\hole}B$
 \begin{description}
-  \item[$X\supseteq A^{*,\Box}._{\Box}B$:] Nous avons tout d'abord $A._{\Box}X\cup
-  B\subseteq X$ puisque $A._{\Box}X\cup B=X$ de là nous avons
-  immédiatement $A._{\Box}X\subseteq X$ et $B\subseteq X$. Nous allons montrer
-  que $\forall n, A^{n,\Box}._{\Box}B\subseteq X$ par récursion sur
-  $n$. Supposons que $A^{n,\Box}._{\Box}B\subseteq X$, nous avons
-  immédiatement $A._{\Box}A^{n,\Box}._{\Box}B\subseteq
-  A._{\Box}X\subseteq X$. Pour $n=0$ nous avons bien $B\subseteq X$.
-  Nous avons donc $\forall n\geq 0, A^{n,\Box}._{\Box}B\subseteq X$. Nous
-  pouvons en conclure que $A^{*,\Box}._{\Box}B\subseteq X$.
-  \item[$X\subseteq A^{*,\Box}._{\Box}B$:] Soit une haie $h$ de $X$
+  \item[$X\supseteq A^{*,\hole}._{\hole}B$:] Nous avons tout d'abord $A._{\hole}X\cup
+  B\subseteq X$ puisque $A._{\hole}X\cup B=X$ de là nous avons
+  immédiatement $A._{\hole}X\subseteq X$ et $B\subseteq X$. Nous allons montrer
+  que $\forall n, A^{n,\hole}._{\hole}B\subseteq X$ par récursion sur
+  $n$. Supposons que $A^{n,\hole}._{\hole}B\subseteq X$, nous avons
+  immédiatement $A._{\hole}A^{n,\hole}._{\hole}B\subseteq
+  A._{\hole}X\subseteq X$. Pour $n=0$ nous avons bien $B\subseteq X$.
+  Nous avons donc $\forall n\geq 0, A^{n,\hole}._{\hole}B\subseteq X$. Nous
+  pouvons en conclure que $A^{*,\hole}._{\hole}B\subseteq X$.
+  \item[$X\subseteq A^{*,\hole}._{\hole}B$:] Soit une haie $h$ de $X$
     de. Nous allons montrer l'appartenance de $h$ à
-    $A^{*,\Box}._{\Box}B$ par induction sur la profondeur $k$ de $h$.
-    Puisque $X\subseteq A._{\Box}X\cup B$: soit $h\in A._{\Box}C$,
+    $A^{*,\hole}._{\hole}B$ par induction sur la profondeur $k$ de $h$.
+    Puisque $X\subseteq A._{\hole}X\cup B$: soit $h\in A._{\hole}C$,
     soit $h\in B$.
     Pour le premier cas si $h\in B$ nous obtenons directement $h\in
-    A^{*,\Box}._{\Box}B$.
+    A^{*,\hole}._{\hole}B$.
     Pour le second cas si $h\in A._{Box}X$, il existe $h'\in A$ et
-    $h''\in X$ tel que $h=h'._{\Box}h''$, mais puisque $\Box\notin A$,
-    nous savons que $h'$ n'est pas $\Box$, donc la profondeur de
+    $h''\in X$ tel que $h=h'._{\hole}h''$, mais puisque $\hole\notin A$,
+    nous savons que $h'$ n'est pas $\hole$, donc la profondeur de
     $h''<h$. Donc l'hypothèse d'induction s'applique sur $h''$ ce qui
     implique que
-    $h''\in A^{*,\Box}._{\Box}B$. Finalement $h=h'._{\Box}h''$ est
-    dans $A._{\Box}(A^{*,\Box}._{\Box}B)$, nous pouvons en conclure
-    que $w\in A^{*,\Box}._{\Box}B$.
+    $h''\in A^{*,\hole}._{\hole}B$. Finalement $h=h'._{\hole}h''$ est
+    dans $A._{\hole}(A^{*,\hole}._{\hole}B)$, nous pouvons en conclure
+    que $w\in A^{*,\hole}._{\hole}B$.
 \end{description}
 
 \subsubsection{Des automates aux expressions régulières}
@@ -1024,47 +1024,47 @@ des expressions régulières des états finaux.
   précédent. Les arbres appartenant au langage sont exposés par la
   figure~\ref{fig:binaryTree}:
   \begin{eqnarray*}
-    utsresponse((q_{via}|q_\bot).q_{\bot})&\to&q_{utsResponse} \\
-    via(q_{station}.(q_{via}|q_\bot))&\to&q_{via} \\
+    utsresponse((q_{via}|q_\nil).q_{\nil})&\to&q_{utsResponse} \\
+    via(q_{station}.(q_{via}|q_\nil))&\to&q_{via} \\
     station(q_{d}.q_{line})&\to&q_{station} \\
-    line(q_d.q_{\bot}) &\to& q_{line} \\
+    line(q_d.q_{\nil}) &\to& q_{line} \\
     pcdata &\to& q_d \\
-    \bot &\to& q_\bot 
+    \nil &\to& q_\nil 
   \end{eqnarray*}
   L'ensemble d'équations en découle directement, suivi d'une réduction
-  sur $q_d$ et $q_\bot$:
+  sur $q_d$ et $q_\nil$:
   \begin{eqnarray*}
-    q_{utsResponse}&=&utsresponse((q_{via}|\bot).\bot) \\
-    q_{via}&=&via(q_{station}.(q_{via}|\bot))\\
+    q_{utsResponse}&=&utsresponse((q_{via}|\nil).\nil) \\
+    q_{via}&=&via(q_{station}.(q_{via}|\nil))\\
     q_{station}&=&station(pcdata.q_{line}) \\
-    q_{line}&=&line(pcdata.\bot)
+    q_{line}&=&line(pcdata.\nil)
   \end{eqnarray*}
   Puis en substituant $q_{line}$ et $q_{station}$:
   \begin{eqnarray*}
-    q_{utsResponse}&=&utsresponse((q_{via}|\bot).\bot) \\
-    q_{via}&=&via(station(pcdata.line(pcdata.\bot)).(q_{via}|\bot))
+    q_{utsResponse}&=&utsresponse((q_{via}|\nil).\nil) \\
+    q_{via}&=&via(station(pcdata.line(pcdata.\nil)).(q_{via}|\nil))
   \end{eqnarray*}
   Pour pouvoir utiliser le lemme d'Arden généralisé, la seconde
   équation est réécrite de la manière suivante:
  \begin{eqnarray*}
-    q_{utsResponse}&=&utsresponse((q_{via}|\bot).\bot) \\
-    q_{via}&=&via(station(pcdata.line(pcdata.\bot)).\Box)._\Box
-    (q_{via}|\bot)\\
-           &=&via(station(pcdata.line(pcdata.\bot)).\Box)._\Box
+    q_{utsResponse}&=&utsresponse((q_{via}|\nil).\nil) \\
+    q_{via}&=&via(station(pcdata.line(pcdata.\nil)).\hole)._\hole
+    (q_{via}|\nil)\\
+           &=&via(station(pcdata.line(pcdata.\nil)).\hole)._\hole
     q_{via} \\
-    &&| via(station(pcdata.line(pcdata.\bot)).\bot) 
+    &&| via(station(pcdata.line(pcdata.\nil)).\nil) 
   \end{eqnarray*}
   Grâce au lemme d'Arden généralisé il est possible de réduire la récurrence:
  \begin{eqnarray*}
-    q_{utsResponse}&=&utsresponse((q_{via}|\bot).\bot) \\
-    q_{via}&=& via(station(pcdata.line(pcdata.\bot)).\Box)^{*,\Box}\\
-    &&._{\Box}via(station(pcdata.line(pcdata.\bot)).\bot)
+    q_{utsResponse}&=&utsresponse((q_{via}|\nil).\nil) \\
+    q_{via}&=& via(station(pcdata.line(pcdata.\nil)).\hole)^{*,\hole}\\
+    &&._{\hole}via(station(pcdata.line(pcdata.\nil)).\nil)
   \end{eqnarray*}
   Finalement l'expression régulière correspondante après suppression
   de $q_{via}$ est:
  \begin{eqnarray*}
-   &&utsresponse(((via(station(pcdata.line(pcdata.\bot)).\Box)^{*,\Box} \\
-   &&\qquad._{\Box}via(station(pcdata.line(pcdata.\bot)).\bot))|\bot).\bot)
+   &&utsresponse(((via(station(pcdata.line(pcdata.\nil)).\hole)^{*,\hole} \\
+   &&\qquad._{\hole}via(station(pcdata.line(pcdata.\nil)).\nil))|\nil).\nil)
   \end{eqnarray*}
 \end{ex}
 
@@ -1083,12 +1083,12 @@ Tout le problème vient de la capture des sous-arbres précédemment
 produits pour les inclure dans une nouvelle structure comme c'était
 le cas dans le domaine des arités fixées. Une première définition
 propose des traducteurs utilisant une fonction abstraite
-$\mathcal{P}rod$ dont le but est d'aller récupérer les sous-arbres
+$\Prod$ dont le but est d'aller récupérer les sous-arbres
 déjà produits. Cette fonction sera concrétisé par la suite. Pour
 l'instant nous ne définissons que sa signature. Son domaine de
 définition est le langage horizontal de haies de la règle concernée, noté $R$
 par la suite, et son codomaine est l'ensemble des forêts
-$F(\Sigma'\cup\mathcal{X})$. Pour chaque configuration d'états fils cette
+$F(\Sigma'\cup\Vars)$. Pour chaque configuration d'états fils cette
 fonction produit une forêt contenant potentiellement des variables
 capturant les sous-forêts correspondantes.
 
@@ -1099,18 +1099,18 @@ le sous-ensemble des états finaux, $\Sigma,\Sigma'$ sont
 respectivement les alphabets d'entrée et de sortie et $\Delta$ est un
 ensemble de règles de la forme:
 \begin{eqnarray*}
-  f(R) &\to& q, \mathcal{P}rod\\
-  R & \to & q, \mathcal{P}rod  (\epsilon-rule)
+  f(R) &\to& q, \Prod\\
+  R & \to & q, \Prod  (\epsilon-rule)
 \end{eqnarray*}
 où  $q\in Q, t\in\Sigma$ et $R\subseteq Q^{*}$ est le langage
-horizontal, enfin $\mathcal{P}rod$ est une fonction $R\to
-F(\Sigma'\cup \mathcal{X}$, tel que $\forall m\in R,
-\mathcal{P}rod(m)\in F(\Sigma'\cup \mathcal{X}_{|m|})$.
+horizontal, enfin $\Prod$ est une fonction $R\to
+F(\Sigma'\cup \Vars$, tel que $\forall m\in R,
+\Prod(m)\in F(\Sigma'\cup \Vars_{|m|})$.
 \end{definition}
 
 Il est à noter que le traducteur proposé ne se limite pas à traduire
 des arbres mais traite des haies entières. La contrainte imposée sur
-$\mathcal{P}rod$ permet de s'assurer que les variables de substitution
+$\Prod$ permet de s'assurer que les variables de substitution
 utilisées dans l'arbre cible correspondent bien à un fils du sous-arbre
 reconnu. 
 Une relation atomique de traduction $\rightarrow_{T}$ est définie pour expliciter le
@@ -1127,21 +1127,21 @@ $\mathcal{C}$ est un contexte de substitution.
         \exists u_1,\ldots, u_n \in F(\Sigma') \\
         \exists m=q_1\ldots q_n \in R \\
         \left\{\begin{array}{l}
-          \exists f(R) \to q, \mathcal{P}rod \in \Delta\\
+          \exists f(R) \to q, \Prod \in \Delta\\
           t=C[f(q_1(u_1),\ldots, q_n(u_n))] \\
           \text{ou} \\
-          \exists R \to q, \mathcal{P}rod \in \Delta\\
+          \exists R \to q, \Prod \in \Delta\\
           t=C[(q_1(u_1),\ldots, q_n(u_n))]\\
         \end{array}\right.\\
-      t'=C[q(\mathcal{P}rod(m)\{x_1\leftarrow u_1, \ldots,
+      t'=C[q(\Prod(m)\{x_1\leftarrow u_1, \ldots,
       x_n\leftarrow u_n\})] \\
       \end{array}\right.
   \end{displaymath}
 \end{definition}
 
 On notera $f(q_1(x_1),\ldots, q_n(x_n))\to q(u)$ où $ u\in F(\Sigma'\cup
-\mathcal{X}_n)$ les règles lorsque $R=\{(q_1,\ldots, q_n)\}$ et
-$\mathcal{P}rod=\{(q_1,\ldots,q_n)\mapsto u\}$.
+\Vars_n)$ les règles lorsque $R=\{(q_1,\ldots, q_n)\}$ et
+$\Prod=\{(q_1,\ldots,q_n)\mapsto u\}$.
 Une traduction d'un terme $t\in T(\Sigma)$ à un terme $t'\in
 T(\Sigma')$ est une séquence de relations atomiques de traduction de la
 forme $t\rightarrow_{T}^* q(t')$, telle que $q$ soit un état final.
@@ -1223,58 +1223,58 @@ forme $t\rightarrow_{T}^* q(t')$, telle que $q$ soit un état final.
 \end{ex}
 
 
-Il est nécessaire d'expliciter les $\mathcal{P}rod$ afin de rendre
+Il est nécessaire d'expliciter les $\Prod$ afin de rendre
 opérationnelle cette définition. 
 Les langages horizontaux $R$ sont dans la grande majorité des cas
 exprimés sous la forme d'une expression régulière. Partant de ce
 constat nous avons défini un langage permettant de capturer
-l'ensemble des fonctions $\mathcal{P}rod$ sur la base d'une expression
+l'ensemble des fonctions $\Prod$ sur la base d'une expression
 régulière.
 
-\begin{definition}[Expression de production $Prodex$]
+\begin{definition}[Expression de production $\Prodex$]
 Soit $r$ un arbre d'expression régulière classique.
-L'ensemble $Prodex_r(\Sigma\cup\mathcal{K})$ des expressions de
+L'ensemble $\Prodex_r(\Sigma\cup\Consts)$ des expressions de
 production d'arbres sur
-$\Sigma\cup\mathcal{K}$, où $\mathcal{K}$ est une ensemble de
+$\Sigma\cup\Consts$, où $\Consts$ est une ensemble de
 constantes disjoint de $\Sigma$, à partir d'une expression régulière de
 haies $r$ est le plus petit ensemble tel que:
 \begin{itemize}
-  \item l'ensemble vide $\emptyset$ est dans $Prodex_r(\Sigma)$
-  \item $\mathcal{P}os(r)\subseteq Prodex_r(\Sigma)$
-  \item $\mathcal{K}\subseteq Prodex_r(\Sigma)$
-  \item si $P, P' \in Prodex_r(\Sigma)$ alors $P.P'\in
-    Prodex_r(\Sigma)$
-  \item si $a\in\Sigma$ et $P\in Prodex_r(\Sigma)$ alors $a[P]\in
-    Prodex_r(\Sigma)$
-  \item si $p\in\mathcal{P}os(r)$ et $P,P'\in Prodex_r(\Sigma)$ alors
-    $(p)?P:P' \in Prodex_r(\Sigma)$
+  \item l'ensemble vide $\emptyset$ est dans $\Prodex_r(\Sigma)$
+  \item $\Pos(r)\subseteq \Prodex_r(\Sigma)$
+  \item $\Consts\subseteq \Prodex_r(\Sigma)$
+  \item si $P, P' \in \Prodex_r(\Sigma)$ alors $P.P'\in
+    \Prodex_r(\Sigma)$
+  \item si $a\in\Sigma$ et $P\in \Prodex_r(\Sigma)$ alors $a[P]\in
+    \Prodex_r(\Sigma)$
+  \item si $p\in\Pos(r)$ et $P,P'\in \Prodex_r(\Sigma)$ alors
+    $(p)?P:P' \in \Prodex_r(\Sigma)$
 \end{itemize}
 \end{definition}
 
 L'expression de production permet de définir des fonctions
-$\mathcal{P}rod$ lorsque le langage horizontal est défini par une
+$\Prod$ lorsque le langage horizontal est défini par une
 expression régulière sur les états. Soit $r$ une expression régulière
-sur $Q$ un ensemble d'états. Soit $p\in Prodex_r(\Sigma')$ une
-expression de production. La fonction $\mathcal{P}rod_p: Q\to
-T(\Sigma'\cup \mathcal{X}\cup \mathcal{K})$ est définie récursivement de la manière
+sur $Q$ un ensemble d'états. Soit $p\in \Prodex_r(\Sigma')$ une
+expression de production. La fonction $\Prod_p: Q\to
+T(\Sigma'\cup \Vars\cup \Consts)$ est définie récursivement de la manière
 suivante si $m\in Q^*$:
 \begin{itemize}
-\item si $p=\Box\in \mathcal{K}$, alors $\mathcal{P}rod_p(m)=\Box$
-\item si $p=p'.p''$ où $p',p''\in Prodex_r(\Sigma')$ alors
-  $\mathcal{P}rod_p(m)=\mathcal{P}rod_{p'}(m).\mathcal{P}rod_{p''}(m)$.
+\item si $p=\hole\in \Consts$, alors $\Prod_p(m)=\hole$
+\item si $p=p'.p''$ où $p',p''\in \Prodex_r(\Sigma')$ alors
+  $\Prod_p(m)=\Prod_{p'}(m).\Prod_{p''}(m)$.
 
-\item si $p=a[p']$ où $p'\in Prodex_r(\Sigma')$ et $a\in\Sigma'$ alors
-  $\mathcal{P}rod_p(m)=a(\mathcal{P}rod_{p'}(m))$
+\item si $p=a[p']$ où $p'\in \Prodex_r(\Sigma')$ et $a\in\Sigma'$ alors
+  $\Prod_p(m)=a(\Prod_{p'}(m))$
 
-\item si $p\in \mathcal{P}os(r)$ alors $p(m)=$
+\item si $p\in \Pos(r)$ alors $p(m)=$
   \[
   x_{s_0},\ldots, x_{e_0},\ldots,x_{s_n},\ldots x_{e_n} \text{ où }
   \left\{ 
     \begin{array}{ll}
-      \forall i, x_i\in\mathcal{X} \\
+      \forall i, x_i\in\Vars \\
       m=o_0r_0\ldots o_nr_no_{n+1},\text{ où } o_i,r_i \in Q^* \\
       r_0\ldots r_n\text{ sont les sous-chaînes reconnues par }
-      Regex_{\downarrow pos}\\
+      \Regex_{\downarrow pos}\\
       \forall i\in [0\ldots n],
       \begin{array}{l}
         s_i \text{ est l'indice du premier
@@ -1286,8 +1286,8 @@ suivante si $m\in Q^*$:
   \right. 
   \]
   
-\item si $p=(pos)?p',p''$ où $pos\in\mathcal{P}os(r)$ et $p',p''\in
-  Prodex_r(\Sigma')$ alors $\mathcal{P}rod_p(m)=$
+\item si $p=(pos)?p',p''$ où $pos\in\Pos(r)$ et $p',p''\in
+  \Prodex_r(\Sigma')$ alors $\Prod_p(m)=$
   \[  
   p_0(m)\ldots p_n(m)\Leftrightarrow
   \left\{\begin{array}{l}
@@ -1307,8 +1307,8 @@ suivante si $m\in Q^*$:
 Ce langage nous permet d'exprimer de manière opérationnelle les
 traducteurs d'arbres en associant à l'expression régulière $r$ de la
 partie gauche de chaque règle une expression de production $p\in
-Prodex_r(\Sigma)$ permettant ainsi de définir une fonction
-$\mathcal{P}rod_p$.
+\Prodex_r(\Sigma)$ permettant ainsi de définir une fonction
+$\Prod_p$.
 
 \begin{ex}
   Il est possible alors de redéfinir le traducteur de l'exemple

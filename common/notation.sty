@@ -1,0 +1,28 @@
+% notation.sty -- shared mathematical notation for the thesis and the papers.
+% Math commands only: no layout, no theorem environments, no natural-language
+% words, so it works with any document class and in any language.
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{notation}[2026/11/15 Shared formal notation]
+\RequirePackage{amsmath}
+\RequirePackage{amssymb}
+\RequirePackage{proof}
+
+%% Optimisation
+\DeclareMathOperator*{\argmin}{argmin}
+\DeclareMathOperator*{\argmax}{argmax}
+
+%% Trees, hedges and transducers
+\newcommand{\Vars}{\mathcal{X}}           % set of variables x_1, ..., x_n
+\newcommand{\Consts}{\mathcal{K}}         % set of concatenation constants
+\newcommand{\hole}{\Box}                  % a concatenation constant
+\newcommand{\nil}{\bot}                   % end symbol of a term-encoded string or hedge
+\newcommand{\supportTree}{\mathcal{S}}    % support tree of an XML fragment
+\newcommand{\Regex}{Regex}                % regular tree expressions Regex(Sigma, K)
+\newcommand{\Hregex}{Hregex}              % regular hedge expressions Hregex(Sigma, K)
+\newcommand{\Prodex}{Prodex}              % production expressions Prodex_r(Sigma)
+\newcommand{\Prod}{\mathcal{P}rod}        % production part of a transducer rule
+\newcommand{\Pos}{\mathcal{P}os}          % positions
+
+%% Inference rules
+\newcommand{\tvar}[1]{{\footnotesize \{#1\}}}  % typed variable annotation
+\newcommand{\ttinfer}[3]{\infer[{\scriptsize\left[\begin{array}{lll} #1 \end{array}\right.}]{#2}{#3}}  % rule with side conditions

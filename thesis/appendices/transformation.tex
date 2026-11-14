@@ -7,70 +7,70 @@
 % \emph{La racine(R):}&&&\\
 % \multirow{3}{3.5cm}{\infer{a\vdash b}{}}
 % & $Rules$ &=& $a[O]\to q_a[b[0]]$ \\
-% & $Regex_{\uparrow}$ &=& $q_a$ \\
+% & $\Regex_{\uparrow}$ &=& $q_a$ \\
 % & $Prod_{\uparrow}$ &=& $0$ \\
 % \hline
 % \emph{Sequences(S):}&&&\\
 % \multirow{3}{3.5cm}{\infer{R_a.R_a'\vdash R_b.R_b'}{R_a\vdash R_b & R_a'\vdash R_b'}}
 % & $Rules$ &=& $$ \\
-% & $Regex_{\uparrow}$ &=& $(Regex_{\downarrow 0}.Regex_{\downarrow 1})$ \\
+% & $\Regex_{\uparrow}$ &=& $(\Regex_{\downarrow 0}.\Regex_{\downarrow 1})$ \\
 % & $Prod_{\uparrow}$ &=& $insert(Prod_{\downarrow 0},0).insert(Prod_{\downarrow 1}, 1)$ \\
 % &&&\\
 % \multirow{3}{3.5cm}{\infer{R_a,R_a'\vdash R_b.R_b'}{R_a\vdash R_b & R_a'\vdash R_b'}}
 % & $Rules$ &=& $$ \\
-% & $Regex_{\uparrow}$ &=& $(Regex_{\downarrow 0},Regex_{\downarrow 1})$ \\
+% & $\Regex_{\uparrow}$ &=& $(\Regex_{\downarrow 0},\Regex_{\downarrow 1})$ \\
 % & $Prod_{\uparrow}$ &=& $Prod_{\downarrow 0},Prod_{\downarrow 1}$ \\
 % &&&\\
-% \multirow{3}{3.5cm}{\infer{R_a\vdash R_b.\Box}{R_a\vdash R_b}}
+% \multirow{3}{3.5cm}{\infer{R_a\vdash R_b.\hole}{R_a\vdash R_b}}
 % & $Rules$ &=& $$ \\
-% & $Regex_{\uparrow}$ &=& $Regex_{\downarrow 0}$ \\
-% & $Prod_{\uparrow}$ &=& $Prod_{\downarrow 0}.p_\Box$ \\
+% & $\Regex_{\uparrow}$ &=& $\Regex_{\downarrow 0}$ \\
+% & $Prod_{\uparrow}$ &=& $Prod_{\downarrow 0}.p_\hole$ \\
 % \hline
 % \emph{Alternatives(A):}&&&\\
 % \multirow{3}{3.5cm}{\infer{R_a\vdash R_b | R_b'}{R_a \vdash R_b}} 
 % & $Rules$ &=& $$ \\
-% & $Regex_{\uparrow}$ &=& $Regex_{\downarrow 0}$ \\
+% & $\Regex_{\uparrow}$ &=& $\Regex_{\downarrow 0}$ \\
 % & $Prod_{\uparrow}$ &=& $Prod_{\downarrow 0}$ \\
 % \hline
 % %\emph{Permutation(P):}&&&\\
 % %\multirow{3}{3.5cm}{\infer{R_a.R_a'\vdash R_b}{R_a'.R_a \vdash Rb}}
 % %& $Rules$ &=& $$ \\
-% %& $Regex_{\uparrow}$ &=&$$ \\
+% %& $\Regex_{\uparrow}$ &=&$$ \\
 % %& $Prod_{\uparrow}$ &=& $permute(R, \{0\mapsto1, 1\mapsto 0\})$ \\
 % %\hline
 % \emph{Arborescence(T):}&&&\\
 % \multirow{3}{3.5cm}{\infer{a[R_a]\vdash b[R_b]}{R_a\vdash R_b}}
-% & $Rules$ &=& $a[Regex_{\downarrow 0}] \to q_a[b[Prod_{\downarrow 0}]]$ \\
-% & $Regex_{\uparrow}$ &=& $q_a$ \\
+% & $Rules$ &=& $a[\Regex_{\downarrow 0}] \to q_a[b[Prod_{\downarrow 0}]]$ \\
+% & $\Regex_{\uparrow}$ &=& $q_a$ \\
 % & $Prod_{\uparrow}$ &=& $0$ \\
 % &&&\\
 % \multirow{3}{3.5cm}{\infer{R_a\vdash b[R_b]}{R_a\vdash R_b}}
 % & $Rules$ &=& $$ \\
-% & $Regex_{\uparrow}$ &=& $Regex_{\downarrow 0}$ \\
+% & $\Regex_{\uparrow}$ &=& $\Regex_{\downarrow 0}$ \\
 % & $Prod_{\uparrow}$ &=& $b[Prod_{\downarrow 0}]$ \\
 % &&&\\
 % \multirow{3}{3.5cm}{\infer{a[R_a]\vdash R_b}{R_a\vdash R_b}}
-% & $Rules$ &=& $a[Regex_{\downarrow 0}]\to q_a[Prod_{\downarrow 0}]$ \\
-% & $Regex_{\uparrow}$ &=& $q_a$ \\
+% & $Rules$ &=& $a[\Regex_{\downarrow 0}]\to q_a[Prod_{\downarrow 0}]$ \\
+% & $\Regex_{\uparrow}$ &=& $q_a$ \\
 % & $Prod_{\uparrow}$ &=& $0$ \\
 % \hline
 % \emph{Ad-hoc(H):}&&&\\
 % \multirow{4}{3.5cm}{\infer{a[R_a].a'[R_a']\vdash b[R_b]}{R_a,R_a'\vdash R_b}}
-% & $Rules$ &=& $a[Regex_{\downarrow 0,0}] \to q_a[Prod_{\downarrow 0,0}]$ \\
-% &  &=& $a'[Regex_{\downarrow 0,1}] \to q_{a'}[Prod_{\downarrow 0,0}]$ \\
-% & $Regex_{\uparrow}$ &=& $q_a.q_{a'}$ \\
+% & $Rules$ &=& $a[\Regex_{\downarrow 0,0}] \to q_a[Prod_{\downarrow 0,0}]$ \\
+% &  &=& $a'[\Regex_{\downarrow 0,1}] \to q_{a'}[Prod_{\downarrow 0,0}]$ \\
+% & $\Regex_{\uparrow}$ &=& $q_a.q_{a'}$ \\
 % & $Prod_{\uparrow}$ &=& $b[0]$ \\
 % \hline
 % \emph{Star(K):}&&&\\
-% \multirow{3}{3.5cm}{\infer{R_{a}^*.R_{a}'\vdash R_{b}^{*,\Box}._\Box R_b'}{R_{a}\vdash R_{b} & R_a' \vdash R_b'}}
+% \multirow{3}{3.5cm}{\infer{R_{a}^*.R_{a}'\vdash R_{b}^{*,\hole}._\hole R_b'}{R_{a}\vdash R_{b} & R_a' \vdash R_b'}}
 % & $Rules$ &=& $$ \\
-% & $Regex_{\uparrow}$ &=&$Regex_{\downarrow 0}^*.Regex_{\downarrow 1}$ \\
+% & $\Regex_{\uparrow}$ &=&$\Regex_{\downarrow 0}^*.\Regex_{\downarrow 1}$ \\
 % & $Prod_{\uparrow}$ &=& $fold(Prod_{\downarrow 0} , insert(Prod_{\downarrow 1},1) ,0)$ \\
 % &&&\\
-% \multirow{4}{3.5cm}{\infer{(a[R_a])^{*,\Box}._{\Box}R_a'\vdash R_b.R_b'}{R_a\vdash R_b & R_a'\vdash R_b'}}
-% & $Rules$ &=& $a[Regex_{\downarrow 0}\{q_\Box\mapsto qd_a\}]\to q_a[Prod_{\downarrow 0}.pos(q_\Box, Regex_{\downarrow 0})]$ \\
-% &&& $a[Regex_{\downarrow 0}\{q_\Box\mapsto Regex_{\downarrow 1}\}]\to q_a[Prod_{\downarrow 0}.insert(Prod_{\downarrow 1},pos(q_\Box, Regex_{\downarrow 0}))]$ \\
-% & $Regex_{\uparrow}$ &=& $q_a$ \\
+% \multirow{4}{3.5cm}{\infer{(a[R_a])^{*,\hole}._{\hole}R_a'\vdash R_b.R_b'}{R_a\vdash R_b & R_a'\vdash R_b'}}
+% & $Rules$ &=& $a[\Regex_{\downarrow 0}\{q_\hole\mapsto qd_a\}]\to q_a[Prod_{\downarrow 0}.pos(q_\hole, \Regex_{\downarrow 0})]$ \\
+% &&& $a[\Regex_{\downarrow 0}\{q_\hole\mapsto \Regex_{\downarrow 1}\}]\to q_a[Prod_{\downarrow 0}.insert(Prod_{\downarrow 1},pos(q_\hole, \Regex_{\downarrow 0}))]$ \\
+% & $\Regex_{\uparrow}$ &=& $q_a$ \\
 % & $Prod_{\uparrow}$ &=& $0$ \\
 % \hline
 % \emph{Autre:}&&&\\
@@ -84,7 +84,7 @@
 % &&&\\
 % \infer{R_a^*\vdash R_b^*}{R_a\vdash R_b} &&& \\
 % &&&\\
-% \infer{a[R_a]^{*,\Box}._\Box R_a'\vdash b[R_b]^{*,\Box}._\Box R_b'}{R_a\vdash R_b & R_a'\vdash R_b'} &&& \\
+% \infer{a[R_a]^{*,\hole}._\hole R_a'\vdash b[R_b]^{*,\hole}._\hole R_b'}{R_a\vdash R_b & R_a'\vdash R_b'} &&& \\
 % &&&\\
 % \infer{R_a.(R_a'.R_a'')\vdash R_b}{R_a'.(R_a''.R_a)\vdash R_b} &&& \\
 % \infer{R_a.R_a'\vdash R_b}{R_a'.R_a \vdash R_b}&&&\\
@@ -130,17 +130,17 @@
 
 
 
-% \subsubsection{$c_1[c_2.c_3^{*}.c_4] \vdash d_1[d_2.d_3[d_5.\Box]^{*,\Box}._{\Box}d_4]$}
+% \subsubsection{$c_1[c_2.c_3^{*}.c_4] \vdash d_1[d_2.d_3[d_5.\hole]^{*,\hole}._{\hole}d_4]$}
 
 % \begin{inferenv}
-%   \ttinfer{ {c_1[qc_2.qc_3^{*}.qc_4]\to qc_1[d_1[v_1.fold( d_3[0.v_\Box], v_5,v_3)]} \\ qc_1\\ 0}{c_1[c_2.c_3^{*}.c_4] \vdash d_1[d_2.d_3[d_5.\Box]^{*,\Box}._{\Box}d_4]}{
+%   \ttinfer{ {c_1[qc_2.qc_3^{*}.qc_4]\to qc_1[d_1[v_1.fold( d_3[0.v_\hole], v_5,v_3)]} \\ qc_1\\ 0}{c_1[c_2.c_3^{*}.c_4] \vdash d_1[d_2.d_3[d_5.\hole]^{*,\hole}._{\hole}d_4]}{
 %     \infer{c_1\vdash d_1}{}&
-%     \ttinfer{ \emptyset \\ qc_2.qc_3^{*}.qc_4 \\ {v_1.fold( d_3[0.v_\Box], v_5,v_3)}}{c_2.c_3^{*}.c_4 \vdash d_2.d_3[d_5.\Box]^{*,\Box}._{\Box}d_4}{
+%     \ttinfer{ \emptyset \\ qc_2.qc_3^{*}.qc_4 \\ {v_1.fold( d_3[0.v_\hole], v_5,v_3)}}{c_2.c_3^{*}.c_4 \vdash d_2.d_3[d_5.\hole]^{*,\hole}._{\hole}d_4}{
 %       \ttinfer{ {c_2[O]\to qc_2[d_2[0]]} \\ qc_2 \\ 0 }{c_2\vdash d_2}{}&
-%       \ttinfer{  \emptyset \\qc_3^{*}.qc_4 \\ {fold( d_3[0.v_\Box], v_3,v_1)}}{c_3^{*}.c_4 \vdash d_3[d_5.\Box]^{*,\Box}._{\Box}d_4}{
-%         \ttinfer{  \emptyset \\ qc_3^{*} \\ {fold(d_3[0.v_\Box], \Box,0)}}{c_3^{*} \vdash d_3[d_5.\Box]^{*,\Box}}{
-%           \ttinfer{ \emptyset \\ qc_3 \\ {d_3[0.v_\Box]} }{c_3 \vdash d_3[d_5.\Box]}{
-%             \ttinfer{ \emptyset \\ qc_3 \\ 0.v_\Box }{c_3 \vdash d_5.\Box}{
+%       \ttinfer{  \emptyset \\qc_3^{*}.qc_4 \\ {fold( d_3[0.v_\hole], v_3,v_1)}}{c_3^{*}.c_4 \vdash d_3[d_5.\hole]^{*,\hole}._{\hole}d_4}{
+%         \ttinfer{  \emptyset \\ qc_3^{*} \\ {fold(d_3[0.v_\hole], \hole,0)}}{c_3^{*} \vdash d_3[d_5.\hole]^{*,\hole}}{
+%           \ttinfer{ \emptyset \\ qc_3 \\ {d_3[0.v_\hole]} }{c_3 \vdash d_3[d_5.\hole]}{
+%             \ttinfer{ \emptyset \\ qc_3 \\ 0.v_\hole }{c_3 \vdash d_5.\hole}{
 %               \ttinfer{ {c_3[O]\to qc_3[d_5[0]]} \\ qc_3 \\ 0 }{c_3 \vdash d_5}{} \bigskip 
 %             } \bigskip
 %           } \bigskip
@@ -151,14 +151,14 @@
 %   }
 % \end{inferenv}
 
-% \subsubsection{$d_1[d_2.d_3[d_5.\Box]^{*,\Box}._{\Box}d_4] \vdash  c_1[c_2.c_3^{*}.c_4]$}
+% \subsubsection{$d_1[d_2.d_3[d_5.\hole]^{*,\hole}._{\hole}d_4] \vdash  c_1[c_2.c_3^{*}.c_4]$}
 % \begin{inferenv}
-%   \ttinfer{{d_1[qd_2.qd_3]\to qd_1[c_1[00.10]]}\\ qd_1\\ 0}{d_1[d_2.d_3[d_5.\Box]^{*,\Box}._{\Box}d_4] \vdash c_1[c_2.c_3^{*}.c_4]}{
+%   \ttinfer{{d_1[qd_2.qd_3]\to qd_1[c_1[00.10]]}\\ qd_1\\ 0}{d_1[d_2.d_3[d_5.\hole]^{*,\hole}._{\hole}d_4] \vdash c_1[c_2.c_3^{*}.c_4]}{
 %     \infer{d_1\vdash c_1}{\emptyset} &
-%     \ttinfer{\emptyset\\qd_2.qd_3\\00.10}{d_2.d_3[d_5.\Box]^{*,\Box}._{\Box}d_4 \vdash c_2.c_3^{*}.c_4}{
+%     \ttinfer{\emptyset\\qd_2.qd_3\\00.10}{d_2.d_3[d_5.\hole]^{*,\hole}._{\hole}d_4 \vdash c_2.c_3^{*}.c_4}{
 %       \ttinfer{{d_2[O]\to qd_2[c_2[0]]}\\ qd_2 \\0}{d_2\vdash c_2}{} &
-%       \ttinfer{{d_3[qd_5.qd_4]\to qd_3[00.10]} \\ {d_3[qd_5.qd_3]\to qd_3[00.10]}\\qd_3\\ 0}{d_3[d_5.\Box]^{*,\Box}._{\Box}d_4 \vdash c_3^{*}.c_4}{
-%         \ttinfer{\emptyset \\ qd_5.q_\Box \\ v_1}{d_5.\Box\vdash c_3} {
+%       \ttinfer{{d_3[qd_5.qd_4]\to qd_3[00.10]} \\ {d_3[qd_5.qd_3]\to qd_3[00.10]}\\qd_3\\ 0}{d_3[d_5.\hole]^{*,\hole}._{\hole}d_4 \vdash c_3^{*}.c_4}{
+%         \ttinfer{\emptyset \\ qd_5.q_\hole \\ v_1}{d_5.\hole\vdash c_3} {
 %           \ttinfer{{d_5[O]\to qd_5[c_3[0]]} \\ qd_5 \\ 0}{d_5\vdash c_3} {} \bigskip
 %         } &
 %         \ttinfer{{d_4[O]\to qd_4[c_4[0]]}\\ qd_4 \\ 0}{d_4\vdash c_4}{} \bigskip
@@ -167,15 +167,15 @@
 %   }
 % \end{inferenv}
 
-% \subsubsection{$c[(c_1.c_2)^{*}.c_3]\vdash (d[d_1.d_2.\Box])^{*,\Box}._{\Box}d_3$}
+% \subsubsection{$c[(c_1.c_2)^{*}.c_3]\vdash (d[d_1.d_2.\hole])^{*,\hole}._{\hole}d_3$}
 % \begin{inferenv}
-%   \ttinfer{{c[(qc_1.qc_2)^{*}.qc_3]\to qc[fold(d[00.10.v_\Box], v_5, v_1)]}\\ qc \\ 0}{c[(c_1.c_2)^{*}.c_3]\vdash (d[d_1.d_2.\Box])^{*,\Box}._{\Box}d_3}{
-%     \ttinfer{\emptyset\\ (qc_1.qc_2)^{*}.qc_3\\ {fold(d[00.10.v_\Box], v_5, v_1)}}{(c_1.c_2)^{*}.c_3\vdash(d[d_1.d_2.\Box])^{*,\Box}._{\Box}d_3}{
-%       \ttinfer{\emptyset\\(qc_1.qc_2)^{*}\\{fold(d[00.10.v_\Box], \Box, 0)}}{(c_1.c_2)^{*}\vdash(d[d_1.d_2])^{*,\Box}}{
-%         \ttinfer{\emptyset\\qc_1.qc_2\\{d[00.10.v_\Box]}}{c_1.c_2\vdash d[d_1.d_2.\Box]}{
-%           \ttinfer{\emptyset\\qc_1.qc_2\\00.10.v_\Box}{c_1.c_2\vdash d_1.d_2.\Box}{
+%   \ttinfer{{c[(qc_1.qc_2)^{*}.qc_3]\to qc[fold(d[00.10.v_\hole], v_5, v_1)]}\\ qc \\ 0}{c[(c_1.c_2)^{*}.c_3]\vdash (d[d_1.d_2.\hole])^{*,\hole}._{\hole}d_3}{
+%     \ttinfer{\emptyset\\ (qc_1.qc_2)^{*}.qc_3\\ {fold(d[00.10.v_\hole], v_5, v_1)}}{(c_1.c_2)^{*}.c_3\vdash(d[d_1.d_2.\hole])^{*,\hole}._{\hole}d_3}{
+%       \ttinfer{\emptyset\\(qc_1.qc_2)^{*}\\{fold(d[00.10.v_\hole], \hole, 0)}}{(c_1.c_2)^{*}\vdash(d[d_1.d_2])^{*,\hole}}{
+%         \ttinfer{\emptyset\\qc_1.qc_2\\{d[00.10.v_\hole]}}{c_1.c_2\vdash d[d_1.d_2.\hole]}{
+%           \ttinfer{\emptyset\\qc_1.qc_2\\00.10.v_\hole}{c_1.c_2\vdash d_1.d_2.\hole}{
 %             \ttinfer{{c_1[O]\to qc_1[d_1[0]]}\\qc_1\\0}{c_1\vdash d_1}{}&
-%             \ttinfer{\emptyset\\qc_2\\0.v_\Box}{c_2\vdash d_2.\Box}{
+%             \ttinfer{\emptyset\\qc_2\\0.v_\hole}{c_2\vdash d_2.\hole}{
 %               \ttinfer{{c_2[O]\to qc_2[d_2[0]]}\\qc_2\\0}{c_2\vdash d_2}{} \bigskip
 %             } \bigskip
 %           } \bigskip

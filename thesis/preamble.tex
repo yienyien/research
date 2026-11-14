@@ -9,7 +9,6 @@
 %==================== Mathematics ====================
 \usepackage{amsmath}
 \usepackage{amssymb}
-\usepackage{proof}
 
 %==================== Figures, tables, floats ====================
 \usepackage{graphicx}
@@ -137,11 +136,9 @@
 \newcommand{\temph}[1]{\textbf{\underline{#1}}}
 \newcommand{\proc}[1]{\footnotesize \mbox{#1} \normalsize}
 
-% Formal notation (moved to common/notation.sty later).
-\DeclareMathOperator*{\argmin}{argmin}
-\DeclareMathOperator*{\argmax}{argmax}
-\newcommand{\tvar}[1]{{\footnotesize \{#1\}}}
-\newcommand{\ttinfer}[3]{\infer[{\scriptsize\left[\begin{array}{lll} #1 \end{array}\right.}]{#2}{#3}}
+% Shared formal notation (common/notation.sty).
+\usepackage{notation}
+% Layout of inference-rule blocks (presentation, so not in notation.sty).
 \newenvironment{inferenv}{\scriptsize\vskip 0.5cm\begin{center}\begin{math}}{\end{math}\end{center}\vskip 1cm\normalsize}
 
 %==================== Hyperlinks (load last) ====================
