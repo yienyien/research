@@ -1,0 +1,159 @@
+% Preamble of the thesis. The document class is set in thesis.tex.
+
+%==================== Language and fonts ====================
+\usepackage{fontspec}
+\usepackage[french]{babel}
+\usepackage{microtype}
+\usepackage{csquotes}
+
+%==================== Mathematics ====================
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{proof}
+
+%==================== Figures, tables, floats ====================
+\usepackage{graphicx}
+\graphicspath{{figures/}{build/figures/}}
+\usepackage{xcolor}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{rotating}
+\usepackage{pdflscape}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\input{figures/plots/styles}
+
+% Float placement (see p. 105 of "TeX Unbound").
+\renewcommand{\topfraction}{.95}
+
+%==================== Trees ====================
+\usepackage{qtree}
+% qtree and babel-french both use "!": make it a plain character in trees.
+\newcommand\qtreeinithook{\catcode`!=12\relax}
+
+%==================== Algorithms ====================
+\usepackage[chapter]{algorithm}
+\usepackage{algpseudocodex}
+\floatname{algorithm}{Algorithme}
+\renewcommand{\listalgorithmname}{Liste des algorithmes}
+\algrenewcommand\algorithmicif{\textbf{si}}
+\algrenewcommand\algorithmicthen{\textbf{alors}}
+\algrenewcommand\algorithmicelse{\textbf{sinon}}
+\algrenewcommand\algorithmicfor{\textbf{pour}}
+\algrenewcommand\algorithmicwhile{\textbf{tant que}}
+\algrenewcommand\algorithmicdo{\textbf{faire}}
+\algrenewcommand\algorithmicrepeat{\textbf{répéter}}
+\algrenewcommand\algorithmicuntil{\textbf{jusqu'à}}
+\algrenewcommand\algorithmicprocedure{\textbf{procédure}}
+\algrenewcommand\algorithmicfunction{\textbf{fonction}}
+\algrenewcommand\algorithmicreturn{\textbf{retourner}}
+\algrenewcommand\algorithmicend{\textbf{fin}}
+
+%==================== Code listings ====================
+\usepackage{listings}
+\definecolor{darkGreen}{rgb}{0.20,0.50,0.15}
+\renewcommand{\lstlistlistingname}{Extraits de programmes}
+\renewcommand{\lstlistingname}{Code}
+\lstset{
+  basicstyle=\scriptsize,
+  numbers=left,
+  numberstyle=\tiny,
+  stepnumber=4,
+  firstnumber=1,
+  numbersep=5pt,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  frame=trBL,
+  frameround=fttt,
+  framexleftmargin=13pt,
+  xleftmargin=13pt,
+  tabsize=2,
+  captionpos=b,
+  breaklines=true,
+  breakatwhitespace=false,
+  escapeinside={\%*}{*)},
+  mathescape=false,
+  commentstyle=\color{darkGreen},
+}
+\lstdefinelanguage{SAWSDL}[]{XML}{morekeywords={sawsdl:modelReference}}
+\lstdefinelanguage{WSDL}[]{XML}{
+  morekeywords={wsdl:definitions, wsdl:import, wsdl:types,
+    wsdl:message, wsdl:part, wsdl:portType, wsdl:operation,
+    wsdl:input, wsdl:output, wsdl:binding, wsdl:service, wsdl:port}}
+\lstdefinelanguage{XSD}[]{XML}{
+  morekeywords={xsd:schema, xsd:element, xsd:complexType,
+    xsd:sequence, xsd:all, xsd:attribute}}
+\lstdefinelanguage{BPEL}[]{XML}{
+  morekeywords={bpel:process, bpel:partnerLinks, bpel:variables,
+    bpel:flow, bpel:links, bpel:link, bpel:receive, bpel:reply, bpel:source,
+    bpel:target, bpel:sequence, bpel:assign, bpel:copy, bpel:invoke,
+    bpel:partnerLink, bpel:variable, bpel:import, bpel:from, bpel:to}}
+
+%==================== Chapter openings and mini tables of contents ====================
+\usepackage{lettrine}
+\usepackage[french]{minitoc}
+
+%==================== Bibliography ====================
+\usepackage[backend=biber, style=alphabetic, backref=true]{biblatex}
+\addbibresource{references.bib}
+
+%==================== Theorems ====================
+\newtheorem{ex}{Exemple}
+\newtheorem{theorem}{Théorème}
+\newtheorem{definition}{Définition}
+\newtheorem{lemme}{Lemme}
+
+%==================== Thesis-specific commands ====================
+% Attribute-grammar rule tables (chapter "model").
+\newenvironment{grule}[1]{%
+  \lstset{frame=none, language=XSLT, numbers=none, mathescape=true}%
+  \begin{tabular*}{0.95\linewidth}{@{\extracolsep{\fill}} | l c |}
+  \hline
+  {\textbf{#1}}\hspace{5mm}  (N.rule.type==#1)& \\
+  \hline
+}{%
+  & \\
+  \hline
+  \end{tabular*}
+  \lstset{frame=trBL, numbers=left, mathescape=false}%
+}
+\newcommand{\sselect}[1]{$\uparrow$Select:=#1 & \\}
+\newcommand{\smode}[1]{$\uparrow$Mode:=#1 & \\}
+\newcommand{\hsrcs}[1]{$\forall C\in N.childs,$ C.$\downarrow$Srcs:= #1 &\\}
+\newcommand{\template}{\hline}
+
+% Typing shortcuts for "œ" words followed by a space (kept from the 2009 sources).
+\newcommand{\coeur}{c\oe{}ur }
+\newcommand{\oeuvre}{\oe{}uvre }
+\newcommand{\noeuvre}{\oe{}uvre}
+\newcommand{\noeud}{n\oe{}ud }
+\newcommand{\nnoeud}{n\oe{}ud}
+\newcommand{\noeuds}{n\oe{}uds }
+\newcommand{\nnoeuds}{n\oe{}uds}
+
+\newcommand{\ochap}[2]{\lettrine{#1}{#2}}
+\newcommand{\code}[1]{\ensuremath{\mathtt{#1}}}
+\newcommand{\temph}[1]{\textbf{\underline{#1}}}
+\newcommand{\proc}[1]{\footnotesize \mbox{#1} \normalsize}
+
+% Formal notation (moved to common/notation.sty later).
+\DeclareMathOperator*{\argmin}{argmin}
+\DeclareMathOperator*{\argmax}{argmax}
+\newcommand{\tvar}[1]{{\footnotesize \{#1\}}}
+\newcommand{\ttinfer}[3]{\infer[{\scriptsize\left[\begin{array}{lll} #1 \end{array}\right.}]{#2}{#3}}
+\newenvironment{inferenv}{\scriptsize\vskip 0.5cm\begin{center}\begin{math}}{\end{math}\end{center}\vskip 1cm\normalsize}
+
+%==================== Hyperlinks (load last) ====================
+\usepackage{hyperref}
+\hypersetup{
+  colorlinks=true,
+  breaklinks=true,
+  urlcolor=blue,
+  citecolor=red,
+  linkcolor=blue,
+  bookmarksopen=true,
+  pdftitle={Thèse Aurélien Moreau},
+  pdfauthor={Aurélien Moreau},
+  pdfsubject={Thèse},
+}

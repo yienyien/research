@@ -645,7 +645,7 @@ place-service disponibles, c'est-à-dire aux
 associations $a\in A$ vérifiant $\forall p\in P, a(p)\in S_p$.
 
 \subsubsection{L'algorithme}
-L'algorithme d'optimisation locale présenté en figure~\ref{alg:local}
+L'algorithme d'optimisation locale (algorithme~\ref{alg:local})
 prend en argument le graphe de dépendance $G$ une place $p$ à
 optimiser et l'association courante $a$. Il retourne une mise à jour
 de l'association $a$ en choisissant le meilleur service $s_{min}$ pour $p$
@@ -655,27 +655,29 @@ dépendances entrantes (ligne~4 et 5) et sortantes
 (ligne~6 et 7). Il choisit alors le service qui minimise le coût total
 (ligne~9).
 
-\begin{figure}[h]
-  \begin{algorithm}{Local}{G, p, a}
-    v_{min} \= \infty \\
-    \begin{FOR}{s \in S_p} 
-      v\= 0\\
-      \begin{FOR}{ (\{p_1, \ldots p_n\}, p) \in D}
-        v\= v + c\left(\{a(p_1), \ldots a(p_n)\}, s\right)
-      \end{FOR}\\
-      \begin{FOR}{ (\{p_1, \ldots p, \ldots p_n\}, p_{n+1}) \in D}
-        v\= v + c\left(\{a(p_1), \ldots s, \ldots a(p_n)\}, a(p_{n+1})\right)
-      \end{FOR}\\      
-      \begin{IF}{v \leq v_{min}}
-        (v_{min},s_{min})\= (v, s)\\
-      \end{IF}
-    \end{FOR}\\
-    a\= a \setminus \{p \mapsto a(p)\} \cup \{p \mapsto s_{min}\} \\
-    \RETURN a
-  \end{algorithm}
+\begin{algorithm}[h]
+  \begin{algorithmic}[1]
+    \Procedure{Local}{$G, p, a$}
+      \State $v_{min} \gets \infty$
+      \For{$s \in S_p$}
+        \State $v \gets 0$
+        \For{$(\{p_1, \ldots p_n\}, p) \in D$}
+          \State $v \gets v + c\left(\{a(p_1), \ldots a(p_n)\}, s\right)$
+        \EndFor
+        \For{$(\{p_1, \ldots p, \ldots p_n\}, p_{n+1}) \in D$}
+          \State $v \gets v + c\left(\{a(p_1), \ldots s, \ldots a(p_n)\}, a(p_{n+1})\right)$
+        \EndFor
+        \If{$v \leq v_{min}$}
+          \State $(v_{min},s_{min}) \gets (v, s)$
+        \EndIf
+      \EndFor
+      \State $a \gets a \setminus \{p \mapsto a(p)\} \cup \{p \mapsto s_{min}\}$
+      \State \Return $a$
+    \EndProcedure
+  \end{algorithmic}
   \caption{Algorithme d'optimisation locale.}
   \label{alg:local}
-\end{figure}
+\end{algorithm}
 
 \subsection{De bons résultats}
 L'ensemble des tests s'effectuent au travers d'un composant Java

@@ -126,7 +126,7 @@ de règles où au plus une règle génère un élément cible. Le score d'une
 couverture de règles est la somme des scores des règles. La valeur de
 la QdC est le score de la meilleur couverture de règles.
 
-La figure~\ref{algo:dataAdequacy} présente la procédure
+L'algorithme~\ref{algo:dataAdequacy} présente la procédure
 \proc{QUALITY\_OF\_COMPOSITION} permettant de calculer la QdC en
 cherchant la couverture de règle maximale. Pour cela elle fait appel
 à la méthode \proc{STRUCTURAL\_ANALYSIS} en ligne~1 pour récupérer ces
@@ -136,28 +136,31 @@ associé est
 de $0$. Le score final est normalisé en ligne~5 par le nombre
 d'éléments cible
 pour le ramener dans l'intervalle $[0,1]$.
-\begin{figure}[!h]
-\begin{algorithm}{QUALITY\_OF\_COMPOSITION}{srcSchemas, tgtSchema} 
-  maps\=\CALL{STRUCTURAL\_ANALYSIS}(srcSchemas, tgtSchema)\\
-  \begin{FOR}{tgtElement \in tgtSchema.elements}
-    map\=\CALL{BEST}(maps, tgtElement)\\
-    cumul\=cumul+(map\neq \emptyset)?map.score:0
-  \end{FOR}\\
-  \RETURN cumul/|tgtSchema.elements|
-\end{algorithm}
-\begin{algorithm}{BEST}{maps, tgtElement}
-  max \= 0 \\
-  \begin{FOR}{map \in maps}
-    \begin{IF}{((map.score > max) \& (tgt \in maps.tgts))}
-      best\=map
-    \end{IF}
-  \end{FOR}\\
-  \RETURN best
-\end{algorithm}
-\vskip -0.3cm
+\begin{algorithm}[!h]
+\begin{algorithmic}[1]
+  \Procedure{QUALITY\_OF\_COMPOSITION}{$srcSchemas, tgtSchema$}
+    \State $maps \gets \Call{STRUCTURAL\_ANALYSIS}{srcSchemas, tgtSchema}$
+    \For{$tgtElement \in tgtSchema.elements$}
+      \State $map \gets \Call{BEST}{maps, tgtElement}$
+      \State $cumul \gets cumul+(map\neq \emptyset)?map.score:0$
+    \EndFor
+    \State \Return $cumul/|tgtSchema.elements|$
+  \EndProcedure
+\end{algorithmic}
+\begin{algorithmic}[1]
+  \Procedure{BEST}{$maps, tgtElement$}
+    \State $max \gets 0$
+    \For{$map \in maps$}
+      \If{$((map.score > max) \& (tgt \in maps.tgts))$}
+        \State $best \gets map$
+      \EndIf
+    \EndFor
+    \State \Return $best$
+  \EndProcedure
+\end{algorithmic}
 \caption{Méthode de calcul de la QdC point à point.}
 \label{algo:dataAdequacy}
-\end{figure}
+\end{algorithm}
 
 Si $S$ est un ensemble des services disponibles, la qualité de
 composition point à point est modélisée  par une fonction
@@ -471,45 +474,51 @@ partielle actuelle. On élague l'arbre lorsqu'on trouve une association
 partielle dont le maximum n'est pas supérieur au max des bornes
 inférieures de toutes les solutions partielles déjà trouvées (ligne~6
 de \code{BB}).
-\begin{figure}
+\begin{algorithm}
 \begin{minipage}[t]{.5\textwidth}
-  \begin{algorithm}{BB}{HD=(P,D)}
-    queue\=[(P,\emptyset)]\\
-    (BIM, BSM)\=(0, |D|)\\
-    \begin{WHILE}{BIM\neq BSM}
-      (P',a')\=pop(queue)\\
-      (inf,sup)\=\CALL{BOUND}(a', HD)\\
-      \begin{IF}{sup\geq BIM}
-        BIM\=max(inf, BIM)\\
-        BSM\=min(sup, BSM)\\
-        \CALL{BRANCH}(P', a', queue)
-      \end{IF}
-    \end{WHILE}\\
-    (C_{max},a_{max})\=pop(queue)\\
-    \RETURN (sup(a_{max}),a_{max})
-  \end{algorithm}
+  \begin{algorithmic}[1]
+    \Procedure{BB}{$HD=(P,D)$}
+      \State $queue \gets [(P,\emptyset)]$
+      \State $(BIM, BSM) \gets (0, |D|)$
+      \While{$BIM\neq BSM$}
+        \State $(P',a') \gets pop(queue)$
+        \State $(inf,sup) \gets \Call{BOUND}{a', HD}$
+        \If{$sup\geq BIM$}
+          \State $BIM \gets max(inf, BIM)$
+          \State $BSM \gets min(sup, BSM)$
+          \State $\Call{BRANCH}{P', a', queue}$
+        \EndIf
+      \EndWhile
+      \State $(C_{max},a_{max}) \gets pop(queue)$
+      \State \Return $(sup(a_{max}),a_{max})$
+    \EndProcedure
+  \end{algorithmic}
 \end{minipage}
 \begin{minipage}[t]{.5\textwidth}
-  \begin{algorithm}{BRANCH}{P, a, queue}
-    \begin{IF}{P=\emptyset}
-      pushLast(queue, (P,a))\\
-      \RETURN
-    \end{IF}\\
-    p\=\text{prendre un élément de}P\\
-    P'\= P \setminus \{p\}\\
-    \begin{FOR}{s \in S_p}
-      a'\= (a \cup\{p \mapsto s\})\\
-      pushLast(queue, (P',a'))
-    \end{FOR}
-  \end{algorithm}
+  \begin{algorithmic}[1]
+    \Procedure{BRANCH}{$P, a, queue$}
+      \If{$P=\emptyset$}
+        \State $pushLast(queue, (P,a))$
+        \State \Return
+      \EndIf
+      \State $p \gets \text{prendre un élément de }P$
+      \State $P' \gets P \setminus \{p\}$
+      \For{$s \in S_p$}
+        \State $a' \gets (a \cup\{p \mapsto s\})$
+        \State $pushLast(queue, (P',a'))$
+      \EndFor
+    \EndProcedure
+  \end{algorithmic}
 
-  \begin{algorithm}{BOUND}{a, HD}
-    \RETURN (inf(a, HD), sup(a, HD))
-  \end{algorithm}
+  \begin{algorithmic}[1]
+    \Procedure{BOUND}{$a, HD$}
+      \State \Return $(inf(a, HD), sup(a, HD))$
+    \EndProcedure
+  \end{algorithmic}
 \end{minipage}
   \caption{Branch And Bound d'origine.}
   \label{alg:bbOrg}
-\end{figure}
+\end{algorithm}
 
 La complexité en pire cas reste inchangée mais en pratique nous
 verrons que cet algorithme permet déjà de traiter des problèmes plus
@@ -718,46 +727,51 @@ $(P,P_{t},D_{t},C)$ où:
 \end{description}
 Ainsi une place $p$ est critique si et seulement si $|C(p)|>1$, par extension
 l'ensemble des places de l'hypergraphe de travail $C(p)$
-sont dites critiques également.  L'algorithme présenté dans la
-figure~\ref{alg:critAlg} construit l'hyperarbre de travail
+sont dites critiques également.  L'algorithme~\ref{alg:critAlg}
+ construit l'hyperarbre de travail
 $(P,P_{t},D_{t},C)$ à partir de l'hypergraphe de dépendances $HG$.
-\begin{figure}
+\begin{algorithm}
 \begin{minipage}[t]{0.4\textwidth}
-  \begin{algorithm}{CRITIQUE}{HG}
-    \begin{FOR}{p\in P}
-      couleur[p]\=BLANC\\
-      C(p)=\emptyset
-    \end{FOR}\\
-    P_{t}\=\emptyset\\
-    D_{t}\=\emptyset\\
-    \CALL{VISITER}(\hat{p})\\
-    \RETURN (P_{t},D_{t},C)
-  \end{algorithm}
+  \begin{algorithmic}[1]
+    \Procedure{CRITIQUE}{$HG$}
+      \For{$p\in P$}
+        \State $couleur[p] \gets BLANC$
+        \State $C(p)=\emptyset$
+      \EndFor
+      \State $P_{t} \gets \emptyset$
+      \State $D_{t} \gets \emptyset$
+      \State $\Call{VISITER}{\hat{p}}$
+      \State \Return $(P_{t},D_{t},C)$
+    \EndProcedure
+  \end{algorithmic}
 \end{minipage}
 \begin{minipage}[t]{0.6\textwidth}
-  \begin{algorithm}{VISITER}{p}
-    couleur[p]\=GRIS \\
-    \text{créer une nouvelle place }p'\\
-    C(p)\=C(p) \cup \{p'\}\\
-    P_{t}\=P_{t} \cup \{p'\}\\
-    \begin{FOR}{(\{p_1,\ldots p_n\},p) \in D}
-      \begin{FOR}{i=1\ldots n}
-        \begin{IF}{couleur[p_i]=BLANC}
-          d_i\= \CALL{VISITER}(p_i) \ELSE
-          d_i \= \text{créer une nouvelle place }p''\\
-          P_{t}\=P_{t} \cup \{p''\}\\
-          C[p_i]\=C[p_i] \cup \{p''\}
-        \end{IF}
-      \end{FOR}\\
-      D_{t}\=D_{t} \cup (\{d_1,\ldots d_n\}, p')
-    \end{FOR}\\
-    couleur[p]\=NOIR\\
-    \RETURN p'
-  \end{algorithm}
+  \begin{algorithmic}[1]
+    \Procedure{VISITER}{$p$}
+      \State $couleur[p] \gets GRIS$
+      \State $\text{créer une nouvelle place }p'$
+      \State $C(p) \gets C(p) \cup \{p'\}$
+      \State $P_{t} \gets P_{t} \cup \{p'\}$
+      \For{$(\{p_1,\ldots p_n\},p) \in D$}
+        \For{$i=1\ldots n$}
+          \If{$couleur[p_i]=BLANC$}
+            \State $d_i \gets \Call{VISITER}{p_i}$
+          \Else
+            \State $d_i \gets \text{créer une nouvelle place }p''$
+            \State $P_{t} \gets P_{t} \cup \{p''\}$
+            \State $C[p_i] \gets C[p_i] \cup \{p''\}$
+          \EndIf
+        \EndFor
+        \State $D_{t} \gets D_{t} \cup (\{d_1,\ldots d_n\}, p')$
+      \EndFor
+      \State $couleur[p] \gets NOIR$
+      \State \Return $p'$
+    \EndProcedure
+  \end{algorithmic}
 \end{minipage}
   \caption{Algorithme de création de l'hyperarbre de travail.}
   \label{alg:critAlg}
-\end{figure}
+\end{algorithm}
 
 \subsubsection{Optimisation sur l'hyperarbre de travail}
 
@@ -774,113 +788,103 @@ un algorithme de programmation dynamique se chargera du calcul des
 meilleures associations sur cette base.
 
 Pour cela l'algorithme de branch and bound précédemment présenté a été
-modifié~\ref{alg:bbAlg} pour ne traiter que les places critiques, ce nouvel algorithme
+modifié (algorithme~\ref{alg:bbAlg}) pour ne traiter que les places critiques, ce nouvel algorithme
 nommé \proc{BB\_DYN} prends en argument un hyperarbre de travail et
 calcul l'association optimale. Il fait appel à la fonction \proc{DYN}
 dans la procédure \proc{BOUND} pour calculer le reste de l'association
 et mettre à jour ainsi les bornes supérieures et inférieures. La procédure
-\proc{DYN} est décrite dans la figure~\ref{alg:dynall} et met en
+\proc{DYN} est décrite dans l'algorithme~\ref{alg:dynall} et met en
 \oeuvre les équations de programmation dynamique établies pour les
 hyperarbres.
-\begin{figure}
+\begin{algorithm}
   \begin{minipage}[b]{0.45\textwidth}
-  \begin{algorithm}{BB\_DYN}{HG_t}
-    queue\=[(C,\emptyset)]\\
-    (BIM, BSM)\=(0, |D_{t}|)\\
-    \begin{WHILE}{BIM\neq BSM}
-      (C',a')\=pop(queue)\\
-      (inf,sup)\=\CALL{BOUND}(C', a')\\
-      \begin{IF}{sup\geq BIM}
-        BIM\=max(inf, BIM)\\
-        BSM\=min(sup, BSM)\\
-        \CALL{BRANCH}(C', a', queue)
-      \end{IF}
-    \end{WHILE}\\
-    (C_{max},a_{max})\=pop(queue)\\
-    \RETURN (sup(a_{max}),a_{max})
-  \end{algorithm}
+  \begin{algorithmic}[1]
+    \Procedure{BB\_DYN}{$HG_t$}
+      \State $queue \gets [(C,\emptyset)]$
+      \State $(BIM, BSM) \gets (0, |D_{t}|)$
+      \While{$BIM\neq BSM$}
+        \State $(C',a') \gets pop(queue)$
+        \State $(inf,sup) \gets \Call{BOUND}{C', a'}$
+        \If{$sup\geq BIM$}
+          \State $BIM \gets max(inf, BIM)$
+          \State $BSM \gets min(sup, BSM)$
+          \State $\Call{BRANCH}{C', a', queue}$
+        \EndIf
+      \EndWhile
+      \State $(C_{max},a_{max}) \gets pop(queue)$
+      \State \Return $(sup(a_{max}),a_{max})$
+    \EndProcedure
+  \end{algorithmic}
 
-  \begin{algorithm}{BRANCH}{C, a, queue}
-    \begin{IF}{C=\emptyset}
-      pushLast(queue, (C,a))\\
-      \RETURN
-    \end{IF}\\
-    (p\mapsto c)\= \text{prendre un élément de }C\\
-    C'\= C \setminus \{c\}\\
-    \begin{FOR}{s \in S_p}
-      a'\= a \bigcup_{p'\in c}\{p'\mapsto s\}\\
-      pushLast(queue, (C',a'))
-    \end{FOR}
-  \end{algorithm}
+  \begin{algorithmic}[1]
+    \Procedure{BRANCH}{$C, a, queue$}
+      \If{$C=\emptyset$}
+        \State $pushLast(queue, (C,a))$
+        \State \Return
+      \EndIf
+      \State $(p\mapsto c) \gets \text{prendre un élément de }C$
+      \State $C' \gets C \setminus \{c\}$
+      \For{$s \in S_p$}
+        \State $a' \gets a \bigcup_{p'\in c}\{p'\mapsto s\}$
+        \State $pushLast(queue, (C',a'))$
+      \EndFor
+    \EndProcedure
+  \end{algorithmic}
 
-  \begin{algorithm}{BOUND}{C, a}
-    \begin{IF}{C=\emptyset}
-      v\=DYN(HG_t, a)\\
-      \RETURN (v,v)
-      \ELSE
-      \RETURN (inf(a), sup(a))
-    \end{IF}
-  \end{algorithm}
-
-% \begin{figure}
-%   \begin{algorithm}{OPTIMIZE}{HG_t ,C}
-%     \CALL{BRANCH}(HG_{t},\emptyset, C)
-%   \end{algorithm}
-%   \begin{algorithm}{BRANCH}{HG_{t}, a, C}
-%     \begin{IF}{\CALL{BOUND}(a)}
-%       \RETURN (MAX,\emptyset)
-%     \end{IF}\\
-%     \begin{IF}{C=\emptyset}
-%       \RETURN \CALL{VITERBI}(HG_t, a)
-%     \end{IF}\\
-%     \\
-%     (v_{min},a_{min})\=(MAX, \emptyset)\\
-%     (p\mapsto c)\= \text{prendre un élément de}C\\
-%     \begin{FOR}{s \in S_p}
-%       a'\= a \bigcup_{p\in c}\{p \mapsto s\}\\
-%       (v,a)\=\CALL{BRANCH}(a', C\setminus \{c\})\\
-%       (v_{min},a_{min})\= min\left((v,a), (v_{min},a_{min})\right)
-%     \end{FOR}\\
-%     \RETURN (v_{min},a_{min})
-%   \end{algorithm}
+  \begin{algorithmic}[1]
+    \Procedure{BOUND}{$C, a$}
+      \If{$C=\emptyset$}
+        \State $v \gets DYN(HG_t, a)$
+        \State \Return $(v,v)$
+      \Else
+        \State \Return $(inf(a), sup(a))$
+      \EndIf
+    \EndProcedure
+  \end{algorithmic}
   \caption{Association des places critiques par branch and bound.}
   \label{alg:bbAlg}
   \end{minipage}
   \hfill
   \begin{minipage}[b]{0.45\textwidth}
-  \begin{algorithm}{VITERBI}{HG_t, a}
-    \begin{FOR}{p \in P_t}
-      \begin{IF}{p \text{ est critique}}
-        S_p\=\{a(p)\} \ELSE S_p\=S_{C^{-1}(p)}
-      \end{IF}
-    \end{FOR}\\
-    \begin{FOR}{p\in P_t \text{dans l'ordre du trie topologique}}
-      \begin{FOR}{s\in S_p}
-        \CALL{ALPHA\_GAMMA}(HG_t, p, s)
-      \end{FOR}
-    \end{FOR}\\
-  \end{algorithm}
-  \begin{algorithm}{ALPHA\_GAMMA}{HG_t, p, s}
-    \gamma(p,s)=0\\
-    \alpha(p,s)=\emptyset\\
-    \begin{FOR}{(\{p_1,\ldots p_n\}, p) \in D_t}
-      v_{max}=0\\
-      a_{max}=\emptyset\\
-      \begin{FOR}{(s_1,\ldots s_n) \in S_{p_1}\times\ldots S_{p_n}}
-        v\=c\left(\{s_1,\ldots s_n\},s\right) + \sum_{i=1}^{n}\gamma(p_i,s_i)\\
-        \begin{IF}{v>v_{max}}
-          v_{max}\=v\\
-          a_{max}\= \bigcup_{i=1}^{n} \alpha(p_i,s_i)
-        \end{IF}
-      \end{FOR}\\
-      \gamma(p,s)\=\gamma(p,s)+v_{min}\\
-      \alpha(p,s)\=\alpha(p,s)\cup a_{min}
-    \end{FOR}
-  \end{algorithm}
+  \begin{algorithmic}[1]
+    \Procedure{VITERBI}{$HG_t, a$}
+      \For{$p \in P_t$}
+        \If{$p \text{ est critique}$}
+          \State $S_p \gets \{a(p)\}$
+        \Else
+          \State $S_p \gets S_{C^{-1}(p)}$
+        \EndIf
+      \EndFor
+      \For{$p\in P_t \text{ dans l'ordre du trie topologique}$}
+        \For{$s\in S_p$}
+          \State $\Call{ALPHA\_GAMMA}{HG_t, p, s}$
+        \EndFor
+      \EndFor
+    \EndProcedure
+  \end{algorithmic}
+  \begin{algorithmic}[1]
+    \Procedure{ALPHA\_GAMMA}{$HG_t, p, s$}
+      \State $\gamma(p,s)=0$
+      \State $\alpha(p,s)=\emptyset$
+      \For{$(\{p_1,\ldots p_n\}, p) \in D_t$}
+        \State $v_{max}=0$
+        \State $a_{max}=\emptyset$
+        \For{$(s_1,\ldots s_n) \in S_{p_1}\times\ldots S_{p_n}$}
+          \State $v \gets c\left(\{s_1,\ldots s_n\},s\right) + \sum_{i=1}^{n}\gamma(p_i,s_i)$
+          \If{$v>v_{max}$}
+            \State $v_{max} \gets v$
+            \State $a_{max} \gets \bigcup_{i=1}^{n} \alpha(p_i,s_i)$
+          \EndIf
+        \EndFor
+        \State $\gamma(p,s) \gets \gamma(p,s)+v_{min}$
+        \State $\alpha(p,s) \gets \alpha(p,s)\cup a_{min}$
+      \EndFor
+    \EndProcedure
+  \end{algorithmic}
   \caption{Association des places non critiques par programmation dynamique.}
-  \label{alg:dynall}    
+  \label{alg:dynall}
   \end{minipage}
-\end{figure}
+\end{algorithm}
 
 
 \subsubsection{Conclusion}
