@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Build documents: convert stale SVG/DOT figures to PDF, run latexmk, check the log.
+# Usage: scripts/build.sh [DOC.tex ...]   (no argument: every document)
+# A document is a .tex file in thesis/ or papers/<name>/ containing \documentclass.
+set -euo pipefail
+
+root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$root"
+
+discover() {
+  local f
+  for f in thesis/*.tex papers/*/*.tex; do
+    [[ -f "$f" ]] && grep -qE '^[[:space:]]*\\documentclass' "$f" && echo "$f"
+  done
+  return 0
+}
+
+# Convert figures/X.svg and figures/X.dot into build/figures/X.pdf when missing or stale.
+convert_figures() {
+  local dir="$1" src name out tmp log
+  mkdir -p "$dir/build/figures"
+  for src in "$dir"/figures/*.svg "$dir"/figures/*.dot; do
+    [[ -f "$src" ]] || continue
+    name="$(basename "${src%.*}")"
+    out="$dir/build/figures/$name.pdf"
+    [[ -f "$out" && "$out" -nt "$src" ]] && continue
+    tmp="$out.tmp.pdf"
+    echo "convert: $src"
+    if [[ "$src" == *.svg ]]; then
+      log="$(inkscape "$src" --export-area-drawing --export-type=pdf --export-filename="$tmp" 2>&1)" || { rm -f "$tmp"; echo "$log" >&2; echo "build: failed to convert $src" >&2; return 1; }
+    else
+      log="$(dot -Tpdf "$src" -o "$tmp" 2>&1)" || { rm -f "$tmp"; echo "$log" >&2; echo "build: failed to convert $src" >&2; return 1; }
+    fi
+    mv "$tmp" "$out"
+  done
+}
+
+build() {
+  local doc="$1" dir name
+  dir="$(dirname "$doc")"
+  name="$(basename "$doc" .tex)"
+  echo "==> $doc"
+  convert_figures "$dir"
+  latexmk -r "$root/.latexmkrc" -cd "$doc"
+  "$root/scripts/check-log.sh" "$dir/build/$name"
+}
+
+if [[ $# -gt 0 ]]; then
+  docs=("$@")
+else
+  docs=()
+  while IFS= read -r doc; do docs+=("$doc"); done < <(discover)
+fi
+[[ ${#docs[@]} -gt 0 ]] || { echo "build: no document found" >&2; exit 1; }
+
+for doc in "${docs[@]}"; do
+  build "$doc" || { echo "build: FAILED $doc" >&2; exit 1; }
+done
