@@ -31,7 +31,7 @@ convert_figures() {
     else
       log="$(dot -Tpdf "$src" -o "$tmp" 2>&1)" || { rm -f "$tmp"; echo "$log" >&2; echo "build: failed to convert $src" >&2; return 1; }
     fi
-    mv "$tmp" "$out"
+    mv "$tmp" "$out" || return 1
   done
 }
 
@@ -40,9 +40,12 @@ build() {
   dir="$(dirname "$doc")"
   name="$(basename "$doc" .tex)"
   echo "==> $doc"
-  convert_figures "$dir"
-  latexmk -r "$root/.latexmkrc" -cd "$doc"
-  "$root/scripts/check-log.sh" "$dir/build/$name"
+  # set -e does not apply inside a function called with ||, so check each step.
+  convert_figures "$dir" || return 1
+  # LaTeX cannot create directories: mirror the source tree in build/ for \include.
+  (cd "$dir" && find . -path ./build -prune -o -type d -print | sed 's#^\.#build#' | xargs mkdir -p) || return 1
+  latexmk -r "$root/.latexmkrc" -cd "$doc" || return 1
+  "$root/scripts/check-log.sh" "$dir/build/$name" || return 1
 }
 
 if [[ $# -gt 0 ]]; then
