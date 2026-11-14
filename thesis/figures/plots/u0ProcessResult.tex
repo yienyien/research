@@ -1,0 +1,11 @@
+% Ported from gnuplot u0ProcessResult.plot
+\begin{tikzpicture}
+  \begin{loglogaxis}[thesis timing, xlabel={longueur de la séquence en places}]
+    \addlegendimage{series exhaustive}\addlegendentry{Exhaustive}
+    \addlegendimage{series bb}\addlegendentry{BB}
+    \addlegendimage{series bbpd}\addlegendentry{BB+PD}
+    \addplot[series exhaustive, forget plot] table[x index=0, y index=1] {figures/data/u0ProcessResult.data};
+    \addplot[series bb, forget plot] table[x index=0, y index=2] {figures/data/u0ProcessResult.data};
+    \addplot[series bbpd, forget plot] table[x index=0, y index=3] {figures/data/u0ProcessResult.data};
+  \end{loglogaxis}
+\end{tikzpicture}

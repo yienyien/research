@@ -1,0 +1,24 @@
+% Shared pgfplots styles for the thesis charts (ported from gnuplot).
+% Each series has an explicit style and its legend is drawn with
+% \addlegendimage, so a series made only of NaN keeps its legend entry.
+\pgfplotsset{
+  thesis plot/.style={
+    width=\linewidth, height=0.6\linewidth,
+    grid=major, legend cell align=left,
+    unbounded coords=jump,
+    table/header=false, % data files have no header; a leading NaN row is data
+  },
+  thesis timing/.style={thesis plot, ylabel={temps (ms)}},
+  thesis scenario/.style={
+    thesis plot,
+    xlabel={services per activity}, ylabel={computation (\% nominal)},
+    xmin=0, xmax=11, ymin=1, ymax=100000,
+  },
+  series exhaustive/.style={red!80!black, thick, solid, mark=none},
+  series bb/.style={blue!80!black, thick, dashed, mark=none},
+  series bbpd/.style={green!45!black, thick, densely dotted, mark=none},
+  series optim/.style={series bbpd},
+  series global/.style={blue!80!black, only marks, mark=*},
+  series local/.style={red!80!black, only marks, mark=square*},
+  series nominal/.style={black, dashed, mark=none},
+}

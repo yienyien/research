@@ -1,0 +1,11 @@
+% Ported from gnuplot scenariFixing.plot
+\begin{tikzpicture}
+  \begin{semilogyaxis}[thesis scenario]
+    \addlegendimage{series global}\addlegendentry{Global}
+    \addlegendimage{series local}\addlegendentry{Local on GRP}
+    \addlegendimage{series nominal}\addlegendentry{Nominal}
+    \addplot[series global, forget plot] table[x index=0, y index=4] {figures/data/scenariFixing.data};
+    \addplot[series local, forget plot] table[x index=0, y index=6] {figures/data/scenariFixing.data};
+    \addplot[series nominal, forget plot, domain=0:11, samples=2] {100};
+  \end{semilogyaxis}
+\end{tikzpicture}

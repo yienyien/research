@@ -1,0 +1,11 @@
+% Ported from gnuplot scenariUbiquitous.plot
+\begin{tikzpicture}
+  \begin{semilogyaxis}[thesis scenario]
+    \addlegendimage{series global}\addlegendentry{Global}
+    \addlegendimage{series local}\addlegendentry{Local on UTS}
+    \addlegendimage{series nominal}\addlegendentry{Nominal}
+    \addplot[series global, forget plot] table[x index=0, y index=1] {figures/data/scenariUbiquitous.data};
+    \addplot[series local, forget plot] table[x index=0, y index=2] {figures/data/scenariUbiquitous.data};
+    \addplot[series nominal, forget plot, domain=0:11, samples=2] {100};
+  \end{semilogyaxis}
+\end{tikzpicture}
