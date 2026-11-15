@@ -33,7 +33,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install figure converters
+        # The image is Debian-based and pinned by digest; apt is pinned too, on a
+        # dated snapshot of the image's own suite, so packages do not drift.
+        env:
+          DEBIAN_SNAPSHOT: "20261101T000000Z"
         run: |
+          . /etc/os-release
+          rm -f /etc/apt/sources.list /etc/apt/sources.list.d/*
+          echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/${DEBIAN_SNAPSHOT}/ ${VERSION_CODENAME} main" \
+            > /etc/apt/sources.list.d/snapshot.list
           apt-get update
           apt-get install -y --no-install-recommends inkscape graphviz
       - name: Build
