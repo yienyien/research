@@ -1,6 +1,7 @@
-This license applies to the build tooling only: .latexmkrc, scripts/ and
-.github/. The thesis, papers and figures are licensed under CC BY 4.0 (see
-LICENSE).
+This license applies to the reusable tooling only: .latexmkrc, scripts/,
+.github/, common/notation.sty and papers/template/. Everything else (the
+thesis, the papers, their figures and common/references.bib) is licensed under
+CC BY 4.0 (see LICENSE).
 
 MIT License
 

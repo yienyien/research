@@ -1,5 +1,8 @@
 # research
 
+© 2009–2026 Aurélien Moreau — content under [CC BY 4.0](LICENSE), tooling
+under [MIT](LICENSE-MIT) (details [below](#license)).
+
 LaTeX sources of my PhD thesis and of the papers that build on it.
 
 - **Thesis** (in French): *Mise en œuvre automatique de processus métier dans le
@@ -10,8 +13,9 @@ LaTeX sources of my PhD thesis and of the papers that build on it.
   hedge transducers (thesis chapter 5). Each paper is written in French, then
   translated into English; both versions live side by side.
 
-PDFs are attached to the [releases](https://github.com/yienyien/research/releases)
-(`thesis-2009` is the thesis as defended).
+PDFs are attached to the [releases](https://github.com/yienyien/research/releases):
+the thesis as defended is in
+[`thesis-2009`](https://github.com/yienyien/research/releases/tag/thesis-2009).
 
 ## Layout
 
@@ -21,7 +25,8 @@ common/        shared by every document
   references.bib single bibliography
 thesis/        the thesis: thesis.tex, chapters/, appendices/, figures/
 papers/<name>/ one folder per paper: <name>-fr.tex, <name>-en.tex, figures/
-scripts/       build.sh (build documents), check-log.sh (fail on warnings)
+scripts/       build.sh (build documents), check-log.sh (fail on unresolved
+               references, citations, files or duplicate labels)
 ```
 
 Figures are kept as editable sources (`.svg`, `.dot`, `.png`, `.pdf`, and
@@ -65,9 +70,10 @@ Pushing a tag builds and publishes the PDFs of one document:
 
 © 2009–2026 Aurélien Moreau.
 
-- The thesis, the papers and their figures are licensed under
-  [CC BY 4.0](LICENSE), **except** four figures reproduced from other works,
-  which remain the property of their authors and are credited in their caption
-  ("d'après …"): `coma`, `lsd`, `xsltgen` and `controlflow_yawl`.
-- The build tooling (`.latexmkrc`, `scripts/`, `.github/`) is licensed under
-  the [MIT license](LICENSE-MIT).
+- [CC BY 4.0](LICENSE): the thesis, the papers, their figures and the
+  bibliography (`common/references.bib`), **except** four figures reproduced
+  from other works, which remain the property of their authors and are credited
+  in their caption ("d'après …"): `coma`, `lsd`, `xsltgen` and
+  `controlflow_yawl`.
+- [MIT](LICENSE-MIT): the reusable tooling — `.latexmkrc`, `scripts/`,
+  `.github/`, `common/notation.sty` and `papers/template/`.
