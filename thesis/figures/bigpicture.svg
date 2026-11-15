@@ -183,7 +183,7 @@
 <!-- Text -->
 <text xml:space="preserve" x="8730" y="8010" fill="#0000ff" font-family="Times" font-style="normal" font-weight="bold" font-size="200" text-anchor="start">BPEL</text>
 <!-- Text -->
-<text xml:space="preserve" x="9165" y="6180" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Gestion des données</text>
+<text xml:space="preserve" x="9165" y="6180" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Gestion des donnÃ©es</text>
 <!-- Text -->
 <text xml:space="preserve" x="6420" y="5010" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Gestion des participants</text>
 <!-- Text -->
@@ -209,7 +209,7 @@
 <!-- Text -->
 <text xml:space="preserve" x="7695" y="2520" fill="#d10000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">PPM</text>
 <!-- Text -->
-<text xml:space="preserve" x="8325" y="3105" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">Sélection</text>
+<text xml:space="preserve" x="8325" y="3105" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">SÃ©lection</text>
 <!-- Text -->
 <text xml:space="preserve" x="8325" y="3330" fill="#000000" font-family="Times" font-style="normal" font-weight="normal" font-size="200" text-anchor="start">[Moreau]</text>
 <!-- Ellipse -->

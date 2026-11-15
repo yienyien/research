@@ -28,6 +28,8 @@ convert_figures() {
     tmp="$out.tmp.pdf"
     echo "convert: $src"
     if [[ "$src" == *.svg ]]; then
+      # Inkscape silently replaces invalid bytes with U+FFFD: require UTF-8 sources.
+      iconv -f UTF-8 -t UTF-8 "$src" >/dev/null 2>&1 || { echo "build: $src is not valid UTF-8" >&2; return 1; }
       log="$(inkscape "$src" --export-area-drawing --export-type=pdf --export-filename="$tmp" 2>&1)" || { rm -f "$tmp"; echo "$log" >&2; echo "build: failed to convert $src" >&2; return 1; }
     else
       log="$(dot -Tpdf "$src" -o "$tmp" 2>&1)" || { rm -f "$tmp"; echo "$log" >&2; echo "build: failed to convert $src" >&2; return 1; }
