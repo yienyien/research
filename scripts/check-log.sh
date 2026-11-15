@@ -14,7 +14,7 @@ if [[ ! -f "$log" ]]; then
 fi
 
 status=0
-if grep -nE "(Reference|Citation) .* undefined|There were undefined (references|citations)|File .* not found" "$log"; then
+if grep -nE "(Reference|Citation) .* undefined|There were undefined (references|citations)|File .* not found|multiply defined" "$log"; then
   echo "check-log: unresolved references, citations or files in $log" >&2
   status=1
 fi
