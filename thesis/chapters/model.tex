@@ -75,11 +75,11 @@
 %\ochap{C}{e} chapitre rassemble une partie des travaux traitant du
 %flot de données dans les processus Web et les compositions de
 %services. 
-Comme nous avons déjà vu dans la section~\ref{sec:wsdef},
+Comme nous l'avons déjà vu dans la section~\ref{sec:wsdef},
 les services Web interagissent par l'échange de messages
 en XML. Notre approche consiste à utiliser des techniques d'appariement
 de schémas afin de générer les adaptateurs de données. Nous faisons
-l'hypothèse de n'avoir que les XML Schemas comme sources pour la
+l'hypothèse de n'avoir que les schémas XML comme sources pour la
 génération automatique de ces derniers. Ces schémas peuvent
 représenter des données de complexité variable allant de simples
 données plates, c'est-à-dire sans l'utilisation d'une arborescence,
@@ -95,7 +95,7 @@ selon différentes métriques de complexité et en les comparant aux
 schémas généraux trouvés sur l'ensemble du Web. Nous voyons que ces
 schémas XML sont adaptés
 à des mécanismes automatiques de génération d'adaptateurs car définissant des
-données XML contenant assez de structure pour être exploitable lors
+données XML contenant assez de structure pour être exploitables lors
 des appariements.
 La seconde section~\ref{sec:dataflow} propose une modélisation à deux
 niveaux du flot de données dans les processus métier : une partie
@@ -110,20 +110,20 @@ de travaux du domaine des bases de données en les projetant dans le monde des c
 de services. Nous voyons que cette approche est loin d'être
 satisfaisante mais reste utilisable pragmatiquement dans un cadre
 industriel bien délimité.
-Lors de la mise en \oeuvre du processus métier dans un domaine de SOA,
+Lors de la mise en \oeuvre du processus métier dans un domaine d'architecture orientée services (SOA),
 les transformations correspondant aux adaptateurs doivent être
-générées. Ces adaptateurs ont été identifiées par le modèle de flot de
+générées. Ces adaptateurs ont été identifiés par le modèle de flot de
 données de la partie haute. Au moment de la génération de traducteurs,
 la sélection des participants a déjà été effectuée et on dispose
 ainsi des schémas XML d'entrée et de sortie des transformations à
-générer. La solution étudié dans cette section utilise ces schémas XML
+générer. La solution étudiée dans cette section utilise ces schémas XML
 d'entrée et de sortie pour 1) trouver les appariements entre les
 éléments d'entrée et de sortie et 2) générer un document XSLT.
 
-\section{Etude empirique de XML Schemas dans les services Web}
+\section{Étude empirique de schémas XML dans les services Web}
 \label{sec:stat}
 Les services Web interagissent par l'échange de messages en XML. Dans la
-grande majorité des cas, ces messages sont décrits à l'aide de XML Schemas dans
+grande majorité des cas, ces messages sont décrits à l'aide de schémas XML dans
 le document d'interface WSDL. 
 Un des apports de cette thèse est la génération d'adaptateurs de
 données permettant d'intégrer les services Web.
@@ -132,21 +132,21 @@ d'arbres. Leur génération, conformément au cadre de travail défini
 dans l'introduction, ne doit s'appuyer que sur les schémas
 définissant les types des messages envoyés et reçus. Dans une approche
 pragmatique et heuristique, il est 
-important voire primordial d'étudier au préalable les schémas existant
+important voire primordial d'étudier au préalable les schémas existants
 actuellement dans les services Web pour valider les hypothèses
-restrictives des solutions-proposées.
+restrictives des solutions proposées.
 
-L'étude des schémas et plus particulièrement des XML Schemas peut se
+L'étude des schémas et plus particulièrement des schémas XML peut se
 faire sous bien des angles différents. Des travaux existent déjà mais
-sont peu nombreux sur l'étude de l'utilisation des XML Schemas. Nous
+sont peu nombreux sur l'étude de l'utilisation des schémas XML. Nous
 nous sommes fortement inspirés des travaux de Lammel, Kitsis et
 Remy~\cite{Xml05}
-pour établir notre démarche. Notre étude porte sur un ensemble de XML
-Schemas regroupés par nos soins suite à des recherches sur internet. 
+pour établir notre démarche. Notre étude porte sur un ensemble de
+schémas XML regroupés par nos soins suite à des recherches sur Internet.
 Son but est d'apporter un début de réponse à des
-questions telles que:
-<<Existe-t-il une différence entre les schémas utilisés dans les Web
-services d'aujourd'hui et ceux utilisés ailleurs dans d'autres domaines ?>>.
+questions telles que :
+\enquote{Existe-t-il une différence entre les schémas utilisés dans les
+  services Web d'aujourd'hui et ceux utilisés ailleurs dans d'autres domaines ?}.
 
 Par la première question nous cherchons à savoir s'ils sont plus gros ou
 plus petits, ou encore plus complexes ou plus simples. Nous validons
@@ -168,16 +168,16 @@ en étant de taille modérée limitant les problèmes de complexité.
 \begin{em}
 \textbf{Hypothèse 2 :} Les types XML utilisés par
 les messages des services Web définissent des noms reconnus par des
-thesaurus tel que WordNet.
+thésaurus tels que WordNet.
 \end{em}
 \end{minipage}
 \end{center}
-Dans un premier temps, l'information contenue dans un XML Schema sera
+Dans un premier temps, l'information contenue dans un schéma XML sera
 classée et étudiée. L'analyse précise de ces
 informations nous permettra d'orienter nos recherches. Il est rare de
 travailler directement sur le fichier brut définissant le schéma XML. Dans
-la grande majorité des cas, le XML Schema est modélisé dans un
-modèle pivot
+la grande majorité des cas, le schéma XML est modélisé dans un
+modèle pivot.
 Deux modèles sont présentés: l'un assez classique
 pour ce type d'étude et l'autre moins conventionnel.
 Un ensemble de mesures sur l'un et/ou l'autre de ces modèles
@@ -186,25 +186,25 @@ cadre de la thèse sera décrit et enfin les résultats majeurs
 confirmant notre hypothèse~1 sont présentés.
 
 
-\subsection{Les informations des XML Schemas}
+\subsection{Les informations des schémas XML}
 \label{sec:xmlschema}
-Un XML Schema contient beaucoup d'informations. Parmi elles, nous en
+Un schéma XML contient beaucoup d'informations. Parmi elles, nous en
 différencions quatre sortes.
 L'information structurelle définit la structure des arbres
-contraints par le XML Schema. On peut savoir par exemple qu'un
+contraints par le schéma XML. On peut savoir par exemple qu'un
 \noeud X a toujours $3$ enfants Y,Z,V.
 L'information de nom impose des noms de balises aux \noeuds des arbres.
-Les annotations permettent à l'auteur du XML Schema de
-rajouter des méta informations.
+Les annotations permettent à l'auteur du schéma XML de
+rajouter des métainformations.
 Enfin, les informations de construction permettent de créer les
 types XML. Pour une même contrainte de structure, plusieurs
 constructions sont possibles selon le style et les impératifs de
-l'auteur. Par exemple il peut décider de modulariser ses XML
-Schema en utilisant des \verb|include| ou \verb|import| ou
+l'auteur. Par exemple il peut décider de modulariser ses schémas
+XML en utilisant des \verb|include| ou \verb|import| ou
 réutiliser des types en procédant à de l'héritage.
 
 Actuellement, l'utilisation des informations provenant des annotations
-sort du cadre de cette thèse. En effet ces méta-données sont des
+sort du cadre de cette thèse. En effet ces métadonnées sont des
 morceaux de documentation écrits en langage naturel. Il est donc
 difficile d'en tirer des informations utilisables
 automatiquement. De plus elles ne sont pas obligatoirement
@@ -216,34 +216,34 @@ les solutions de génération d'adaptateurs présentées dans cette thèse
 s'appuieront plus largement sur les indications structurelles et les
 noms des balises.
 
-Un XML Schema est une collection de types XML. Ceux-ci peuvent être de
+Un schéma XML est une collection de types XML. Ceux-ci peuvent être de
 trois natures différentes: les types complexes
 \verb|complexType|, les types simples \verb|simpleType| et les éléments
 \verb|element|. Ces trois sortes de types peuvent être utilisés par
 un message de service Web. 
 
-\subsection{La représentation des XML Schemas}
-Comme il a été précisé, les XML Schemas sont rarement utilisés
+\subsection{La représentation des schémas XML}
+Comme il a été précisé, les schémas XML sont rarement utilisés
 directement. Il faut noter tout de même quelques mesures qui font
-abstraction de la nature des XML Schemas. Dans l'étude précédemment
+abstraction de la nature des schémas XML. Dans l'étude précédemment
 citée~\cite{Xml05} une série de mesures portent sur le fichier
-contenant le XML Schema, ou sur la sérialisation XML des XML Schemas.
+contenant le schéma XML, ou sur la sérialisation XML des schémas XML.
 
 Pour avoir des mesures directement liées à la nature des schémas il
 est pratique de plonger la forme XML textuelle dans un modèle plus
 pratique à manipuler. Le choix du modèle n'est pas anodin: certains
 pourront permettre des mesures que d'autres interdiront. 
 
-\subsubsection{Schemagraphe}
-Une des représentations usuelles est le schemagraphe. Elle se base sur
+\subsubsection{Schémagraphe}
+Une des représentations usuelles est le schémagraphe. Elle se base sur
 une vue du schéma sous la forme d'un graphe. Plusieurs définitions peuvent être utilisées
 pour construire les \nnoeuds. Visser~\cite{Visser2006} définit par
-exemple trois manières de construire un graphe à partir d'un XML
-Schema. Les travaux de Boukottaya~\cite{1096629} qui sont
+exemple trois manières de construire un graphe à partir d'un schéma
+XML. Les travaux de Boukottaya~\cite{1096629} qui sont
 adaptés au domaine dans la troisième section de ce chapitre, s'appuient
-également sur une vision graphe du XML Schema.
+également sur une vision graphe du schéma XML.
 
-\begin{lstlisting}[language=XSD, caption={Exemple de XML Schema.}, label=fig:xmlSchemaEx2]
+\begin{lstlisting}[language=XSD, caption={Exemple de XML Schema}, label=fig:xmlSchemaEx2]
 <xsd:schema targetNamespace="http://www.yienyien.net/process/ICIW09/grapher"
   xmlns:tns="http://www.yienyien.net/process/ICIW09/grapher"
   xmlns:xsd="http://www.w3.org/2001/XMLSchema"
@@ -268,28 +268,28 @@ adaptés au domaine dans la troisième section de ce chapitre, s'appuient
 </xsd:schema>
 \end{lstlisting}
 
-Les différentes parties d'un XML schema telles que les éléments, les
+Les différentes parties d'un schéma XML telles que les éléments, les
 types complexes ou simples, les groupes ou encore les attributs peuvent dépendre les unes des
-autres dans le sens ou la définition de l'une de ces entités peut
+autres dans le sens où la définition de l'une de ces entités peut
 faire référence à une autre. Lorsque cette dépendance existe, on dit
 que l'entité mentionnée est un successeur immédiat. La notion de
-schemagraphe repose sur cette relation de successeur immédiat où les
+schémagraphe repose sur cette relation de successeur immédiat où les
 \noeuds sont les différentes entités et les arêtes mentionnent un lien
 de succession. La figure~\ref{fig:graphRep1} présente le graphe tiré
-du schéma de la figure~\ref{fig:xmlSchemaEx2}. Ce genre de
-schemagraphe est nommé SG pour <<successor graph>>.
+du schéma du code~\ref{fig:xmlSchemaEx2}. Ce genre de
+schémagraphe est nommé SG pour \enquote{successor graph}.
 \begin{figure}
   \begin{centering}
   \includegraphics[width=1.\linewidth]{schemaGraph1}
-  \caption{Exemple de schemagraphe.}
+  \caption{Exemple de schémagraphe}
   \label{fig:graphRep1}
   \end{centering}
 \end{figure}
 
-D'autres définitions pour les schemagraphes sont possibles.
+D'autres définitions pour les schémagraphes sont possibles.
 Visser~\cite{Visser2006} s'appuie par exemple sur deux représentations
 supplémentaires sous forme de graphe. Ces deux autres modèles
-capturent plus la vision modulaire des XML Schemas et moins la notion
+capturent plus la vision modulaire des schémas XML et moins la notion
 de structures que nous cherchons à mesurer.
 
 % Le graphe ainsi obtenu peu être cyclique, un élement du schéma peut
@@ -311,7 +311,7 @@ de structures que nous cherchons à mesurer.
 
 \subsubsection{Grammaires d'arbres}
 Tandis que la représentation sous forme de graphe est classique dans
-l'étude des XML Schemas, nous pensons que cette modélisation ne
+l'étude des schémas XML, nous pensons que cette modélisation ne
 reflète pas l'ensemble des caractéristiques qui pourraient être
 extraites. Les schémas sont fondamentalement des grammaires
 d'arbres~\cite{1111631} définissant un langage d'arbres. Nous pensons
@@ -331,18 +331,18 @@ constituera les fils de ce \nnoeud.
   correspond aux non-terminaux de départ. L'ensemble fini $P$ est
   constitué de règles de production de la forme $X\to a r$ où $X\in N$
   est la partie gauche, $a r$ est la partie droite, $a\in \Sigma$ et
-  $r\subseteq N^*$ est un langage régulier sur les non terminaux qui peut être représenté par une expression régulière~\cite{517051}.
+  $r\subseteq N^*$ est un langage régulier sur les non-terminaux qui peut être représenté par une expression régulière~\cite{517051}.
 \end{definition}
 Actuellement quelques simplifications sont faites pour éviter des
-explosions combinatoires. Ainsi,
+explosions combinatoires. Ainsi :
 \begin{itemize}
-  \item le contenu de type \verb|all| est traité comme une séquence et
+  \item le contenu de type \verb|all| est traité comme une séquence ;
   \item une limite est fixée à la différence
     \verb|(maxOccurs-minOccurs)| au-delà de laquelle \verb|maxOccurs|
     est considéré infini (\verb|unbounded|).
 \end{itemize}
-La figure~\ref{fig:grammarRep} donne la grammaire d'arbres du XML
-Schema présenté en figure~\ref{fig:xmlSchemaEx2}.
+La figure~\ref{fig:grammarRep} donne la grammaire d'arbres du schéma
+XML présenté au code~\ref{fig:xmlSchemaEx2}.
 \begin{figure}
 \begin{eqnarray*}
   S &=& \{Start\} \\
@@ -361,7 +361,7 @@ Schema présenté en figure~\ref{fig:xmlSchemaEx2}.
   && AdditionalType \to additional (Pcdata) \\
   && Pcdata \to pcdata () \}
 \end{eqnarray*}
-\caption{Exemple de grammaire régulière d'arbres.}
+\caption{Exemple de grammaire régulière d'arbres}
 \label{fig:grammarRep}
 \end{figure}
 Cette représentation efface entièrement les informations de
@@ -370,34 +370,34 @@ les informations de structure et de noms.
 
 \subsection{Les métriques et la base d'étude}
 La base d'étude est constituée de $145$ projets récupérés sur Internet
-qui représentent approximativement $47$Mo de données XML. $37$ d'entre eux
-contiennent des services web.
+qui représentent approximativement $47$\,Mo de données XML. $37$ d'entre eux
+contiennent des services Web.
 De ces projets, $40\,000$ types globaux sont lisibles dont
-$4\,000$ sont référencés par un message de service web. L'annexe~\ref{sec:corpus}
+$4\,000$ sont référencés par un message de service Web. L'annexe~\ref{sec:corpus}
 donne la liste des schémas composant ce corpus. L'ensemble a
 été regroupé et est disponible à l'adresse
-suivante~\footnote{\url{http://www.yienyien.net/~yienyien/research}}.
+suivante\footnote{\url{http://www.yienyien.net/~yienyien/research}}.
 
 Il existe un certain nombre de métriques définies sur les
-XML Schemas. Les travaux de Visser~\cite{Visser2006} et de Lammel,
-Kitsis et Remy~\cite{Xml05} en présentent quelques unes. Une grande
+schémas XML. Les travaux de Visser~\cite{Visser2006} et de Lammel,
+Kitsis et Remy~\cite{Xml05} en présentent quelques-unes. Une grande
 partie de celles-ci proviennent du domaine de la métrique
-logicielle. Mais grâce à la modélisation sous forme de grammaires il est possible aussi
+logicielle. Mais grâce à la modélisation sous forme de grammaires, il est possible aussi
 d'adapter les métriques provenant du monde des grammaires
 formelles~\cite{Power2004, Alves2005}. Il est aussi utile de
 s'intéresser aux métriques liées aux expressions régulières~\cite{Ehrenfeucht1974} pour
-mesurer les règles de production. Enfin les \noeuds du schemagraphe ou
+mesurer les règles de production. Enfin les \noeuds du schémagraphe ou
 les éléments de l'alphabet $\Sigma$, tous deux reprenant les balises
 XML des arbres du langage, sont dans la grande majorité des cas des
 mots ou des constructions sur des mots du langage naturel. Nous
-utilisons Wordnet~\cite{fellbaum1998wel} pour travailler sur ces
-mots. Plusieurs métriques~\cite{gwc2004proc106} existent se basant
+utilisons WordNet~\cite{fellbaum1998wel} pour travailler sur ces
+mots. Plusieurs métriques~\cite{gwc2004proc106} existent, se basant
 sur les informations de ce dictionnaire.
 \subsection{Les résultats}
 Nous présentons ici les mesures les plus significatives en détaillant
 les résultats sur le corpus et en donnant leur
 interprétation. Pour chaque expérience nous comparons la distribution
-des $4\,000$ types service Web à la distribution des
+des $4\,000$ types de service Web à la distribution des
 $40\,000-4\,000=36\,000$ autres.
 
 \subsubsection{La taille des grammaires}
@@ -410,14 +410,14 @@ pour tenter de diminuer cet impact.
 \begin{figure}
   \begin{centering}
   \includegraphics[width=1.\textwidth]{clearSizeBar}
-  \caption{Distribution de la taille.}
+  \caption{Distribution de la taille}
   \label{fig:measure:size}
   \end{centering}
 \end{figure}
 
 La figure~\ref{fig:measure:size} présente la distribution des types
 selon leur taille. Cette distribution confirme l'hypothèse que les
-types utilisés par des services Web sont ni trop gros ni trop
+types utilisés par des services Web ne sont ni trop gros ni trop
 petits. En effet près de $70\%$ de ces types ont une taille comprise
 entre $8$ et $50$. Alors que dans le cas général seulement $35\%$ des
 types sont représentés dans cette fourchette avec une plus forte
@@ -435,36 +435,35 @@ La MCC d'une procédure d'un programme est définie
 comme le nombre possible de chemins d'exécution non circulaires. Cette
 mesure est calculée la majeure partie du temps en comptant le
 nombre de contrôles d'embranchement comme les \verb|if| ou encore les
-\verb|while|. A noter qu'il y a toujours un chemin d'exécution, c'est
-à dire $MCC\geq 1$.
+\verb|while|. À noter qu'il y a toujours un chemin d'exécution, c'est-à-dire $MCC\geq 1$.
 
 En ce qui concerne les grammaires régulières d'arbres, l'équivalent de
 la MCC est un décompte des règles de production
-concurrente du type $X\to a r$ et $X\to a' r'$ et la complexité
+concurrentes du type $X\to a r$ et $X\to a' r'$ et la complexité
 cyclométrique provenant des expressions régulières~\cite{947869} des
 productions où un décompte des opérateurs d'alternative comme $?$ ou
 $*$ ou encore $|$ est également
 effectué.
-Elle approche la variabilité de la structure XML: plus cette mesure
-est grande plus les arbres XML acceptés pourront avoir des structures différentes.
+Elle approche la variabilité de la structure XML : plus cette mesure
+est grande, plus les arbres XML acceptés pourront avoir des structures différentes.
 \begin{figure}
   \begin{centering}
   \includegraphics[width=1.\textwidth]{clearMccBar}
-  \caption{Distribution de la mesure MCC.}
+  \caption{Distribution de la mesure MCC}
   \label{fig:measure:mcc}
   \end{centering}
 \end{figure}
 
 La figure~\ref{fig:measure:mcc} rapporte la répartition de cette
 mesure dans le corpus. Il semblerait que la grande majorité des types
-ont une très faible complexité cyclométrique. Ainsi plus de $30\%$ ont
+aient une très faible complexité cyclométrique. Ainsi plus de $30\%$ ont
 une MCC seulement de $1$. Ces grammaires définissent des
 langages singletons ne contenant qu'une seule structure d'arbre
 XML. Les résultats sont comparables pour les types des services Web
 avec une distribution plus élevée pour les complexités entre $2$ et $20$.
 Il y a
 donc peu de différences dans la distribution des deux corpus, même si
-nous voyons légèrement se dessiner le même scénario que précédemment à
+nous voyons légèrement se dessiner le même scénario que précédemment, à
 savoir un rassemblement dans la moyenne des types provenant de
 services Web.
 
@@ -478,7 +477,7 @@ d'arbres. Nous exposons par la suite les plus significatives d'entre elles.
 L'effort défini par Halstead est une mesure classique du monde du
 logiciel~\cite{807911} qui a été adaptée aux grammaires~\cite{Alves2005}. 
 Halstead définit deux métriques importantes dans le monde du logiciel. La première, la taille, a déjà été étudiée: elle correspond au volume. La
-seconde est l'effort. \`A l'origine l'effort capture la difficulté à
+seconde est l'effort. À l'origine l'effort capture la difficulté à
 comprendre un programme.
 Dans le cas d'une grammaire $G=(N,\Sigma,S,P)$ cette mesure est calculée par la formule
 suivante:
@@ -510,22 +509,22 @@ sur les grammaires extraites des types du corpus.
 \begin{figure}
   \begin{centering}
   \includegraphics[width=1.\textwidth]{clearHalBar}
-  \caption{Distribution de la mesure d'effort d'Halstead.}
+  \caption{Distribution de la mesure d'effort d'Halstead}
   \label{fig:measure:hal}
   \end{centering}
 \end{figure}
 
 La répartition dans les services de cette mesure d'effort confirme
 également l'hypothèse de départ. $80\%$ des types ont une mesure
-d'effort comprise entre et $300$ et $10\,000$ alors que seulement
+d'effort comprise entre $300$ et $10\,000$ alors que seulement
 $40\%$ des types se situent dans cette fourchette dans le cas
-général. Encore une fois les types utilisés par les Web services sont
+général. Encore une fois les types utilisés par les services Web sont
 moins dispersés autour de la moyenne.
 
 
 \subsubsection{La profondeur maximale}
 Cette mesure évalue la profondeur maximale des arbres acceptés
-par les grammaires. Dans les cas des grammaires récursives en
+par les grammaires. Dans le cas des grammaires récursives en
 profondeur une seule répétition est envisagée. Dans le cas
 par exemple de la grammaire de la figure~\ref{fig:grammarRep} la
 profondeur maximale est de $4$ avec le chemin d'un arbre reconnu
@@ -544,14 +543,14 @@ $4$ avec le chemin $a\to c\to f\to pcdata$.
   && E\to e (Pcdata) ,  F\to f (Pcdata) \\
   && Pcdata \to pcdata () \}
 \end{eqnarray*}
-\caption{Exemple de grammaire régulière d'arbres récursive en profondeur.}
+\caption{Exemple de grammaire régulière d'arbres récursive en profondeur}
 \label{fig:grammarRep2}
 \end{figure}
 
 \begin{figure}
   \begin{centering}
   \includegraphics[width=1.\textwidth]{clearMaxLevelBar}
-  \caption{Distribution de la profondeur max.}
+  \caption{Distribution de la profondeur maximale}
   \label{fig:measure:maxLevel}
   \end{centering}
 \end{figure}
@@ -561,12 +560,12 @@ profondeurs maximales sur le corpus. Encore une fois les types utilisés
 dans les services Web se différencient des autres par une profondeur en
 moyenne plus centrée entre $4$ et $10$ avec $80\%$ des types dans
 cette fourchette, tandis que seulement $50\%$ des types généraux sont de
-cette profondeur. Il est intéressant de noter qu'il y a très peu des types (moins de $10\%$) qui ont une profondeur maximale inférieure à
+cette profondeur. Il est intéressant de noter qu'il y a très peu de types (moins de $10\%$) qui ont une profondeur maximale inférieure à
 $4$. Nous pouvons donc compter en général sur une profondeur
 intéressante pour des calculs structuraux utilisant les contextes des
-\noeuds à savoir les \noeuds frères et les \noeuds parents.
+\noeuds, à savoir les \noeuds frères et les \noeuds parents.
 
-\subsubsection{Reconnaissance Linguistique}
+\subsubsection{Reconnaissance linguistique}
 Jusqu'à maintenant, les mesures présentées capturent des aspects
 structuraux des graphes ou des grammaires d'arbres. L'information
 linguistique contenue dans les noms des balises XML n'a pas encore
@@ -578,7 +577,7 @@ reconnaissance syntaxique du nom et ne porte pas sur son sens.
 \begin{figure}
   \begin{centering}
   \includegraphics[width=1.\textwidth]{clearSyntBar}
-  \caption{Répartition de la mesure de reconnaissance linguistique.}
+  \caption{Répartition de la mesure de reconnaissance linguistique}
   \label{fig:measure:syntactic}
   \end{centering}
 \end{figure}
@@ -591,10 +590,10 @@ les types ne sont pas définis que par des noms mais aussi par des
 compositions de noms, nous découpons ceux-ci suivant quelques
 heuristiques. Par exemple les majuscules permettent de délimiter des
 césures dans les noms: $PremierSecond$ sera découpé en $Premier$ et
-$Second$ et chacun de ces morceaux analysés par Wordnet. D'autres
-césures ont été définies par exemple autour du tiret <<->> ou du
-souligné <<\_>>. Il faut noter que le dictionnaire utilisé est un
-dictionnaire anglais et que par conséquence les XML Schemas écrits en
+$Second$ et chacun de ces morceaux analysé par WordNet. D'autres
+césures ont été définies par exemple autour du tiret \enquote{-} ou du
+souligné \enquote{\_}. Il faut noter que le dictionnaire utilisé est un
+dictionnaire anglais et que par conséquent les schémas XML écrits en
 d'autres langues ne sont pas très bien comptabilisés. Mais cette
 limitation est très minime car la très grande majorité des documents XML
 utilisent des noms de balises en anglais pour une diffusion aisée.
@@ -609,9 +608,9 @@ corpus selon la mesure de reconnaissance linguistique qui vient d'être
 présentée. Le taux de reconnaissance est élevé, que ce soit pour les
 types généraux ou pour les types utilisés par les services Web. Ces
 derniers utilisent des noms mieux reconnus par WordNet. En effet, plus
-de $70\%$ de ces types ont plus de $80\%$ de leur nom reconnus contre
+de $70\%$ de ces types ont plus de $80\%$ de leurs noms reconnus contre
 seulement $50\%$ pour les types généraux. Nous pouvons donc nous
-appuyer sur les noms définis par les XML Schemas pour les algorithmes
+appuyer sur les noms définis par les schémas XML pour les algorithmes
 de génération d'adaptateurs de données.
 
 \subsection{Validation des hypothèses}
@@ -621,7 +620,7 @@ hypothèse. Les données échangées par les services Web sont structurées
 sans pour autant être trop complexes.
 De plus, le taux de reconnaissance linguistique nous assure qu'un grand nombre
 des noms utilisés pour définir les balises et les types complexes
-des XML Schemas peut être reconnu par un thésaurus couramment utilisé
+des schémas XML peuvent être reconnus par un thésaurus couramment utilisé
 et facile d'accès comme WordNet.
 L'ensemble de ces résultats confirme que les types XML Schema utilisés
 pour les messages de services Web sont adaptés à l'utilisation de
@@ -678,13 +677,13 @@ intéressons au flot de données dans UTP comme exemple.
 \subsection{Modélisation classique}
 Une modélisation courante~\cite{lr1999workf,Sadiq1999} du flot de
 données dans les processus métier consiste à associer deux objets
-appelées conteneurs à chaque activité. Un conteneur reçoit les données
+appelés conteneurs à chaque activité. Un conteneur reçoit les données
 présentées en entrée et l'autre reçoit les données résultantes, comme
 le montre la figure~\ref{fig:ioContainer}. 
 \begin{figure}
   \begin{centering}
     \includegraphics[scale=.4]{ioContainer}
-  \caption{Conteneurs d'entrée et de sortie dans le modèle de flot de données.}
+  \caption{Conteneurs d'entrée et de sortie dans le modèle de flot de données}
   \label{fig:ioContainer}
   \end{centering}
 \end{figure}
@@ -697,7 +696,7 @@ figure~\ref{fig:ioMaps}.
 \begin{figure}
   \begin{centering}
     \includegraphics[scale=.4]{dataMaps}
-  \caption{Liens entre les conteneurs dans le modèle de flot de données.}
+  \caption{Liens entre les conteneurs dans le modèle de flot de données}
   \label{fig:ioMaps}
   \end{centering}
 \end{figure}
@@ -770,7 +769,7 @@ Data-Based Task Trigger  &$\bullet$ & $\circ$ &$\star$ & $\circ$ \\
 Data-Based Routin &$\bullet$ &$\bullet$ &$\bullet$ &$\bullet$
 \end{tabular}
 \end{center}
-\caption{Comparaison de différents langages selon des patrons de données.}
+\caption{Comparaison de différents langages selon des patrons de données}
 \label{fig:vanCompData}
 \end{figure}
 
@@ -796,7 +795,7 @@ raffinement du processus métier vers une composition de services.
 
 Le premier niveau du flot de données est inspiré de la modélisation
 faite par Leymann et Roller~\cite{lr1999workf}. Elle s'appuie sur la
-vision containers présentée dans la section précédente. Ce modèle est
+vision conteneurs présentée dans la section précédente. Ce modèle est
 enrichi par la possibilité de modéliser l'agrégation de données et par
 là même de distinguer ce cas de l'alternative de données.  Dans le
 modèle de base, le flot de données suivant:
@@ -825,7 +824,7 @@ de données est nécessaire. La réalisation de cet adaptateur de données
 dépend des types des parties sources et de la partie cible et se
 présente sous la forme d'une traduction de données. Au niveau
 modélisation métier du BPMN, ces types ne sont pas disponibles car ils
-dépendent des choix de services pour la mise en \oeuvre des
+dépendent de la sélection des services pour la mise en \oeuvre des
 activités. La logique de ces adaptateurs sera donc produite lors du
 processus de raffinement. Deux solutions sont proposées dans cette
 thèse: la première s'inspire des travaux de
@@ -908,13 +907,13 @@ d'adaptations afin d'intégrer les services Web sélectionnés.
 \begin{sidewaysfigure}
   \begin{centering}
     \includegraphics[width=1.\linewidth]{utpDataMaps}
-    \caption{Flot de données métier d'UTP.}
+    \caption{Flot de données métier d'UTP}
     \label{fig:dataflowUTP}
   \end{centering}
 
   \begin{centering}
     \includegraphics[width=1.\linewidth]{utpDataFlow}
-    \caption{Adaptateurs de données d'UTP.}
+    \caption{Adaptateurs de données d'UTP}
     \label{fig:adaptUTP}
   \end{centering}
 \end{sidewaysfigure}
@@ -941,27 +940,27 @@ types d'entrée et du type de sortie.
 Dans un premier temps, nous avons choisi
 d'adapter~\cite{moi1} au domaine l'approche de
 Boukottaya~\cite{1096629} pour effectuer ce travail.
-Ces travaux ont été choisis car ils fournissent une solution de bout-en-bout
-allant de l'analyse de rapprochement des XML Schemas à la
+Ces travaux ont été choisis car ils fournissent une solution de bout en bout
+allant de l'analyse de rapprochement des schémas XML à la
 génération de code XSLT. De plus le procédé est bien décrit dans la
 thèse~\cite{3108/THESES}.
 
 La solution se découpe en deux grandes étapes: l'appariement et la
 génération de XSLT. Ces deux étapes reposent sur un modèle de données
-permettant de capturer les XML Schemas. Ce modèle fait partie de la
-famille des schemagraphes. Nous le présentons dans la section suivante.
+permettant de capturer les schémas XML. Ce modèle fait partie de la
+famille des schémagraphes. Nous le présentons dans la section suivante.
 
 Nous étudions chaque étape sur un
-exemple où la source est le XML Schema~\ref{fig:xmlSchemaExSource} et
-la cible~\ref{fig:xmlSchemaExCible}.
+exemple où la source est le schéma XML du code~\ref{fig:xmlSchemaExSource} et
+la cible du code~\ref{fig:xmlSchemaExCible}.
 
 \noindent\begin{minipage}{1.\linewidth}
-\begin{lstlisting}[language=XSD,caption={Schema source pour la
-    génération d'adaptateur.}, label={fig:xmlSchemaExSource}]
+\begin{lstlisting}[language=XSD,caption={Schéma source pour la
+    génération d'adaptateur}, label={fig:xmlSchemaExSource}]
 <xsd:schema targetNamespace="http://www.yienyien.net/process/ICIW09/yellowPages"
-	xmlns:tns="http://www.yienyien.net/process/ICIW09/yellowPages"
-	xmlns:xsd="http://www.w3.org/2001/XMLSchema"
-	elementFormDefault="qualified">
+  xmlns:tns="http://www.yienyien.net/process/ICIW09/yellowPages"
+  xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+  elementFormDefault="qualified">
 
   <xsd:element name="address" type="tns:addressType"/>
 
@@ -977,8 +976,8 @@ la cible~\ref{fig:xmlSchemaExCible}.
 </xsd:schema>
 \end{lstlisting}
 
-\begin{lstlisting}[language=XSD,caption={Schema cible pour la
-    génération d'adaptateurs.}, label={fig:xmlSchemaExCible}]
+\begin{lstlisting}[language=XSD,caption={Schéma cible pour la
+    génération d'adaptateurs}, label={fig:xmlSchemaExCible}]
 <xsd:schema targetNamespace="http://www.yienyien.net/process/ICIW09/grapher"
   xmlns:tns="http://www.yienyien.net/process/ICIW09/grapher"
   xmlns:xsd="http://www.w3.org/2001/XMLSchema"
@@ -1007,55 +1006,55 @@ la cible~\ref{fig:xmlSchemaExCible}.
 \subsection{Le modèle de données}
 Comme cela a déjà été signalé, le modèle de données sur lequel s'appuient
 l'appariement puis la génération de XSLT fait partie de la famille des
-schemagraphes. C'est un graphe orienté annoté avec des ensembles de
+schémagraphes. C'est un graphe orienté annoté avec des ensembles de
 contraintes.
-\subsubsection{Les \noeuds du schemagraphe}
+\subsubsection{Les \noeuds du schémagraphe}
 Les \noeuds du graphe sont de deux catégories différentes: les \noeuds
 atomiques et les \noeuds complexes. Les \noeuds atomiques n'ont pas
 d'arêtes sortantes et sont donc les feuilles du graphe. Les
 \noeuds complexes sont les \noeuds internes. Chaque \noeud atomique ou bien
 fait référence à un contenu simple provenant des types de données de
-base tels que \code{string}, \code{integer}, \code{date}, etc; ou bien
+base tels que \code{string}, \code{integer}, \code{date}, etc.; ou bien
 construit à partir de ces types, comme les listes ou les unions. Le contenu d'un
 \noeud complexe fait référence à d'autres \noeuds à travers les arêtes
-annotées. Dans le schemagraphe de la figure~\ref{fig:graphRep1Bis} les
+annotées. Dans le schémagraphe de la figure~\ref{fig:graphRep1Bis} les
 \noeuds
 \code{xs:integer} et \code{xs:string} sont atomiques alors que le
 \noeud \code{tgtAddress} est complexe.
 \begin{figure}
   \begin{centering}
   \includegraphics[scale=.55]{schemaGraphBouk}
-  \caption{Schemagraphe correspondant à la cible de l'exemple.}
+  \caption{Schémagraphe correspondant à la cible de l'exemple}
   \label{fig:graphRep1Bis}
   \end{centering}
 \end{figure}
 
-\subsubsection{Les arêtes du schemagraphe}
+\subsubsection{Les arêtes du schémagraphe}
 Chaque arête du graphe lie deux \noeuds en capturant l'aspect
-structurel du XML Schema. Trois types d'arêtes sont distingués:
+structurel du schéma XML. Trois types d'arêtes sont distingués:
 i) la relation de conteneur marquée \code{c} modélise la relation
 d'inclusion de balise XML, ii) la relation de
 propriété marquée \code{p} modélise la relation d'attribut de XML, iii)
 la relation d'association notée \code{a} qui lie les \noeuds
-représentant la même balise XML grâce au mécanisme key/keyref des XML
-Schemas et des groupes de substitution. Dans le schemagraphe de la
+représentant la même balise XML grâce au mécanisme key/keyref des schémas
+XML et des groupes de substitution. Dans le schémagraphe de la
 figure~\ref{fig:graphRep1Bis} le lien entre \code{place} et
 \code{postCode} est de type propriété tandis que le lien entre
 \code{tgtAddress} et \code{country} est de type conteneur.
 
-\subsubsection{Les contraintes du schemagraphe}
+\subsubsection{Les contraintes du schémagraphe}
 Finalement, différentes contraintes peuvent être appliquées sur le
-graphe. Elle peuvent porter sur les \nnoeuds, les arêtes et des
+graphe. Elles peuvent porter sur les \nnoeuds, les arêtes et des
 ensembles d'arêtes. Une des
 contraintes les plus courantes par exemple porte sur les arêtes et
 définit la cardinalité du lien. Sur un lien conteneur cela représente
 une contrainte sur le nombre de fils. Dans le cas d'un lien de
-propriété la cardinalité peut modéliser l'optionalité d'un
+propriété la cardinalité peut modéliser l'optionnalité d'un
 attribut. D'autres contraintes comme l'ordre sur les fils peuvent être
 imposées sur un ensemble d'arêtes. D'autres contraintes sont proposées
 par Boukkotaya mais ne sont pas forcément utilisées par la suite dans
 le mécanisme d'appariement et de génération de XSLT.
-Dans le schemagraphe de la figure~\ref{fig:graphRep1Bis}, le lien
+Dans le schémagraphe de la figure~\ref{fig:graphRep1Bis}, le lien
 conteneur entre \code{tgtAddress} et \code{country} stipule qu'il ne
 peut y avoir qu'un et un seul fils \code{country} à la balise
 \code{tgtAddress}. De manière similaire le lien propriété entre
@@ -1071,13 +1070,13 @@ peut y avoir qu'un et un seul fils \code{country} à la balise
 %   \end{center}
 % \end{figure}
 Le but de la phase d'appariement est de découvrir les liens structuraux
-entre les schémas d'entrées et le schéma de sortie. Il capitalise sur
-des informations structurelles présentes dans les XML Schemas et des
+entre les schémas d'entrée et le schéma de sortie. Il capitalise sur
+des informations structurelles présentes dans les schémas XML et des
 informations de nom tirées des balises. Les informations de
 construction sont également étudiées mais de manière plus anecdotique.
 Le module d'appariement ne
 produit pas de traducteurs mais génère des liens entre les \noeuds
-des schemagraphes source et les \noeuds du schemagraphe cible. Ces
+des schémagraphes source et les \noeuds du schémagraphe cible. Ces
 liens peuvent éventuellement être modifiés et/ou validés par un intervenant
 humain.
 
@@ -1088,9 +1087,9 @@ de découverte d'appariement.
 
 \subsubsection{Similitudes des \noeuds}
 L'analyse commence par une étude de la correspondance entre les
-\noeuds des schemagraphes source et du schémagraphe cible. Cette
-étape n'utilise que les informations de nom disponibles dans le XML
-Schema en comparant les noms de balises à travers un dictionnaire du
+\noeuds des schémagraphes source et du schémagraphe cible. Cette
+étape n'utilise que les informations de nom disponibles dans le schéma
+XML en comparant les noms de balises à travers un dictionnaire du
 type de WordNet~\cite{fellbaum1998wel}. Elle produit une matrice de
 correspondances faisant correspondre chaque \noeud source à chaque
 \noeud cible en attribuant une note de similitude.
@@ -1111,7 +1110,7 @@ la source de la cible.
   \code{country} &  $0.15$    &  $0.12$       & $0.33$       & $0.12$      &  $0.1$          &  $0.9$       & $1$            &  $0$       \\
   \hline
 \end{tabular}
-\caption{Tableau de correspondances syntaxiques entre élements source et cible.}
+\caption{Tableau de correspondances syntaxiques entre éléments source et cible}
 \label{fig:nameSimTab}
 \end{figure}
 
@@ -1146,17 +1145,17 @@ Une fois modifiée par la compatibilité de types, une nouvelle matrice de
 similitude est construite sur la base des informations
 structurelles. 
 
-Le contexte d'un \noeud du schemagraphe est définit par trois
-sous-contextes:
+Le contexte d'un \noeud du schémagraphe est défini par trois
+sous-contextes :
 \begin{itemize}
 \item \emph{le contexte des ancêtres} est la liste ordonnée des \noeuds parents du
-  \noeud considéré,
-\item \emph{le contexte fils} est l'ensemble des enfants directs, et
+  \noeud considéré ;
+\item \emph{le contexte fils} est l'ensemble des enfants directs ;
 \item \emph{le contexte descendant} est l'ensemble des feuilles ayant pour
   ancêtre le \noeud considéré.
 \end{itemize}
 Le contexte fils peut être ordonné ou non selon les contraintes sur
-les arêtes du schemagraphe.
+les arêtes du schémagraphe.
 
 Pour chaque paire de \noeuds une similitude entre les contextes
 respectifs est calculée sur la base des similitudes provenant de la
@@ -1167,7 +1166,7 @@ cible est calculée par une distance de
 Levenshtein~\cite{levelshtein-66-binary}. 
 Par exemple le \noeud source \code{postCode} a pour contexte ancêtre
 seulement \code{address}  alors que celui du \noeud cible
-\code{postCode} est constitué dans l'ordre du \noeud \code{tgtAddress}
+\code{postCode} est constitué, dans l'ordre, des \noeuds \code{tgtAddress}
 et \code{place}. Le tableau suivant récapitule le calcul de similitude
 des deux contextes:
 
@@ -1231,7 +1230,7 @@ source pour obtenir la seconde partie $\sum{b\in B}\min_{a\in
   A}d(a,b)$. Sur l'exemple, la valeur de $1.98$ est obtenue.
 Finalement la similarité entre les descendants des deux \noeuds
 \code{address} et \code{tgtAddress} est de $\left(1-\frac{6\times 0.27+
-  4\times 1.98}{2\times 6 \times 4}\right)= 0.80125$
+  4\times 1.98}{2\times 6 \times 4}\right)= 0.80125$.
 
 Enfin les trois similarités pour les trois contextes sont agrégées
 linéairement. Si $A$ est la distance sur les ancêtres, $C$ la distance sur les fils, $D$ la distance sur les descendants et $S$ la similitude
@@ -1288,9 +1287,9 @@ transformation à appliquer.
 \subsection{La génération des traducteurs}
 \label{sec:generation}
 
-La première étape consitait à trouver des appariements entre les
-\noeuds source et cible des schemagraphes extraits des XML
-Schemas source et cible. Cette seconde étape récupère cet ensemble
+La première étape consistait à trouver des appariements entre les
+\noeuds source et cible des schémagraphes extraits des schémas
+XML source et cible. Cette seconde étape récupère cet ensemble
 de liens, qui ont pu éventuellement être modifiés et validés par un
 intervenant humain, pour générer les traducteurs mettant en \oeuvre
 les adaptateurs identifiés dans la phase de modélisation du flot de
@@ -1304,11 +1303,11 @@ choisie pour chaque \noeud cible. Cette règle doit contenir dans sa
 partie cible le \noeud concerné et doit être la meilleure d'après le
 score associé. La notation $N.rule$ sera utilisée pour nommer la règle
 choisie pour un \noeud $N$. Dans une seconde phase, un parcours en profondeur est effectué sur le
-schemagraphe cible. Pour chaque \nnoeud, un fragment XSLT
+schémagraphe cible. Pour chaque \nnoeud, un fragment XSLT
 \code{template} est généré en suivant un patron et trois variables
 sont maintenues à jour à
 la manière des grammaires attribuées~\cite{deransart1988agd}.
-Les deux attributs synthétisées $\uparrow\!Select$ et $\uparrow\!Mode$.
+Les deux attributs synthétisés $\uparrow\!Select$ et $\uparrow\!Mode$
 représentent respectivement le chemin relatif courant et l'état dans lequel
 l'interpréteur doit se trouver pour appliquer le \code{template} XSLT.
 L'attribut hérité $\downarrow\!Srcs$ contient l'ensemble des \noeuds
@@ -1321,14 +1320,14 @@ type du lien $N.rule$. Nous réutilisons l'approche de
 Boukottaya~\cite{1096629} mais nous présentons les patrons de
 génération sous une forme quelque peu différente permettant une
 meilleure lecture.
-Chaque patron se présente sous la forme de trois blocd, comme le
-présente les figures~\ref{fig:xsltgen1},~\ref{fig:xsltgen2} et~\ref{fig:xsltgen3}. Le premier bloc définit le nom
+Chaque patron se présente sous la forme de trois blocs, comme le
+présentent les figures~\ref{fig:xsltgen1},~\ref{fig:xsltgen2} et~\ref{fig:xsltgen3}. Le premier bloc définit le nom
 et la condition d'application du patron. Cette condition porte tout le
 temps sur le type de la règle $N.rule.type$ choisie pour $N$. Le
 second bloc définit les modifications effectuées sur les attributs
-héritées et synthétisées. Enfin le troisième bloc contient le patron
+hérités et synthétisés. Enfin le troisième bloc contient le patron
 XSLT pour la génération du \code{template}. Ce dernier peut dépendre des
-trois attributs associées aux \nnoeuds.
+trois attributs associés aux \nnoeuds.
 
 \begin{figure}
 \begin{grule}{constant}
@@ -1342,7 +1341,7 @@ trois attributs associées aux \nnoeuds.
 </xsl:template>
 \end{lstlisting}
 \end{grule}
-  \caption{Patron pour la génération de XSLT d'une règle \code{constant}.}
+  \caption{Patron pour la génération de XSLT d'une règle \code{constant}}
   \label{fig:xsltgen1}
 \end{figure}
 
@@ -1358,7 +1357,7 @@ trois attributs associées aux \nnoeuds.
 </xsl:template>
 \end{lstlisting}
 \end{grule}
-  \caption{Patron pour la génération de XSLT d'une règle \code{connect} simple.}
+  \caption{Patron pour la génération de XSLT d'une règle \code{connect} simple}
   \label{fig:xsltgen2}
 \end{figure}
 
@@ -1378,20 +1377,20 @@ trois attributs associées aux \nnoeuds.
 </xsl:template>
 \end{lstlisting}
 \end{grule}
-  \caption{Patron pour la génération de XSLT d'une règle \code{connect} complexe.}
+  \caption{Patron pour la génération de XSLT d'une règle \code{connect} complexe}
   \label{fig:xsltgen3}
 \end{figure}
 
 
 \begin{ex}
   En reprenant les appariements trouvés dans
-  l'exemple~\ref{ex:appariements}, l'algoritme de génération de
-  transformations parcourt le schemagraphe associé au XML Schema cible
+  l'exemple~\ref{ex:appariements}, l'algorithme de génération de
+  transformations parcourt le schémagraphe associé au schéma XML cible
   présenté à la figure~\ref{fig:graphRep1Bis}. Les \noeuds
   \code{state} et \code{additionnal} sont optionnels et n'ont pas de
   règles associées. Ils sont donc ignorés. Les
   figures~\ref{fig:gen:1},~\ref{fig:gen:2},~\ref{fig:gen:3},~\ref{fig:gen:4},~\ref{fig:gen:5},~\ref{fig:gen:6}
-  donnent l'état de parcours du schemagraphe pour chaque \noeud cible ainsi que la feuille
+  donnent l'état de parcours du schémagraphe pour chaque \noeud cible ainsi que la feuille
   XSLT générée.
 \end{ex}
 
@@ -1402,13 +1401,16 @@ trois attributs associées aux \nnoeuds.
 \begin{lstlisting}[language=XSLT,mathescape=true]
 <xsl:template mode="mode0" match="address">
   <xsl:element name="tgtAddress"> 
-    <xsl:apply-templates mode="street.$\uparrow\!Mode$" select="street.$\uparrow\!Select$"/>
-    <xsl:apply-templates mode="place.$\uparrow\!Mode$" select="place.$\uparrow\!Select$"/>
-    <xsl:apply-templates mode="country.$\uparrow\!Mode$" select="country.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="street.$\uparrow\!Mode$"
+                         select="street.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="place.$\uparrow\!Mode$"
+                         select="place.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="country.$\uparrow\!Mode$"
+                         select="country.$\uparrow\!Select$"/>
   </xsl:element>
 </xsl:template>
 \end{lstlisting}
-\caption{Première étape de génération XSLT, le \noeud \code{tgtAddress}.}
+\caption{Première étape de génération XSLT, le \noeud \code{tgtAddress}}
 \label{fig:gen:1}
 \end{centering}\end{figure}
 
@@ -1419,8 +1421,10 @@ trois attributs associées aux \nnoeuds.
 <xsl:template mode="mode0" match="address">
   <xsl:element name="tgtAddress"> 
     <xsl:apply-templates mode="mode1" select="./street"/>
-    <xsl:apply-templates mode="place.$\uparrow\!Mode$" select="place.$\uparrow\!Select$"/>
-    <xsl:apply-templates mode="country.$\uparrow\!Mode$" select="country.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="place.$\uparrow\!Mode$"
+                         select="place.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="country.$\uparrow\!Mode$"
+                         select="country.$\uparrow\!Select$"/>
   </xsl:element>
 </xsl:template>
 
@@ -1430,7 +1434,7 @@ trois attributs associées aux \nnoeuds.
   </xsl:element>
 </xsl:template>
 \end{lstlisting}
-\caption{Première étape de génération XSLT, le \noeud \code{street}.}
+\caption{Première étape de génération XSLT, le \noeud \code{street}}
 \label{fig:gen:2}
 \end{centering}\end{figure}
 
@@ -1442,7 +1446,8 @@ trois attributs associées aux \nnoeuds.
   <xsl:element name="tgtAddress"> 
     <xsl:apply-templates mode="mode1" select="./street"/>
     <xsl:apply-templates mode="mode2" select="."/>
-    <xsl:apply-templates mode="country.$\uparrow\!Mode$" select="country.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="country.$\uparrow\!Mode$"
+                         select="country.$\uparrow\!Select$"/>
   </xsl:element>
 </xsl:template>
 
@@ -1454,12 +1459,14 @@ trois attributs associées aux \nnoeuds.
 
 <xsl:template mode="mode2" match="address">
   <xsl:element name="place"> 
-    <xsl:apply-templates mode="name.$\uparrow\!Mode$" select="name.$\uparrow\!Select$"/>
-    <xsl:apply-templates mode="postCode.$\uparrow\!Mode$" select="postCode.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="name.$\uparrow\!Mode$"
+                         select="name.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="postCode.$\uparrow\!Mode$"
+                         select="postCode.$\uparrow\!Select$"/>
   </xsl:element>
 </xsl:template>
 \end{lstlisting}
-\caption{Première étape de génération XSLT, le \noeud \code{place}.}
+\caption{Première étape de génération XSLT, le \noeud \code{place}}
 \label{fig:gen:3}
 \end{centering}\end{figure}
 
@@ -1471,7 +1478,8 @@ trois attributs associées aux \nnoeuds.
   <xsl:element name="tgtAddress"> 
     <xsl:apply-templates mode="mode1" select="./street"/>
     <xsl:apply-templates mode="mode2" select="."/>
-    <xsl:apply-templates mode="country.$\uparrow\!Mode$" select="country.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="country.$\uparrow\!Mode$"
+                         select="country.$\uparrow\!Select$"/>
   </xsl:element>
 </xsl:template>
 
@@ -1484,7 +1492,8 @@ trois attributs associées aux \nnoeuds.
 <xsl:template mode="mode2" match="address">
   <xsl:element name="placetgtAddress"> 
     <xsl:apply-templates mode="mode2" select="./city"/>
-    <xsl:apply-templates mode="postCode.$\uparrow\!Mode$" select="postCode.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="postCode.$\uparrow\!Mode$"
+                         select="postCode.$\uparrow\!Select$"/>
   </xsl:element>
 </xsl:template>
 
@@ -1494,7 +1503,7 @@ trois attributs associées aux \nnoeuds.
   </xsl:element>
 </xsl:template>
 \end{lstlisting}
-\caption{Première étape de génération XSLT, le \noeud \code{name}.}
+\caption{Première étape de génération XSLT, le \noeud \code{name}}
 \label{fig:gen:4}
 \end{centering}\end{figure}
 
@@ -1506,7 +1515,8 @@ trois attributs associées aux \nnoeuds.
   <xsl:element name="tgtAddress"> 
     <xsl:apply-templates mode="mode1" select="./street"/>
     <xsl:apply-templates mode="mode2" select="."/>
-    <xsl:apply-templates mode="country.$\uparrow\!Mode$" select="country.$\uparrow\!Select$"/>
+    <xsl:apply-templates mode="country.$\uparrow\!Mode$"
+                         select="country.$\uparrow\!Select$"/>
   </xsl:element>
 </xsl:template>
 
@@ -1535,7 +1545,7 @@ trois attributs associées aux \nnoeuds.
   </xsl:element>
 </xsl:template>
 \end{lstlisting}
-\caption{Première étape de génération XSLT, le \noeud \code{postCode}.}
+\caption{Première étape de génération XSLT, le \noeud \code{postCode}}
 \label{fig:gen:5}
 \end{centering}\end{figure}
 
@@ -1582,7 +1592,7 @@ trois attributs associées aux \nnoeuds.
   </xsl:element>
 </xsl:template>
 \end{lstlisting}
-\caption{Première étape de génération XSLT, le \noeud \code{country}.}
+\caption{Première étape de génération XSLT, le \noeud \code{country}}
 \label{fig:gen:6}
 \end{centering}\end{figure}
 
@@ -1592,20 +1602,20 @@ trois attributs associées aux \nnoeuds.
 La solution que nous avons mise en \oeuvre sur la base des travaux de
 Boukottaya a été utilisée dans un module destiné à un prototype
 industriel Orange. Nous avons utilisé une variante où l'analyse à plat des
-\noeuds du schemagraphe ne s'appuie pas sur un dictionnaire mais
+\noeuds du schémagraphe ne s'appuie pas sur un dictionnaire mais
 sur des annotations sémantiques SAWSDL, présentées
 dans le chapitre~\ref{sec:contexte} de contexte technologique. La distance entre les
 \noeuds est alors calculée sur la base des travaux de
 Lécué~\cite{conf/ecai/LecueDL08}.
 
-\subsection{Une solution ad-hoc utilisée dans un cadre industriel}
+\subsection{Une solution ad hoc utilisée dans un cadre industriel}
 Que ce soit la version originale ou celle modifiée pour interagir avec
 des solutions sémantiques, l'approche de Boukottaya adoptée et adaptée
-ici reste très ad-hoc
+ici reste très ad hoc
 en ce qui concerne la génération des traducteurs XSLT à partir des
 liens syntaxiques trouvés dans la première phase. Des choix faits lors
 de la génération de XSLT ne sont pas tout le temps justifiés. Par
-exemple lors du parcours en profondeur du schemagraphe cible, si un
+exemple lors du parcours en profondeur du schémagraphe cible, si un
 choix de génération de sous-arbre est à effectuer, ce qui arrive lors de
 l'utilisation d'une balise \code{xsl:choice}, l'algorithme
 de génération de XSLT choisit systématiquement la première
@@ -1614,9 +1624,9 @@ sont pas générés.
 Plus essentiel, le procédé de génération de XSLT ne permet pas
 de garantir le bon typage de la production. Ainsi il n'est pas
 possible d'assurer que la transformation générée produit des
-documents XML conformes au XML Schema cible.
+documents XML conformes au schéma XML cible.
 
-Pour remédier à ces limitations nous proposons dans le chapitre
+Pour remédier à ces limitations, nous proposons dans le chapitre
 suivant une approche plus formelle de la génération de
 traducteurs.
 
