@@ -972,7 +972,7 @@ ensemble $A$ contenant les fragments de schémas XML offerts par le service sour
     \infer[CON]{A\vdash tgtAddress(street(string), place(name(string),postcode[0:1](integer)), country(string))}{
       \infer[MEM]{A\vdash street(string)}{\emptyset} 
       &
-      \infer[DES]{A\vdash place(name(string,postcode[0:1](integer)), country(string))}{
+      \infer[DES]{A\vdash place(name(string),postcode[0:1](integer))}{
         \infer[DES]{A\vdash name(string)}{
           \infer[CON]{A\vdash string}{
             \infer[MEM]{A\vdash city(string)}{\emptyset}
