@@ -110,15 +110,6 @@ de travaux du domaine des bases de données en les projetant dans le monde des c
 de services. Nous voyons que cette approche est loin d'être
 satisfaisante mais reste utilisable pragmatiquement dans un cadre
 industriel bien délimité.
-Lors de la mise en \oeuvre du processus métier dans un domaine d'architecture orientée services (SOA),
-les transformations correspondant aux adaptateurs doivent être
-générées. Ces adaptateurs ont été identifiés par le modèle de flot de
-données de la partie haute. Au moment de la génération de traducteurs,
-la sélection des participants a déjà été effectuée et on dispose
-ainsi des schémas XML d'entrée et de sortie des transformations à
-générer. La solution étudiée dans cette section utilise ces schémas XML
-d'entrée et de sortie pour 1) trouver les appariements entre les
-éléments d'entrée et de sortie et 2) générer un document XSLT.
 
 \section{Étude empirique de schémas XML dans les services Web}
 \label{sec:stat}
@@ -139,7 +130,7 @@ restrictives des solutions proposées.
 L'étude des schémas et plus particulièrement des schémas XML peut se
 faire sous bien des angles différents. Des travaux existent déjà mais
 sont peu nombreux sur l'étude de l'utilisation des schémas XML. Nous
-nous sommes fortement inspirés des travaux de Lammel, Kitsis et
+nous sommes fortement inspirés des travaux de Lämmel, Kitsis et
 Remy~\cite{Xml05}
 pour établir notre démarche. Notre étude porte sur un ensemble de
 schémas XML regroupés par nos soins suite à des recherches sur Internet.
@@ -183,7 +174,7 @@ pour ce type d'étude et l'autre moins conventionnel.
 Un ensemble de mesures sur l'un et/ou l'autre de ces modèles
 sont présentés. Le corpus que nous avons constitué dans le
 cadre de la thèse sera décrit et enfin les résultats majeurs
-confirmant notre hypothèse~1 sont présentés.
+confirmant nos hypothèses~1 et~2 sont présentés.
 
 
 \subsection{Les informations des schémas XML}
@@ -347,13 +338,13 @@ XML présenté au code~\ref{fig:xmlSchemaEx2}.
 \begin{eqnarray*}
   S &=& \{Start\} \\
   \Sigma&=& \{tgtAddress, street, place, name, postCode, state,
-  country, additionnal, pcdata \} \\
+  country, additional, pcdata \} \\
   N &=& \{Start, PlaceType, NameType, PostCodeType, StreetType, \\
   && StateType, CountryType,  AdditionalType, Pcdata\} \\
-  P &=& \{ Start \to tgtAddress (StreetType, PlaceType, StateType,
-  CountryType, AdditionalType) \\
+  P &=& \{ Start \to tgtAddress (StreetType, PlaceType, StateType?,
+  CountryType, AdditionalType?) \\
   && StreetType \to street (Pcdata)\\
-  && PlaceType \to place (NameType, PostCodeType)\\
+  && PlaceType \to place (NameType, PostCodeType?)\\
   && NameType \to name (Pcdata) \\
   && PostCodeType \to postCode (Pcdata) \\
   && StateType \to state (Pcdata)\\
@@ -369,17 +360,17 @@ construction et les annotations pour se concentrer exclusivement sur
 les informations de structure et de noms.
 
 \subsection{Les métriques et la base d'étude}
-La base d'étude est constituée de $145$ projets récupérés sur Internet
-qui représentent approximativement $47$\,Mo de données XML. $37$ d'entre eux
+La base d'étude est constituée de $142$ projets récupérés sur Internet
+qui représentent approximativement $47$\,Mo de données XML. $38$ d'entre eux
 contiennent des services Web.
-De ces projets, $40\,000$ types globaux sont lisibles dont
-$4\,000$ sont référencés par un message de service Web. L'annexe~\ref{sec:corpus}
+De ces projets, environ $42\,000$ types globaux sont lisibles dont
+environ $4\,000$ sont référencés par un message de service Web. L'annexe~\ref{sec:corpus}
 donne la liste des schémas composant ce corpus. L'ensemble a
 été regroupé et est disponible à l'adresse
 suivante\footnote{\url{http://www.yienyien.net/~yienyien/research}}.
 
 Il existe un certain nombre de métriques définies sur les
-schémas XML. Les travaux de Visser~\cite{Visser2006} et de Lammel,
+schémas XML. Les travaux de Visser~\cite{Visser2006} et de Lämmel,
 Kitsis et Remy~\cite{Xml05} en présentent quelques-unes. Une grande
 partie de celles-ci proviennent du domaine de la métrique
 logicielle. Mais grâce à la modélisation sous forme de grammaires, il est possible aussi
@@ -398,7 +389,7 @@ Nous présentons ici les mesures les plus significatives en détaillant
 les résultats sur le corpus et en donnant leur
 interprétation. Pour chaque expérience nous comparons la distribution
 des $4\,000$ types de service Web à la distribution des
-$40\,000-4\,000=36\,000$ autres.
+$42\,000-4\,000=38\,000$ autres.
 
 \subsubsection{La taille des grammaires}
 La taille des grammaires est une mesure simple à calculer et déjà très
@@ -531,13 +522,14 @@ profondeur maximale est de $4$ avec le chemin d'un arbre reconnu
 partant de la racine \code{tgtAddress}, puis passant par l'élément \code{place}, puis \code{name} pour
 finir sur une feuille \code{pcdata}.
 Pour la grammaire récursive en profondeur présentée en
-figure~\ref{fig:grammarRep2}, la profondeur maximale est également de
-$4$ avec le chemin $a\to c\to f\to pcdata$.
+figure~\ref{fig:grammarRep2}, la profondeur maximale est de
+$5$ avec le chemin $a\to b\to b\to d\to pcdata$, la récursion sur $b$
+étant dépliée une fois.
 \begin{figure}
 \begin{eqnarray*}
   S &=& \{Start\} \\
   \Sigma&=& \{a, b, c, d, e, f, pcdata\} \\
-  N &=& \{B, C, D, E, F, Pcdata\} \\
+  N &=& \{Start, B, C, D, E, F, Pcdata\} \\
   P &=& \{ Start \to a (B,C) , B\to b (B|D) \\
   && D\to d (Pcdata) ,  C\to c (E,F) \\
   && E\to e (Pcdata) ,  F\to f (Pcdata) \\
@@ -701,13 +693,13 @@ figure~\ref{fig:ioMaps}.
   \end{centering}
 \end{figure}
 
-Russel et al.~\cite{Russell2004} ont identifié une quarantaine (voir la
+Russell et al.~\cite{Russell2004} ont identifié une quarantaine (voir la
 figure~\ref{fig:vanCompData}) de
 patrons de conception de workflow liés aux données. Ces travaux
 permettent d'évaluer le pouvoir d'expression d'un langage de
 modélisation en évaluant les patrons exprimables et ceux impossibles à
 prendre en compte.
-Schretier~\cite{xBPMN} propose de revisiter la notation BPMN afin de
+Schreiter~\cite{xBPMN} propose de revisiter la notation BPMN afin de
 combler les manques et corriger les ambiguïtés. Il utilise justement
 cette banque de patrons pour se comparer à la norme d'origine et pour
 montrer les bénéfices de son modèle.
@@ -763,10 +755,10 @@ Data Transformation - Output  &$\star$ &$\bullet$ & $\circ$ & $\circ$ \\
 Task Precondition - Data Existence  &$\bullet$ &$\bullet$ &$\star$ & $\circ$ \\
 Task Precondition - Data Value  & $\circ$ &$\bullet$ &$\bullet$ &$\bullet$ \\
 Task Postcondition - Data Existence  &$\bullet$ &$\bullet$ & $\circ$ & $\circ$ \\
-Task Postconditon - Data Value  & $\circ$ &$\bullet$ & $\circ$ & $\circ$ \\
+Task Postcondition - Data Value  & $\circ$ &$\bullet$ & $\circ$ & $\circ$ \\
 Event-Based Task Trigger  &$\bullet$ &$\bullet$ &$\bullet$ & $\circ$ \\
 Data-Based Task Trigger  &$\bullet$ & $\circ$ &$\star$ & $\circ$ \\
-Data-Based Routin &$\bullet$ &$\bullet$ &$\bullet$ &$\bullet$
+Data-Based Routing &$\bullet$ &$\bullet$ &$\bullet$ &$\bullet$
 \end{tabular}
 \end{center}
 \caption{Comparaison de différents langages selon des patrons de données}
@@ -1052,7 +1044,7 @@ une contrainte sur le nombre de fils. Dans le cas d'un lien de
 propriété la cardinalité peut modéliser l'optionnalité d'un
 attribut. D'autres contraintes comme l'ordre sur les fils peuvent être
 imposées sur un ensemble d'arêtes. D'autres contraintes sont proposées
-par Boukkotaya mais ne sont pas forcément utilisées par la suite dans
+par Boukottaya mais ne sont pas forcément utilisées par la suite dans
 le mécanisme d'appariement et de génération de XSLT.
 Dans le schémagraphe de la figure~\ref{fig:graphRep1Bis}, le lien
 conteneur entre \code{tgtAddress} et \code{country} stipule qu'il ne
@@ -1081,8 +1073,8 @@ liens peuvent éventuellement être modifiés et/ou validés par un intervenant
 humain.
 
 Le procédé se déroule en quatre phases: la découverte de
-similitudes à plat sur les \nnoeuds, l'analyse des informations de
-construction, l'analyse de compatibilité des types, et l'étape finale
+similitudes à plat sur les \nnoeuds, l'analyse de compatibilité des types,
+l'analyse de similarité de contexte, et l'étape finale
 de découverte d'appariement. 
 
 \subsubsection{Similitudes des \noeuds}
@@ -1209,7 +1201,7 @@ Le tableau suivant présente le calcul de la première partie
 $\sum_{a\in A}\min_{b\in B} d(a,b)$ en calculant pour chaque \noeud
 source la distance minimum avec un \noeud cible puis la somme de ces
 minimums. Le résultat figure dans la
-dernière colonne de la dernière ligne, ici $0.6$:
+dernière colonne de la dernière ligne, ici $0.27$:
 \begin{center}
 \begin{tabular}{|l|cccccc||c|}
   \hline
@@ -1226,14 +1218,14 @@ dernière colonne de la dernière ligne, ici $0.6$:
 \end{tabular}
 \end{center}
 Un calcul similaire est effectué de l'ensemble cible vers l'ensemble
-source pour obtenir la seconde partie $\sum{b\in B}\min_{a\in
+source pour obtenir la seconde partie $\sum_{b\in B}\min_{a\in
   A}d(a,b)$. Sur l'exemple, la valeur de $1.98$ est obtenue.
 Finalement la similarité entre les descendants des deux \noeuds
 \code{address} et \code{tgtAddress} est de $\left(1-\frac{6\times 0.27+
   4\times 1.98}{2\times 6 \times 4}\right)= 0.80125$.
 
 Enfin les trois similarités pour les trois contextes sont agrégées
-linéairement. Si $A$ est la distance sur les ancêtres, $C$ la distance sur les fils, $D$ la distance sur les descendants et $S$ la similitude
+linéairement. Si $A$ est la similarité sur les ancêtres, $C$ la similarité sur les fils, $D$ la similarité sur les descendants et $S$ la similitude
 provenant de la compatibilité des types, alors la nouvelle similarité entre
 les deux \noeuds est $a.A+c.C+d.D+s.S$, où $a+c+d+s=1$ sont les
 coefficients d'agrégation.
@@ -1387,7 +1379,7 @@ trois attributs associés aux \nnoeuds.
   l'exemple~\ref{ex:appariements}, l'algorithme de génération de
   transformations parcourt le schémagraphe associé au schéma XML cible
   présenté à la figure~\ref{fig:graphRep1Bis}. Les \noeuds
-  \code{state} et \code{additionnal} sont optionnels et n'ont pas de
+  \code{state} et \code{additional} sont optionnels et n'ont pas de
   règles associées. Ils sont donc ignorés. Les
   figures~\ref{fig:gen:1},~\ref{fig:gen:2},~\ref{fig:gen:3},~\ref{fig:gen:4},~\ref{fig:gen:5},~\ref{fig:gen:6}
   donnent l'état de parcours du schémagraphe pour chaque \noeud cible ainsi que la feuille
@@ -1434,7 +1426,7 @@ trois attributs associés aux \nnoeuds.
   </xsl:element>
 </xsl:template>
 \end{lstlisting}
-\caption{Première étape de génération XSLT, le \noeud \code{street}}
+\caption{Deuxième étape de génération XSLT, le \noeud \code{street}}
 \label{fig:gen:2}
 \end{centering}\end{figure}
 
@@ -1466,13 +1458,13 @@ trois attributs associés aux \nnoeuds.
   </xsl:element>
 </xsl:template>
 \end{lstlisting}
-\caption{Première étape de génération XSLT, le \noeud \code{place}}
+\caption{Troisième étape de génération XSLT, le \noeud \code{place}}
 \label{fig:gen:3}
 \end{centering}\end{figure}
 
 \begin{figure}\begin{centering}
 \includegraphics[scale=.7]{schemaGraphBoukStep3}\\
-\textbf{connect(/address/name, /tgtAddress/place/name)}
+\textbf{connect(/address/city, /tgtAddress/place/name)}
 \begin{lstlisting}[language=XSLT,mathescape=true]
 <xsl:template mode="mode0" match="address">
   <xsl:element name="tgtAddress"> 
@@ -1490,8 +1482,8 @@ trois attributs associés aux \nnoeuds.
 </xsl:template>
 
 <xsl:template mode="mode2" match="address">
-  <xsl:element name="placetgtAddress"> 
-    <xsl:apply-templates mode="mode2" select="./city"/>
+  <xsl:element name="place"> 
+    <xsl:apply-templates mode="mode3" select="./city"/>
     <xsl:apply-templates mode="postCode.$\uparrow\!Mode$"
                          select="postCode.$\uparrow\!Select$"/>
   </xsl:element>
@@ -1503,7 +1495,7 @@ trois attributs associés aux \nnoeuds.
   </xsl:element>
 </xsl:template>
 \end{lstlisting}
-\caption{Première étape de génération XSLT, le \noeud \code{name}}
+\caption{Quatrième étape de génération XSLT, le \noeud \code{name}}
 \label{fig:gen:4}
 \end{centering}\end{figure}
 
@@ -1527,7 +1519,7 @@ trois attributs associés aux \nnoeuds.
 </xsl:template>
 
 <xsl:template mode="mode2" match="address">
-  <xsl:element name="placetgtAddress"> 
+  <xsl:element name="place"> 
     <xsl:apply-templates mode="mode3" select="./city"/>
     <xsl:apply-templates mode="mode4" select="./postCode"/>
   </xsl:element>
@@ -1545,7 +1537,7 @@ trois attributs associés aux \nnoeuds.
   </xsl:element>
 </xsl:template>
 \end{lstlisting}
-\caption{Première étape de génération XSLT, le \noeud \code{postCode}}
+\caption{Cinquième étape de génération XSLT, le \noeud \code{postCode}}
 \label{fig:gen:5}
 \end{centering}\end{figure}
 
@@ -1568,7 +1560,7 @@ trois attributs associés aux \nnoeuds.
 </xsl:template>
 
 <xsl:template mode="mode2" match="address">
-  <xsl:element name="placetgtAddress"> 
+  <xsl:element name="place"> 
     <xsl:apply-templates mode="mode3" select="./city"/>
     <xsl:apply-templates mode="mode4" select="./postCode"/>
   </xsl:element>
@@ -1592,7 +1584,7 @@ trois attributs associés aux \nnoeuds.
   </xsl:element>
 </xsl:template>
 \end{lstlisting}
-\caption{Première étape de génération XSLT, le \noeud \code{country}}
+\caption{Sixième étape de génération XSLT, le \noeud \code{country}}
 \label{fig:gen:6}
 \end{centering}\end{figure}
 
@@ -1617,7 +1609,7 @@ liens syntaxiques trouvés dans la première phase. Des choix faits lors
 de la génération de XSLT ne sont pas tout le temps justifiés. Par
 exemple lors du parcours en profondeur du schémagraphe cible, si un
 choix de génération de sous-arbre est à effectuer, ce qui arrive lors de
-l'utilisation d'une balise \code{xsl:choice}, l'algorithme
+l'utilisation d'une balise \code{xs:choice}, l'algorithme
 de génération de XSLT choisit systématiquement la première
 solution. Les sous-arbres optionnels ou les attributs optionnels ne
 sont pas générés.
