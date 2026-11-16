@@ -56,7 +56,7 @@ Configuration : LuaLaTeX, `babel` (french), `csquotes`, `microtype`. Vérifié p
 - Ordinaux : `\ier{}`, `\ieme{}` de babel-french (`1\ier{}`) ou en toutes lettres (« premier »), pas de « 1er » tapé à plat.
 
 ### 1.6 Tirets, listes, majuscules de titres
-- Intervalle : tiret demi-cadratin `--` (`pages 12--15`), sans espace. Incise : demi-cadratin avec espaces insécables `~-- ... ~--` ou virgules ; pas de `-` isolé comme tiret (« ProcessShop - Un prototype » -> `ProcessShop~: un prototype intégrateur`). Trait d'union seulement pour les mots composés.
+- Intervalle : tiret demi-cadratin `--` (`pages 12--15`), sans espace. Incise : demi-cadratin avec espaces insécables `~-- ... ~--` ou virgules ; pas de `-` isolé comme tiret (« ProcessShop - Un prototype » -> `ProcessShop : un prototype intégrateur`). Trait d'union seulement pour les mots composés.
 - Listes (`itemize`, `enumerate`, `description`) :
   - phrase d'introduction terminée par `:` ;
   - items-phrases : majuscule initiale, point final ;

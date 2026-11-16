@@ -1,4 +1,4 @@
-\chapter{ProcessShop~: un prototype intégrateur}
+\chapter{ProcessShop : un prototype intégrateur}
 \minitoc
 \ochap{L}{a} motivation première des travaux présentés dans cette thèse est
 l'obtention d'une composition de services exécutable à partir d'une
@@ -122,7 +122,7 @@ nous le présente la figure~\ref{fig:mday}.
   \begin{center}
   \includegraphics[scale=.4]{mda}
   \end{center}
-  \caption{Cycle Y du MDA~: la fusion de modèle}
+  \caption{Cycle Y du MDA : la fusion de modèle}
   \label{fig:mday}
 \end{figure}
 
@@ -139,9 +139,9 @@ différents traitements.
 \subsubsection{Extensibilité}
 Comme nous l'avons déjà précisé, les quelques briques constituant
 ProcessShop ont pour vocation de servir de base et d'exemple pour des
-extensions futures comme~:
+extensions futures comme :
 \begin{itemize}
-  \item l'ajout de prise en compte de nouvelles normes~;
+  \item l'ajout de prise en compte de nouvelles normes ;
   \item l'ajout de traitement de contraintes non-fonctionnelles.
 \end{itemize}
 L'ingénieur chargé de l'extension du prototype doit comprendre
@@ -220,8 +220,8 @@ il a le parti pris depuis le début de l'utilisation de Java. Cette
 hypothèse de travail est très restrictive mais a l'avantage d'avoir
 défini une suite d'outils parfaitement adaptés au langage.
 
-Le modèle Ecore est très simple~: il permet de définir un sous-ensemble
-de ce qui est possible de modéliser avec UML~: des classes simples,
+Le modèle Ecore est très simple : il permet de définir un sous-ensemble
+de ce qui est possible de modéliser avec UML : des classes simples,
 leurs attributs et leurs relations. Cette simplification permet
 également d'avoir des outils graphiques légers et performants.
 
@@ -251,8 +251,8 @@ ainsi produit, les modifications sont préservées si le métamodèle est
 modifié et que le processus de génération est relancé.
 
 Pour résumer, la puissance d'EMF vient de son lien fort avec Java et la
-plate-forme Eclipse~; s'intégrant parfaitement, il produit également du
-code qui lui-même va parfaitement s'intégrer~: il est possible de
+plate-forme Eclipse ; s'intégrant parfaitement, il produit également du
+code qui lui-même va parfaitement s'intégrer : il est possible de
 générer des greffons Eclipse pour le support des nouveaux modèles. Ces
 greffons générés automatiquement permettent d'ajouter à Eclipse un
 support pour la lecture et
@@ -335,7 +335,7 @@ où ils représentent des événements (\verb|Event|), des tâches
 (\verb|Task|) ou encore des portes de routage du flot (\verb|Gateway|).
 
 De plus nous avons choisi de modéliser directement dans le modèle la
-notion de \enquote{Component} définie dans les travaux de
+notion de \emph{Component} définie dans les travaux de
 Ouyang~\cite{ouyang2006bpm}. Cette notion se retrouve dans la classe
 \verb|BPDComponent| qui hérite de \verb|Task|. Cette modélisation nous
 permet de créer des diagrammes structurés en remplaçant une
@@ -410,12 +410,12 @@ processus, ces participants sont modélisés par les tâches du BPD.
 Alors que les liens \verb|ProcessBinding| prenant en compte des
 événements font référence à la vue boîte noire, le processus est lui-même
 un service qui expose des opérations à l'extérieur, ces points
-d'entrée sont modélisés dans le BPD par des événements~:
+d'entrée sont modélisés dans le BPD par des événements :
 \begin{itemize}
   \item \verb|startEvent|, pour l'entrée dans le processus,
-    correspondant à l'appel de l'opération du WSDL du processus~;
+    correspondant à l'appel de l'opération du WSDL du processus ;
   \item \verb|endEvent|, pour la sortie du processus, correspondant au
-    retour de l'opération du WSDL du processus~;
+    retour de l'opération du WSDL du processus ;
   \item \verb|intermediateEvent|, pour les opérations \verb|one-way|
     du processus.
 \end{itemize}
@@ -434,7 +434,7 @@ d'entrée sont modélisés dans le BPD par des événements~:
 Certaines informations sont spécifiques à la cible (dans notre cas SOA)
 et ne sont pas déductibles des différents modèles précédemment
 présentés. Le Process Information Model ou PIM est là pour renseigner
-ces informations. C'est un modèle extrêmement simple~; il n'est ici qu'à
+ces informations. C'est un modèle extrêmement simple ; il n'est ici qu'à
 titre d'information. Il est limité à une classe
 \verb|ProcessInformation| contenant quelques champs comme le montre la
 figure~\ref{fig:pim}. Ces informations sont directement injectées
@@ -528,7 +528,7 @@ reste du graphe que par deux \nnoeuds, un point d'entrée et un point de
 sortie. 
 
 L'algorithme de génération de code procède itérativement de la manière
-suivante~: il reconnaît un composant dans le graphe, trouve son type,
+suivante : il reconnaît un composant dans le graphe, trouve son type,
 génère le code BPEL selon ce dernier, puis remplace l'ensemble de
 \noeuds par une nouvelle activité liée au code BPEL généré.
 La figure~\ref{fig:flowComponents} est extraite de l'article de
@@ -625,7 +625,7 @@ BPEL conforme.
 
 Le raffinement d'un BPMN en BPEL se passe en cinq grandes étapes.
 Nous allons détailler par la suite chacune d'elles. Nous illustrons le
-processus en suivant un exemple d'un processus \enquote{complaint} présenté
+processus en suivant un exemple d'un processus \emph{complaint} présenté
 en figure~\ref{fig:complaint}. Nous n'avons pas réutilisé UTP pour
 montrer un autre exemple tiré d'un autre cas d'utilisation industriel.
 
@@ -702,7 +702,7 @@ même manière, c'est la vision boîte noire.
 À ce niveau nous nous retrouvons avec des morceaux de BPEL en
 mémoire associés à des tâches du BPD.
 En les mettant à plat nous
-aurions un document qui pourrait ressembler au XML suivant~:
+aurions un document qui pourrait ressembler au XML suivant :
 
 \noindent\begin{minipage}{1.\textwidth}
 \begin{lstlisting}[language=BPEL]
