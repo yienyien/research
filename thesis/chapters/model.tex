@@ -1201,19 +1201,19 @@ Le tableau suivant présente le calcul de la première partie
 $\sum_{a\in A}\min_{b\in B} d(a,b)$ en calculant pour chaque \noeud
 source la distance minimum avec un \noeud cible puis la somme de ces
 minimums. Le résultat figure dans la
-dernière colonne de la dernière ligne, ici $0.27$:
+dernière colonne de la dernière ligne, ici $0.67$:
 \begin{center}
 \begin{tabular}{|l|cccccc||c|}
   \hline
   src/tgt     & \code{street}& \code{name}& \code{postCode}&  \code{state}& \code{country}& \code{additional} & min  \\
   \hline
   \code{street}    & $0$     & $0.9$      & $0.92$         &  $0.75$      & $0.88$        & $1$               & $0$  \\
-  \code{city}      & $0.85$  & $0.9$      & $0.92$         &  $0.27$      & $0.27$        & $1$               & $0.27$\\
+  \code{city}      & $0.85$  & $0.9$      & $0.92$         &  $0.67$      & $0.67$        & $1$               & $0.67$\\
   \code{postCode}  & $0.2$   & $0.9$      & $0$            &  $0.9$       & $0.9$         & $1$               & $0$  \\
   \code{country}   & $0.88$  & $0.88$     & $0.9$          &  $0.1$       & $0$           & $1$               & $0$  \\
   \hline
   \hline
-  $\Sigma$         & $1.93$  & $3.58$     & $2.74$          &  $2.02$     & $2.05$        & $4$               & \textbf{$0.27$}\\
+  $\Sigma$         & $1.93$  & $3.58$     & $2.74$          &  $2.02$     & $2.05$        & $4$               & \textbf{$0.67$}\\
   \hline
 \end{tabular}
 \end{center}
@@ -1221,8 +1221,8 @@ Un calcul similaire est effectué de l'ensemble cible vers l'ensemble
 source pour obtenir la seconde partie $\sum_{b\in B}\min_{a\in
   A}d(a,b)$. Sur l'exemple, la valeur de $1.98$ est obtenue.
 Finalement la similarité entre les descendants des deux \noeuds
-\code{address} et \code{tgtAddress} est de $\left(1-\frac{6\times 0.27+
-  4\times 1.98}{2\times 6 \times 4}\right)= 0.80125$.
+\code{address} et \code{tgtAddress} est de $\left(1-\frac{6\times 0.67+
+  4\times 1.98}{2\times 6 \times 4}\right)= 0.75125$.
 
 Enfin les trois similarités pour les trois contextes sont agrégées
 linéairement. Si $A$ est la similarité sur les ancêtres, $C$ la similarité sur les fils, $D$ la similarité sur les descendants et $S$ la similitude
@@ -1230,9 +1230,9 @@ provenant de la compatibilité des types, alors la nouvelle similarité entre
 les deux \noeuds est $a.A+c.C+d.D+s.S$, où $a+c+d+s=1$ sont les
 coefficients d'agrégation.
 Dans le cas de \code{address} et \code{tgtAddress}, $A=1$ car les deux
-\noeuds sont des racines, $C=0.71425$, $D=0.80125$ et $S=0.8$. Pour des poids
+\noeuds sont des racines, $C=0.71425$, $D=0.75125$ et $S=0.8$. Pour des poids
 équilibrés $a=c=d=s=\frac{1}{4}$, la similarité de contexte de ces
-deux \noeuds est $\frac{1}{4}(1+0.71425+0.80125+0.8)=0.828875$.
+deux \noeuds est $\frac{1}{4}(1+0.71425+0.75125+0.8)=0.816375$.
 
 
 \subsubsection{Génération d'appariements}
