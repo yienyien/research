@@ -511,7 +511,7 @@ boucles ou des alternatives. BPEL permet d'autres constructions touchant le
 flot de contrôle, mais ces dernières peuvent devenir très vite
 illisibles. 
 
-Ouyang, Dumas, van der Aalst et Hofstede~\cite{ouyang2006bpm}
+Ouyang, van der Aalst, Dumas et ter Hofstede~\cite{ouyang2006bpm}
 proposent des solutions pour la structuration du flot de contrôle pour
 le passage de BPMN à BPEL. Cette volonté de structuration est dans le
 but d'obtenir des documents générés lisibles. Ces trois solutions
@@ -531,7 +531,7 @@ L'algorithme de génération de code procède itérativement de la manière
 suivante : il reconnaît un composant dans le graphe, trouve son type,
 génère le code BPEL selon ce dernier, puis remplace l'ensemble de
 \noeuds par une nouvelle activité liée au code BPEL généré.
-La figure~\ref{fig:flowComponents} est extraite de l'article de
+La figure~\ref{fig:flowComponents} est extraite du rapport de
 référence~\cite{ouyang2006bpm} et expose l'ensemble des composants
 ainsi que le code BPEL générés par l'algorithme.
 
@@ -770,7 +770,7 @@ Puis on renseigne les \verb|<invoke/>|, \verb|<receive/>|,
 <bpel:onMessage operation="postQuestionaire" 
            partnerLink="postQuestionaireProviderPL"
            portType="complaint:complaint"
-           variable="postQuestionaireICont">/>
+           variable="postQuestionaireICont"/>
 (...)
 <bpel:reply operation="complaint" partnerLink="complaintProviderPL" 
        portType="complaint:complaint"
@@ -814,7 +814,7 @@ tâches du BPD.
 La difficulté de cette étape réside dans le fait que les modèles de flot
 de contrôle comme BPMN (et donc BPD) ne sont pas structurés. Ils n'exhibent
 pas de blocs logiques de flot. Or les langages tels que BPEL proposent de
-telles structures. Ce problème est expliqué et étudié dans les rapports
+telles structures. Ce problème est expliqué et étudié dans le rapport
 de~\cite{ouyang2006bpm} dont nous avons transposé la solution dans le
 domaine de l'ingénierie des modèles.
 Deux mécanismes d'extension ont été mis en place lors de la

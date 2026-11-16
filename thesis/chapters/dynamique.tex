@@ -278,7 +278,7 @@ La définition d'une extension dans WS-BPEL~2.0 commence par la
 déclaration d'un espace de noms propre à l'extension. Dans le cas des
 adaptations l'URI 
 \begin{verbatim}
-httt://www.yienyien.net/adapt
+http://www.yienyien.net/adapt
 \end{verbatim} 
 est choisie pour l'ensemble des
 extensions liées à l'adaptation.
@@ -325,7 +325,7 @@ copie des données de la partie \verb|#fromPart| de la variable
 \verb|#toVar|. Cette copie peut
 être précédée par l'application d'une traduction
 calculée au besoin par la plate-forme d'exécution. Ainsi, le type XML de la
-partie \verb|#fromVar| peut être différent du type \verb|#toPart|.
+partie \verb|#fromPart| peut être différent du type \verb|#toPart|.
 
 
 \subsubsection{Extension d'un moteur d'orchestration}
@@ -478,7 +478,7 @@ Un résumé est présent dans le code~\ref{fig:extendsBPELProcess}.
 %$
 
 Deux types de tests ont été effectués : la première série utilise le
-cache pour éviter la réutilisation, la seconde se passe sur un serveur
+cache pour éviter le recalcul, la seconde se passe sur un serveur
 dont l'utilisation du cache de traduction a été désactivée.
 Pour chacune de ces configurations, $20$ exécutions de la même orchestration ont
 été lancées afin d'obtenir une moyenne.
@@ -650,9 +650,9 @@ prend en argument le graphe de dépendance $G$, une place $p$ à
 optimiser et l'association courante $a$. Il retourne une mise à jour
 de l'association $a$ en choisissant le meilleur service $s_{min}$ pour $p$
 (ligne~11) sur un critère local. Pour cela il parcourt l'ensemble des
-services disponibles pour la place (ligne~2) et calcule le coût des
-dépendances entrantes (lignes~4 et~5) et sortantes
-(lignes~6 et~7). Il choisit alors le service qui minimise le coût total
+services disponibles pour la place (ligne~3) et calcule le coût des
+dépendances entrantes (lignes~5 et~6) et sortantes
+(lignes~7 et~8). Il choisit alors le service qui minimise le coût total
 (ligne~9).
 
 \begin{algorithm}[h]
@@ -692,10 +692,10 @@ dynamiques d'UTP :
   \item[réparation] avec l'algorithme local et global, ces
     expérimentations utilisent des données stockées dans le modèle de
     persistance par une optimisation globale. Les résultats sont
-    présentés en figure~\ref{fig:ubiScenario}.
+    présentés en figure~\ref{fig:fixScenario}.
   \item[découverte] avec l'algorithme local et global, ces
     expérimentations n'utilisent pas le modèle de persistance. Les
-    résultats sont présentés en figure~\ref{fig:fixScenario}.
+    résultats sont présentés en figure~\ref{fig:ubiScenario}.
 \end{description}
 Pour chacune de ces expérimentations, le nombre de services par place
 varie
