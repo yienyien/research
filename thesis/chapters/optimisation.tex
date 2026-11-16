@@ -586,7 +586,7 @@ suivantes :
   \alpha_{i-1}\left(\argmax_{s'\in S_{i-1}}(c(\{s'\},s)+\gamma_{i-1}(s'))\right)\\
 \end{eqnarray*}
 Ces formules de récursion permettent de calculer rapidement
-l'association optimale. En effet, sur une séquence de $n$ places qui acceptent chacune $m$ services, nous avons une complexité en $O(n\times m)$.
+l'association optimale. En effet, sur une séquence de $n$ places qui acceptent chacune $m$ services, nous avons une complexité en $O(n\times m^2)$.
 
 Prenons l'exemple de l'hypergraphe de dépendances de la
 figure~\ref{fig:seqDep}. Si nous disposons de deux services par place $p_i$,
@@ -666,10 +666,10 @@ topologique sur $HD$.
 
 Si l'hyperarbre a $n$ places, que chacune d'elles accepte $m$ services,
 qu'il y a $d$ dépendances et que $l$ est l'arité de la plus grande
-dépendance, alors la complexité du calcul est en $O(n\times d\times
-m^l\times l)$. Dans le cas de la séquence, $l=1$ et $d=n-1$, nous
+dépendance, alors la complexité du calcul est en $O(d\times
+m^{l+1}\times l)$. Dans le cas de la séquence, $l=1$ et $d=n-1$, nous
 retombons bien sur la formule de complexité de la séquence à savoir
-$O(n\times m)$.
+$O(n\times m^2)$.
 La résolution est donc exponentielle en fonction de l'arité des
 dépendances. Dans les cas réels, cette arité n'évolue que très peu avec
 la complexité du processus, une donnée ne dépendant que de trois ou
