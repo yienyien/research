@@ -4,21 +4,21 @@
 \label{sec:typeGen}
 \minitoc
 
-\ochap{C}{omme} nous l'avons déja mentionné, des travaux ont étudié les langages de
+\ochap{C}{omme} nous l'avons déjà mentionné, des travaux ont étudié les langages de
 schémas du point de vue des langages formels~\cite{1111631}. Il est
 intéressant de s'abstraire de la représentation XML en formalisant les
 objets manipulés pour mieux maîtriser et définir les traitements qui
 sont effectués sur les données XML.
 
 
-Nous invitons le lecteur à se rapporter au livre auquel on réfere
+Nous invitons le lecteur à se rapporter au livre auquel on réfère
 souvent sous l'acronyme TATA~\cite{tata2007} pour
 une description détaillée des notations et du vocabulaire utilisés dans
 ce chapitre. Nous ne détaillons pas l'ensemble de la théorie sur les
-langages d'arbres mais nous rappellons les bases nécessaires à la
+langages d'arbres mais nous rappelons les bases nécessaires à la
 compréhension de notre approche.
 
-Dans un premier temps nous étudions les langage d'arbres à arité
+Dans un premier temps nous étudions les langages d'arbres à arité
 fixée, c'est-à-dire dont le nombre de fils est fixé pour tous les
 types de \nnoeuds, ainsi que les différents automates (reconnaisseur, traducteur)
 de ce domaine. Nous étudions également les expressions régulières
@@ -35,7 +35,7 @@ de ces deux premières parties est d'amener à la définition d'une
 nouvelle classe de  traducteurs d'arbres sans arité adaptés à la
 génération automatique. Enfin, nous présentons un système permettant de
 générer automatiquement ces traducteurs à partir de la définition des
-schémas XML et d'informations pré-calculées.
+schémas XML et d'informations précalculées.
 
 % Comme nous l'avons déja mentionné, des travaux ont étudiés les langages de
 % schémas sous l'oeil des langages formels~\cite{1111631}. Il est alors
@@ -70,8 +70,8 @@ un couple $(\Sigma, Arity)$ où $Arity$ est une fonction $\Sigma\to
 N$. Cette fonction permet de récupérer l'arité d'un symbole de
 $\Sigma$. Pour simplifier l'écriture nous notons $t()$ si
 $Arity(t)=1$, $t(,)$ si $Arity(t)=2$ etc. Les symboles dont l'arité
-est égale à $0$ sont dits des constantes et sont notés sans parenthéses $t$.
-Nous utilisons de indifférement la forme arborescente et
+est égale à $0$ sont dits des constantes et sont notés sans parenthèses $t$.
+Nous utilisons indifféremment la forme arborescente et
 l'écriture sous forme de termes comme nous le montrons dans
 l'exemple. Par la suite, pour un alphabet à arités fixées $\Sigma$ nous
 notons $\Sigma_0$ l'ensemble des constantes et plus généralement
@@ -99,7 +99,7 @@ construction de symboles unaires et d'un symbole constant. La chaîne
 $maison$ peut être modélisée sous le terme $n(o(s(i(a(m(\nil))))))$
 avec l'alphabet $\Sigma=\{m(),a(),i(),s(),o(),n(),\nil\}$. L'écriture
 inversée du terme n'est pas intuitive mais par la suite nous nous
-intéressons à des automates ascendants qui <<remontent>> les arbres,
+intéressons à des automates ascendants qui \enquote{remontent} les arbres,
 c'est-à-dire qu'ils commencent à traiter les feuilles pour finir par
 la
 racine. Pour préserver l'analogie avec les automates finis, le début
@@ -114,9 +114,9 @@ Il faut remarquer que toutes les notions introduites par XML ne
 peuvent pas être directement modélisées par le formalisme introduit
 par le TATA. En effet, les attributs par exemple n'existent pas. De
 plus les données aux feuilles de l'arbre (les types simples selon le
-vocabulaire XML Schema) nous intéressent que peu, le but étant de
+vocabulaire XML Schema) ne nous intéressent que peu, le but étant de
 travailler de manière prioritaire sur la structure de l'arbre et non
-pas sur les données <<plates>> se trouvant aux feuilles.
+pas sur les données \enquote{plates} se trouvant aux feuilles.
 
 Plusieurs documents XML peuvent avoir la même structure arborescente
 mais des données feuilles différentes. La notion \emph{d'arbre
@@ -150,7 +150,7 @@ Par la suite, l'ensemble des outils et procédés détaillés ne feront
 référence qu'à des arbres supports.
 
 \begin{ex}
-Les deux documents XML suivant, tirés de l'exemple UTP, ont le même
+Les deux documents XML suivants, tirés de l'exemple UTP, ont le même
 arbre support.
 \begin{minipage}{.5\textwidth}% grpRequest
 \begin{lstlisting}[language=XML, numbers=none, framexleftmargin=0pt]
@@ -193,14 +193,14 @@ Dans un contexte où les documents XML sont représentés par des arbres,
 les schémas XML peuvent être modélisés par des grammaires
 d'arbres rationnelles~\cite{1111631}.
 Les grammaires d'arbres ne sont pas détaillées dans ce document mais il
-est possible de les extraire des XML Schemas. \`A partir de celles-ci
+est possible de les extraire des schémas XML. À partir de celles-ci
 on peut obtenir un automate acceptant des arbres à arités non fixées.
 Ces derniers sont présentés plus loin en
 section~\ref{sec:utt}. Un rappel des différents outils formels pour les
 arbres est effectué au préalable pour introduire le domaine.
 
 Par la suite nous nommons \emph{langage d'arbres} ou
-plus simplement \emph{langage}, quand il n'y pas d'ambigüité, un
+plus simplement \emph{langage}, quand il n'y a pas d'ambiguïté, un
 ensemble d'arbres.
 
 \subsection{Automate acceptant pour arbres à arité fixée}
@@ -217,7 +217,7 @@ systèmes se nomment des \emph{automates d'arbres à états finis}.
 \begin{definition}[Automate d'arbres à états finis]
 Un automate d'arbres à états finis sur $\Sigma$ est un tuple
 $\mathcal{A}=(Q,\Sigma,Q_f, \Delta)$ où $Q$ est un ensemble d'états,
-$Q_f\subseteq Q$ est un sous-ensemble de $Q$ délimitant les états dit
+$Q_f\subseteq Q$ est un sous-ensemble de $Q$ délimitant les états dits
 \emph{finaux} et $\Delta$ est un ensemble de règles de transition du
 type suivant:
 \begin{eqnarray*}
@@ -241,7 +241,7 @@ constante. Elles sont automatiquement déclenchées au lancement sur les
 feuilles de la reconnaissance.
 
 \begin{ex}
-Le langage suivant permet de reconnaitre seulement l'arbre.
+Le langage suivant permet de reconnaître seulement l'arbre.
 \begin{displaymath}
 \begin{array}{ll}
 \Tree [.address [.street pcdata ] [.city pcdata ] [.country
@@ -282,7 +282,7 @@ pcdata ] ] ] \\
 \end{array}
 \end{displaymath}
 \normalsize
-\noindent Or $q_a\in Q_f$ l'arbre est donc reconnu.
+\noindent Or $q_a\in Q_f$, l'arbre est donc reconnu.
 \end{ex}
 
 Les variables de substitution $x_0,\ldots, x_n$ permettent de
@@ -296,8 +296,8 @@ possible d'écrire un automate d'arbres reconnaissant des chaînes de
 caractères mises sous la forme d'arbres.
 
 \begin{ex} L'automate à états finis reconnaissant le langage constitué seulement du
-  mot <<son>> est constitué des règles de transition de gauche.
-  Nous avons noté à droite les règles correspondantes permettant de reconnaitre
+  mot \enquote{son} est constitué des règles de transition de gauche.
+  Nous avons noté à droite les règles correspondantes permettant de reconnaître
  $n(o(s(\nil)))$.
 \begin{center}
 \begin{math}
@@ -335,7 +335,7 @@ conjointement.
   & \includegraphics[scale=0.45]{son4-stg} %
 \end{tabular}
 \caption{Correspondances entre automate d'arbres et automate à états
-  finis.}
+  finis}
 \label{fig:correspondante}
 \end{centering}
 \end{sidewaysfigure}
@@ -353,7 +353,7 @@ définir des expressions régulières d'arbres. Ces expressions permettent
 de définir des langages d'arbres. Alors que dans le cas des chaînes de
 caractères la concaténation se fait toujours en bout de chaîne, le cas
 de l'arbre est un peu plus difficile à traiter. En effet il existe
-plusieurs feuilles de l'arbre ou le nouvel arbre peut venir se
+plusieurs feuilles de l'arbre où le nouvel arbre peut venir se
 greffer. Pour résoudre ce problème la concaténation se fait à une
 position explicite par substitution de variables.
 Soit $\Consts$ un ensemble de constantes disjoint de
@@ -425,7 +425,7 @@ arités non fixées dans la seconde partie de ce chapitre.
 
 \subsection{Traducteur rationnel}
 
-\subsubsection{Les cas des chaînes de caractères}
+\subsubsection{Le cas des chaînes de caractères}
 Avant d'étudier les traducteurs d'arbres rationnels nous allons
 rapidement rappeler les traducteurs rationnels sur les chaînes de
 caractères.
@@ -433,8 +433,8 @@ caractères.
 \begin{definition}[Traducteur rationnel] Un traducteur rationnel est un tuple
 $R=(Q,\Sigma,\Sigma', Q_i, Q_f, \Delta$ où Q est un ensemble d'états,
 $\Sigma$ et $\Sigma'$ sont respectivement l'alphabet d'entrée et
-l'alphabet de sortie, $Q_i, Q_f\subseteq Q$ sont respectivement les
-ensembles d'états initiaux et l'ensemble des états finaux. Enfin
+l'alphabet de sortie, $Q_i, Q_f\subseteq Q$ sont respectivement
+l'ensemble des états initiaux et l'ensemble des états finaux. Enfin
 $\Delta$ est un ensemble de règles de la forme suivante:
 \begin{eqnarray*}
   t(q) &\to & q'(m),
@@ -449,7 +449,7 @@ une sous-chaîne $m$.
 
 \begin{ex}
 Il est possible de définir un traducteur permettant de transformer
-<<maison>> en <<house>>. Ce dernier contient les règles de transition
+\enquote{maison} en \enquote{house}. Ce dernier contient les règles de transition
 suivantes:
 \begin{eqnarray*}
   m(q_{start}) &\to & q_m(h) \\
@@ -470,13 +470,13 @@ suivantes:
 \end{ex}
 
 \subsubsection{Les traducteurs rationnels d'arbres}
-Alors que les automates acceptant ascendant et descendant 
-étaient strictement équivalents il n'en est pas de même pour les
+Alors que les automates acceptants ascendants et descendants
+étaient strictement équivalents, il n'en est pas de même pour les
 traducteurs d'arbres. Ces deux types ne sont pas
 capables de capturer les mêmes classes de traductions. Nous nous
 intéressons dans cette thèse uniquement aux traducteurs ascendants.
 Nous pensons qu'il est plus pertinent de procéder ainsi dans le
-domaine des données XML. Ces traducteurs se
+domaine des données XML. Ces traducteurs
 reposent sur les données aux feuilles pour orienter la forme finale de
 l'arbre produit. Ce choix reste discutable mais est une hypothèse de
 travail retenue dans le reste de la thèse.
@@ -520,7 +520,7 @@ l'arbre de droite par le traducteur $\Gamma$:
 \Tree [.tgtAddress [.place [.name pcdata ] [.postCode pcdata ] ] [.street pcdata ] ] 
 \end{array}\end{array}
 \end{displaymath}
-Le traducteur $\Gamma$ est consistuté des règles suivantes:
+Le traducteur $\Gamma$ est constitué des règles suivantes:
 \begin{eqnarray}
   pcdata &\to& q_{d}(pcdata) \label{rule:tt:data}\\
   street(q_{d}(x))&\to& q_s(street(x)) \label{rule:tt:street}\\
@@ -548,13 +548,13 @@ Ces traducteurs sont destinés à adapter des données XML en
 transformant la structure de données arborescente qui héberge les
 données feuilles. Ils doivent donc limiter le plus possible
 la création de constantes $pcdata$. En effet ces \noeuds présents
-dans les arbres support capturent les données non structurées des
+dans les arbres support capturent les données non-structurées des
 documents XML. Il est donc très difficile (voire impossible) de les
 créer de toutes pièces lorsque le traducteur rationnel sera porté à un
-sytème opérationnel.
+système opérationnel.
 Sous ces conditions, il est possible de générer automatiquement un
 traducteur d'arbres XML
-en XSLT2.0 à partir d'un traducteur d'arbres ascendant. 
+en XSLT~2.0 à partir d'un traducteur d'arbres ascendant. 
 
 \begin{ex}
 Dans l'exemple suivant nous présentons un arbre source et un arbre
@@ -619,24 +619,24 @@ peuvent avoir des propriétés intéressantes.
      \end{minipage}
   \end{math}
   \caption{Binarisation d'un arbre par l'encodage
-    premier-fils-prochain-frère.}
+    premier-fils-prochain-frère}
   \label{fig:binaryTree}
 \end{figure}
 
 Toutefois des limites intrinsèques au modèle persistent. Ainsi il est
-difficile de faire <<descendre>> de l'information lors de
+difficile de faire \enquote{descendre} de l'information lors de
 l'utilisation d'un traducteur d'arbres réguliers ascendant.
 Ce qui pourrait être une limite acceptable dans certains cas ne l'est
 plus dans le cas d'une représentation binaire premier-fils-prochain-frère. La
 figure~\ref{fig:swapChild} présente un arbre d'origine et l'arbre
 résultant de la permutation des fils de la racine. Leur représentation
-binaire en premier-fils-prochain-frère a été rajouté. Il n'est pas
+binaire en premier-fils-prochain-frère a été rajoutée. Il n'est pas
 possible de trouver un traducteur rationnel d'arbres permettant
 d'échanger les deux fils sur la représentation binaire sans détruire
 puis reconstruire les données feuilles $pcdata$. Il est également
 difficile de stocker plusieurs informations pour les délivrer plus
 haut dans l'arbre. La figure~\ref{fig:stockChild} expose un arbre
-transformé en <<mangeant>> un \noeud et en faisant remonter les
+transformé en \enquote{mangeant} un \noeud et en faisant remonter les
 feuilles au niveau supérieur. Ce genre de traductions n'est pas
 réalisable en traducteurs rationnels.
 \begin{figure}
@@ -653,7 +653,7 @@ réalisable en traducteurs rationnels.
       ] ] [.ityTag pcdata {.} ] ] {.} ]
     \end{array}
   \end{math}
-  \caption{\'Echange de fils dans un arbre et un représentation binaire.}
+  \caption{Échange de fils dans un arbre et une représentation binaire}
   \label{fig:swapChild}
   \end{centering}
 \end{figure}
@@ -668,24 +668,24 @@ réalisable en traducteurs rationnels.
       [.line pcdata ] ]
     \end{array}
   \end{math}
-  \caption{Remontée de plusieurs \noeuds lors d'une traduction.}
+  \caption{Remontée de plusieurs \noeuds lors d'une traduction}
   \label{fig:stockChild}
   \end{centering}
 \end{figure}
 
 En théorie il est possible de composer les traducteurs pour en obtenir
-de plus puissant. Le théorème 6.4.4 du TATA traîte de cette propriété
+de plus puissants. Le théorème 6.4.4 du TATA traite de cette propriété
 et la prouve:
 \begin{theorem}[Hiérarchie des traducteurs d'arbres]
   Nous obtenons une hiérarchie infinie en composant des traducteurs
   d'arbres ascendants. De plus toute composition de $n$ traducteurs
   remontants peut être effectuée par une composition de $n+1$
-  traducteurs descendants et vice-et-versa (toute composition de $n$
-  traducteurs dessendants peut être effectuée par une composition de
+  traducteurs descendants et vice versa (toute composition de $n$
+  traducteurs descendants peut être effectuée par une composition de
   $n+1$ traducteurs ascendants).
 \end{theorem}
 Notre but final n'est pas de trouver un modèle de traduction d'arbres mais
-bel et bien de produire automatiquement un traducteur d'arbre. Malgrè
+bel et bien de produire automatiquement un traducteur d'arbres. Malgré
 ces résultats théoriques puissants, il est difficile et coûteux de
 générer $n$ traducteurs rationnels d'arbres pour obtenir une traduction
 désirée. Il est donc nécessaire de trouver un autre modèle pour
@@ -714,7 +714,7 @@ reproduire l'entrée dans cette version et se contentera de
 \begin{definition}[Automates de haies]
   Un automate de haies sur $\Sigma$ est un quadruplet
 $\mathcal{A}=(Q,\Sigma,Q_f, \Delta)$ où Q est un ensemble d'états
-(unaires), $Q_f\subseteq Q$ est en ensemble d'états finaux, et $\Delta$
+(unaires), $Q_f\subseteq Q$ est un ensemble d'états finaux, et $\Delta$
 est un ensemble de règles de la forme:
 \begin{eqnarray*}
   t(R) &\to& q
@@ -725,7 +725,7 @@ présent dans la règle de transition est nommé \emph{langage
 \end{definition}
 
 L'acceptation d'un arbre par l'automate peut être comprise de manière
-similaire au cas à arité fixe. Les états <<remontent>> et ne passent une
+similaire au cas à arité fixe. Les états \enquote{remontent} et ne passent une
 haie que si celle-ci est reconnue par le langage horizontal.
 
 \begin{ex}
@@ -756,7 +756,7 @@ Il est possible d'obtenir l'automate acceptant les supports d'un
 langage XML à partir d'un schéma XML. Les types complexes du XML Schema
 définissent des langages horizontaux. Pour chaque définition d'un
 élément $e$ définissant une balise $b$ ayant pour type $t$ une règle de la
-forme $b(R)\to q_e$ où $R$ est le langage définit par $t$. Un type
+forme $b(R)\to q_e$ où $R$ est le langage défini par $t$. Un type
 simple génère un état $q_d$ et
 une règle $pcdata\to q_{d}$ est ajoutée à l'automate. Les
 attributs sont traités de la même manière que les éléments.
@@ -798,29 +798,29 @@ haies présenté:
 \section{Nouveaux outils pour les langages de haies}
 Nous avons entamé le développement de nouveaux outils formels pour traiter les
 langages de haies. Le but est de pouvoir générer automatiquement un
-traducteur de haies. Ces derniers sont notés $HT$ pour <<\emph{Hedge
-  Transducer}>>. Ce sont les équivalents des traducteurs
+traducteur de haies. Ces derniers sont notés $HT$ pour \enquote{\emph{Hedge
+  Transducer}}. Ce sont les équivalents des traducteurs
 d'arbres mais transformant des haies entières. Cette génération
 automatique, qui sera décrite dans la section~\ref{sec:genHT},
-s'appuie sur des expression régulières de haies pour trouver les
+s'appuie sur des expressions régulières de haies pour trouver les
 similitudes et construire les traducteurs de haies. 
 
 Ce chapitre contient principalement une
-modélisation formelles de nouveaux outils pour traîter les arbres à
+modélisation formelle de nouveaux outils pour traiter les arbres à
 arités non fixées, et donc les arbres XML. C'est une modélisation
-nouvelle qui n'a pas été développé dans le TATA.
+nouvelle qui n'a pas été développée dans le TATA.
 
 Nous voyons donc
 dans un premier temps une définition de la généralisation des
 expressions régulières d'arbres, puis nous voyons comment obtenir
-l'expression correspondante à un XML Schema. Pour cela nous avons
+l'expression correspondante à un schéma XML. Pour cela nous avons
 besoin de poser et de démontrer une forme généralisée aux haies du lemme
 d'Arden. Enfin nous définissons les traducteurs de haies. Ceux-ci
-avont la capactié de traduire des arbres à arités non fixées. Enfin
+auront la capacité de traduire des arbres à arités non fixées. Enfin
 nous voyons un système permettant de générer un tel traducteur à
-partir des l'expressions régulières de haies définissant
-respectivement le langage source et cible provenant des XML Schema
-d'entrée et sortie de l'adaptateur recherché.
+partir des expressions régulières de haies définissant
+respectivement le langage source et cible provenant des schémas XML
+d'entrée et de sortie de l'adaptateur recherché.
 
 
 \subsection{Expressions régulières de haies}
@@ -828,9 +828,9 @@ d'entrée et sortie de l'adaptateur recherché.
 Les expressions régulières de haies définissent un langage de
 haies. C'est une généralisation des expressions régulières d'arbres au
 domaine des haies. Les algorithmes de génération de traducteurs se basent
-sur cette représentation des XML Schemas.
+sur cette représentation des schémas XML.
 
-\begin{definition}[Expressions Régulières de haies]
+\begin{definition}[Expressions régulières de haies]
 L'ensemble $\Hregex(\Sigma,\Consts)$ des expressions régulières de
 haies sur $\Sigma$ et $\Consts$ est le plus petit ensemble défini:
 \begin{itemize}
@@ -897,7 +897,7 @@ haies est définie par le langage qu'elle représente.
 \end{ex}
 
 \subsubsection{Lemme d'Arden généralisé}
-Nous obtenons les types des arbres XML sous la forme de type XML
+Nous obtenons les types des arbres XML sous la forme de types XML
 Schema, qui sont comme nous l'avons vu des grammaires d'arbres. Ces
 grammaires d'arbres sont immédiatement convertibles en automates
 d'arbres. Mais la solution que nous avons développée pour la génération
@@ -935,7 +935,7 @@ généralisé aux langages de haies:
 
 
 Pour démontrer la première partie du lemme il est utile de remarquer
-le lemme suivant:$\forall n, X=A^nB \cup A^{n-1}B \cup \ldots \cup A^1B \cup
+le lemme suivant: $\forall n, X=A^nB \cup A^{n-1}B \cup \ldots \cup A^1B \cup
 A^0B$. Ce lemme est prouvé par induction sur $n$.
 Grâce à celui-ci il est possible de prouver les deux sens de
 l'inclusion:
@@ -954,15 +954,15 @@ A^{*,\hole}._{\hole}B$ et $X\supseteq A^{*,\hole}._{\hole}B$
   A._{\hole}X\subseteq X$. Pour $n=0$ nous avons bien $B\subseteq X$.
   Nous avons donc $\forall n\geq 0, A^{n,\hole}._{\hole}B\subseteq X$. Nous
   pouvons en conclure que $A^{*,\hole}._{\hole}B\subseteq X$.
-  \item[$X\subseteq A^{*,\hole}._{\hole}B$:] Soit une haie $h$ de $X$
-    de. Nous allons montrer l'appartenance de $h$ à
+  \item[$X\subseteq A^{*,\hole}._{\hole}B$:] Soit une haie $h$ de $X$.
+    Nous allons montrer l'appartenance de $h$ à
     $A^{*,\hole}._{\hole}B$ par induction sur la profondeur $k$ de $h$.
     Puisque $X\subseteq A._{\hole}X\cup B$: soit $h\in A._{\hole}C$,
     soit $h\in B$.
     Pour le premier cas si $h\in B$ nous obtenons directement $h\in
     A^{*,\hole}._{\hole}B$.
     Pour le second cas si $h\in A._{Box}X$, il existe $h'\in A$ et
-    $h''\in X$ tel que $h=h'._{\hole}h''$, mais puisque $\hole\notin A$,
+    $h''\in X$ tels que $h=h'._{\hole}h''$, mais puisque $\hole\notin A$,
     nous savons que $h'$ n'est pas $\hole$, donc la profondeur de
     $h''<h$. Donc l'hypothèse d'induction s'applique sur $h''$ ce qui
     implique que
@@ -972,12 +972,12 @@ A^{*,\hole}._{\hole}B$ et $X\supseteq A^{*,\hole}._{\hole}B$
 \end{description}
 
 \subsubsection{Des automates aux expressions régulières}
-De manière similaire aux automates à états finis il est possible de
+De manière similaire aux automates à états finis, il est possible de
 transformer un automate à arité non fixée en expression régulière
 d'arbres. Le procédé se déroule de la manière suivante: les règles de
 transition sont transformées en ensemble d'équations, puis les états non-terminaux
 sont éliminés un à un par substitution. Lorsqu'une équation récursive
-apparait elle est aplatie en utilisant le lemme d'Arden
+apparaît, elle est aplatie en utilisant le lemme d'Arden
 généralisé. L'expression régulière finale est une union de l'ensemble
 des expressions régulières des états finaux.
 
@@ -1020,7 +1020,7 @@ des expressions régulières des états finaux.
 
 
 \begin{ex}
-  L'automate suivant reconnait une forme binarisée de l'exemple
+  L'automate suivant reconnaît une forme binarisée de l'exemple
   précédent. Les arbres appartenant au langage sont exposés par la
   figure~\ref{fig:binaryTree}:
   \begin{eqnarray*}
@@ -1084,7 +1084,7 @@ produits pour les inclure dans une nouvelle structure comme c'était
 le cas dans le domaine des arités fixées. Une première définition
 propose des traducteurs utilisant une fonction abstraite
 $\Prod$ dont le but est d'aller récupérer les sous-arbres
-déjà produits. Cette fonction sera concrétisé par la suite. Pour
+déjà produits. Cette fonction sera concrétisée par la suite. Pour
 l'instant nous ne définissons que sa signature. Son domaine de
 définition est le langage horizontal de haies de la règle concernée, noté $R$
 par la suite, et son codomaine est l'ensemble des forêts
@@ -1094,7 +1094,7 @@ capturant les sous-forêts correspondantes.
 
 \begin{definition}[Traducteur de haies]
 Un traducteur de haies est un tuple $HT=(Q,\Sigma,\Sigma',
-Q_f, \Delta)$ , où $Q$ est l'ensemble des états, $Q_f\subseteq Q$ est
+Q_f, \Delta)$, où $Q$ est l'ensemble des états, $Q_f\subseteq Q$ est
 le sous-ensemble des états finaux, $\Sigma,\Sigma'$ sont
 respectivement les alphabets d'entrée et de sortie et $\Delta$ est un
 ensemble de règles de la forme:
@@ -1162,7 +1162,7 @@ forme $t\rightarrow_{T}^* q(t')$, telle que $q$ soit un état final.
     pcd ] ] ] \end{array}
     \end{array}
   \end{displaymath}
-  Où $T$ est le traducteur de haies suivant:
+  où $T$ est le traducteur de haies suivant:
   \begin{eqnarray}
     pcd &\to&    q_{\delta}(pcd) \label{rule:data}\\
     b(q_{\delta}(x)) &\to& q_b(i(x))\label{rule:b} \\
@@ -1217,7 +1217,7 @@ forme $t\rightarrow_{T}^* q(t')$, telle que $q$ soit un état final.
    \begin{array}{c}\Tree [.{q_a'} [.g  [.h [.i pcd ] [.j pcd ] [.k pcd ] ] {\ldots} [.h [.i pcd ] [.j pcd ] [.k pcd ] ] ] ] \end{array}
     \end{array}
     \end{displaymath}
-    \caption{Séquence de traduction de haies.}
+    \caption{Séquence de traduction de haies}
     \label{fig:hedgeTransducerEx}
     \end{sidewaysfigure}
 \end{ex}
@@ -1235,7 +1235,7 @@ régulière.
 Soit $r$ un arbre d'expression régulière classique.
 L'ensemble $\Prodex_r(\Sigma\cup\Consts)$ des expressions de
 production d'arbres sur
-$\Sigma\cup\Consts$, où $\Consts$ est une ensemble de
+$\Sigma\cup\Consts$, où $\Consts$ est un ensemble de
 constantes disjoint de $\Sigma$, à partir d'une expression régulière de
 haies $r$ est le plus petit ensemble tel que:
 \begin{itemize}
@@ -1357,11 +1357,11 @@ d'expressions régulières de haies, d'où la nécessité de la première étape
 Finalement la phase de production utilise l'arbre de dérivation précédemment
 calculé pour générer un traducteur HT.
 
-Les XML Schema se présentent sous la forme de grammaires d'arbres mais 
+Les schémas XML se présentent sous la forme de grammaires d'arbres mais
 nous avons vu en section~\ref{sec:hexpr} qu'il était possible d'en
 déduire une expression régulière de haies.
 Il est donc possible d'obtenir une expression régulière de haies à
-partir des XML Schemas sources et cible. La phase d'induction décompose
+partir des schémas XML source et cible. La phase d'induction décompose
 ces expressions régulières conjointement.
 
 \subsection{Le système d'induction}
@@ -1475,7 +1475,7 @@ feuilles. Une telle induction est notée $I(\Lambda\vdash \Theta)$.
 \end{definition}
 Une dérivation est dite \emph{bien fondée} si toutes ses feuilles sont
 bien fondées. Les listes d'expressions régulières $\Lambda'$ et
-$\Theta'$ consituent le contexte d'application de la règle. Elles ne sont pas
+$\Theta'$ constituent le contexte d'application de la règle. Elles ne sont pas
 modifiées par l'étape d'induction où elles sont introduites.
 Le but de la phase d'induction est de trouver une
 induction bien fondée pour un séquent conclusion correspondant à la
@@ -1591,7 +1591,7 @@ séquents d'une induction en commençant par les feuilles.
 Nous notons $\mathcal{T}(\Lambda\vdash\Theta)$ un ensemble de
 traducteurs qui vérifient la relation d'équivalence introduite dans la
 définition~\ref{def:sequent}. Pour l'ensemble des règles que
-nous avons indroduites pour l'instant, $\Lambda$ et $\Theta$ ne sont
+nous avons introduites pour l'instant, $\Lambda$ et $\Theta$ ne sont
 constituées que d'une seule expression régulière de haies.
 $\mathcal{T}(\Lambda\vdash\Theta)$ est alors réduit à un ensemble
 singleton ne contenant qu'une seule transformation $\Gamma$. Par
@@ -1623,21 +1623,21 @@ nous utilisons une notation pointée proche de celles utilisées dans
 les langages à objets. Ainsi, si $\Gamma$ est un traducteur de haies,
 $\Gamma.Q$ correspond à l'ensemble des états de $\Gamma$,
 $\Gamma.\Sigma$ correspond à l'alphabet source, $\Gamma.\Sigma'$ à
-l'alphabet cible, $\Gamma.Q_f$ à l'ensemble des états acceptant, et
-$\Gamma.\Delta$ à l'ensemble des règles de transitions du traducteur.
+l'alphabet cible, $\Gamma.Q_f$ à l'ensemble des états acceptants, et
+$\Gamma.\Delta$ à l'ensemble des règles de transition du traducteur.
 
 Nous reprenons maintenant les règles d'induction définies précédemment
 et nous leur ajoutons une partie production. 
-L'ensemble des traducteurs que nous définissons à pour alphabet source
+L'ensemble des traducteurs que nous définissons a pour alphabet source
 et cible respectivement $\Sigma$ et $\Sigma'$.
 Soit $s\in\Sigma$ et
-$t\in\Sigma'$ un traducteur qui lit $s$ et produit $t$ peut s'écrire
+$t\in\Sigma'$, un traducteur qui lit $s$ et produit $t$ peut s'écrire
 de la manière suivante:
 \begin{displaymath}
   \ttinfer{\Gamma.Q&=&\{q\} \\ \Gamma.Q_f&=&\{q\} \\ \Gamma.\Delta&=& \{s \to q,t\}}{s\vdash t}{}
 \end{displaymath}
 De manière assez similaire il est possible de définir une partie
-production lorsque qu'on décompose conjointement l'arborescence source
+production lorsqu'on décompose conjointement l'arborescence source
 et cible. Si nous avons à notre disposition un traducteur $\Gamma_1$ qui
 permet de traduire une haie de $[\![H_s]\!]$ en une haie de
 $[\![H_t]\!]$ alors il suffit de rajouter un état et une règle à
@@ -1658,7 +1658,7 @@ en mettant en séquence les deux sous-traducteurs.
     &&\{(q_{f1}.q_{f_2}\to q, 00.01) | q_{f1}\in\Gamma_1.Q_f, q_{f2}\in\Gamma_2.Q_f\}
   } {H_s.H_s'\vdash H_t.H_t'}{H_s\vdash H_t & H_s'\vdash H_t'}
 \end{displaymath}
-Dans le cas où le langage cible de la prémisse est inclu dans le
+Dans le cas où le langage cible de la prémisse est inclus dans le
 langage cible de la conclusion, le traducteur associé à la prémisse
 suffit pour la conclusion.
 \begin{displaymath}
@@ -1703,7 +1703,7 @@ suffit pour la conclusion.
       }\bigskip\bigskip\bigskip
     }
   \end{displaymath}
-  \caption{Induction et production sur un exemple.}
+  \caption{Induction et production sur un exemple}
   \label{fig:production}
   \end{sidewaysfigure}
   On peut alors appliquer le traducteur trouvé à la racine sur
@@ -1737,7 +1737,7 @@ l'étude a été synthétisée dans le TATA~\cite{tata2007}. Nous rappelons
 les grands principes et présentons les modèles dont s'inspirent
 nos propres traducteurs.
 
-Nous généralisons ensuite ces concepts pour traîter des haies,
+Nous généralisons ensuite ces concepts pour traiter des haies,
 c'est-à-dire des forêts ordonnées. Cette généralisation permet d'obtenir des
 traducteurs qui prennent en compte des arbres à arités non
 fixées sans utiliser une binarisation. Une fois ces outils sur les haies
@@ -1753,7 +1753,7 @@ rapportée en annexe~\ref{sec:HTRK}.
 Ces travaux ne sont pas complets. En effet le système qui détermine
 un arbre d'induction n'a pas encore été défini. Le choix des règles à
 appliquer dans la mise en \oeuvre logicielle est actuellement effectué
-à l'aide d'une intéraction avec l'utilisateur.
+à l'aide d'une interaction avec l'utilisateur.
 La technique envisagée pour la résolution automatique de ce problème est la définition d'une
 fonction de coût sur les règles. Cette valeur serait calculée grâce
 aux liens découverts à l'étape d'appariement de notre première solution, présentée en
