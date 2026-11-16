@@ -2,7 +2,7 @@
 
 %==================== Language and fonts ====================
 \usepackage{fontspec}
-\usepackage[french]{babel}
+\usepackage[english,french]{babel} % french is the main language
 \usepackage{microtype}
 \usepackage{csquotes}
 
@@ -50,31 +50,55 @@
 
 %==================== Code listings ====================
 \usepackage{listings}
+\lstloadaspects{html}% tagstyle, used for XML-like languages
 \definecolor{darkGreen}{rgb}{0.20,0.50,0.15}
 \renewcommand{\lstlistlistingname}{Extraits de programmes}
 \renewcommand{\lstlistingname}{Code}
-\lstset{
-  basicstyle=\scriptsize,
+\definecolor{lstKeyword}{rgb}{0.10,0.20,0.60}
+\definecolor{lstString}{rgb}{0.65,0.15,0.15}
+\definecolor{lstRule}{gray}{0.55}
+\definecolor{lstBackground}{gray}{0.97}
+\definecolor{lstNumber}{gray}{0.45}
+% Common listing style (the style guide, docs/style-guide.md, gives its rules).
+\lstdefinestyle{thesis}{
+  basicstyle=\ttfamily\footnotesize,
   numbers=left,
-  numberstyle=\tiny,
-  stepnumber=4,
+  numberstyle=\ttfamily\tiny\color{lstNumber},
+  stepnumber=1,
   firstnumber=1,
-  numbersep=5pt,
+  numbersep=6pt,
   showspaces=false,
   showstringspaces=false,
   showtabs=false,
-  frame=trBL,
-  frameround=fttt,
-  framexleftmargin=13pt,
-  xleftmargin=13pt,
+  frame=single,
+  rulecolor=\color{lstRule},
+  framerule=0.4pt,
+  framesep=4pt,
+  backgroundcolor=\color{lstBackground},
+  xleftmargin=20pt,
+  framexleftmargin=18pt,
+  xrightmargin=0pt,
+  framexrightmargin=0pt,
+  aboveskip=1.2ex,
+  belowskip=0.8ex,
   tabsize=2,
   captionpos=b,
   breaklines=true,
   breakatwhitespace=false,
+  breakautoindent=true,
+  breakindent=0pt,
+  prebreak=\mbox{\textcolor{lstRule}{\tiny$\searrow$}},
+  postbreak=\mbox{\textcolor{lstRule}{$\hookrightarrow$}\space},
+  columns=fullflexible,
+  keepspaces=true,
   escapeinside={\%*}{*)},
   mathescape=false,
-  commentstyle=\color{darkGreen},
+  keywordstyle=\color{lstKeyword},
+  tagstyle=\color{lstKeyword},
+  stringstyle=\color{lstString},
+  commentstyle=\color{darkGreen}\itshape,
 }
+\lstset{style=thesis}
 \lstdefinelanguage{SAWSDL}[]{XML}{morekeywords={sawsdl:modelReference}}
 \lstdefinelanguage{WSDL}[]{XML}{
   morekeywords={wsdl:definitions, wsdl:import, wsdl:types,
@@ -106,7 +130,7 @@
 %==================== Thesis-specific commands ====================
 % Attribute-grammar rule tables (chapter "model").
 \newenvironment{grule}[1]{%
-  \lstset{frame=none, language=XSLT, numbers=none, mathescape=true}%
+  \lstset{frame=none, backgroundcolor={}, language=XSLT, numbers=none, mathescape=true}%
   \begin{tabular*}{0.95\linewidth}{@{\extracolsep{\fill}} | l c |}
   \hline
   {\textbf{#1}}\hspace{5mm}  (N.rule.type==#1)& \\
@@ -115,7 +139,7 @@
   & \\
   \hline
   \end{tabular*}
-  \lstset{frame=trBL, numbers=left, mathescape=false}%
+  \lstset{style=thesis, language={}}%
 }
 \newcommand{\sselect}[1]{$\uparrow$Select:=#1 & \\}
 \newcommand{\smode}[1]{$\uparrow$Mode:=#1 & \\}
