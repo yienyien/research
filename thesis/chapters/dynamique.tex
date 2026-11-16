@@ -2,17 +2,17 @@
 \minitoc
 
 \ochap{L}es travaux présentés précédemment concernent une approche statique,
-hors-ligne, de la composition s'effectuant dans le cadre d'un atelier
+hors ligne, de la composition s'effectuant dans le cadre d'un atelier
 de conception. Ce chapitre vise à adapter les résultats
 obtenus au cas où, étant donné une composition concrète existante, un
 des services utilisés disparaît ou est modifié. Il s'agit alors
-d'effectuer une reconfiguration dynamique «à chaud» en trouvant un
+d'effectuer une reconfiguration dynamique \enquote{à chaud} en trouvant un
 service de substitution. Un problème de temps de réponse se pose alors
 qui n'était pas présent dans le cas statique et les techniques
 utilisées devront être adaptées en conséquence.
 
-Plusieurs scénarios d'exécution d'UTP avait été définis dans le
-chapitre~\ref{sec:utp}
+Plusieurs scénarios d'exécution d'UTP avaient été définis dans le
+section~\ref{sec:utp} du chapitre
 traitant du contexte technologique de la thèse. La réparation de
 processus métier et la découverte puis sélection de nouveaux services
 sont les deux cas d'utilisation nécessitant une utilisation dynamique
@@ -20,12 +20,12 @@ des solutions de sélection sur critère de qualité de composition ainsi
 que la génération automatique d'adaptateurs.
 
 
-Dans un premier temps nous présentons dans la section~\ref{sec:dyn}
+Dans un premier temps, nous présentons dans la section~\ref{sec:dyn}
 nos travaux autour du calcul d'adaptation dynamique avec deux
 solutions proposées et des études de performances. Dans la
 section~\ref{sec:choice} nous décrivons nos solutions pour le choix
 dynamique des services pour la mise en \oeuvre de processus métier.
-Enfin le lien entre ces deux parties est fait dans la
+Enfin, le lien entre ces deux parties est fait dans la
 section~\ref{sec:both} avant de conclure.
 
 \newpage
@@ -38,44 +38,44 @@ permettant la mise en \oeuvre de processus métier dans un contexte
 d'architectures orientées services.  Nous proposons deux contributions
 distinctes mais interconnectées: \emph{la génération automatique
   d'adaptateurs de données} présentée en section~\ref{sec:adhocGen}
-et~\ref{sec:typeGen} permet de fournir
+et au chapitre~\ref{sec:typeGen} permet de fournir
 automatiquement des traductions se plaçant entre les appels de
 services pour assurer la bonne compatibilité des types.  Et
-\emph{l'optimisation des compositions}~\ref{sec:optimSelect} permet de faire un
-choix de services pour mettre en \oeuvre une activité en se basant
+\emph{l'optimisation des compositions} du chapitre~\ref{sec:optimSelect} permet de faire une
+sélection de services pour mettre en \oeuvre une activité en se basant
 sur la notion de qualité de composition définie.
 
 Les solutions précédentes se placent toutes dans un contexte
-hors-ligne illustré par le scénario \emph{Mise en \oeuvre} défini pour
+hors ligne illustré par le scénario \emph{Mise en \oeuvre} défini pour
 UTP qui se déroule lors de l'étape~\ref{fig:etapes:implem} de la vie
 d'un processus métier rappelé ici:
 \begin{enumerate}
-  \item Modélisation du processus abstrait\label{fig:etapes:model} % () 
-  \item Définition du processus abstrait % (BPEL~\footnote{http://www.oasis-open.org/})
-  \item Mise en \noeuvre, vers le processus exécutable \label{fig:etapes:implem}
+  \item modélisation du processus abstrait ;\label{fig:etapes:model} % ()
+  \item définition du processus abstrait ; % (BPEL~\footnote{http://www.oasis-open.org/})
+  \item mise en \noeuvre, vers le processus exécutable \label{fig:etapes:implem} :
     \begin{itemize}
-      \item Gestion des participants
-      \item Manipulation des données
-      \item Gestion des erreurs
-      \item Gestion des transactions
+      \item gestion des participants ;
+      \item manipulation des données ;
+      \item gestion des erreurs ;
+      \item gestion des transactions ;
     \end{itemize}
-  \item Déploiement
-  \item Instanciation \label{fig:etapes:inst}
-  \item Exécution d'une instances du processus métier \label{fig:etapes:exec}
+  \item déploiement ;
+  \item instanciation ; \label{fig:etapes:inst}
+  \item exécution d'une instance du processus métier. \label{fig:etapes:exec}
 \end{enumerate}
 
-Pour rendre dynamique ces travaux ils
+Pour rendre dynamiques ces travaux, il
 nous faut les déplacer et les rendre compatibles avec une utilisation au
-niveau de l'étape~\ref{fig:etapes:inst} voir de
+niveau de l'étape~\ref{fig:etapes:inst} voire de
 l'étape~\ref{fig:etapes:exec}. Ce chapitre expose des pistes et des
 expérimentations qui ont été effectuées afin d'apprécier la faisabilité
 du portage des solutions développées pour un atelier
 directement au \coeur des moteurs d'orchestration.
 
-Alors que dans le contexte hors-ligne les performances des solutions
-n'étaient pas primordiale tant qu'elles restaient dans un temps d'exécution
-raisonnable (de l'ordre de la minute), dans un contexte en-ligne
-le temps de réponse devient un critère important. 
+Alors que dans le contexte hors ligne les performances des solutions
+n'étaient pas primordiales tant qu'elles restaient dans un temps d'exécution
+raisonnable (de l'ordre de la minute), dans un contexte en ligne
+le temps de réponse devient un critère important.
 
 \subsection{Le banc de test}
 Pour obtenir des ordres de grandeur un banc de test a été défini.
@@ -87,7 +87,7 @@ figure~\ref{fig:utpSimple}.
 \begin{figure}
   \begin{centering}
   \includegraphics[width=1.\linewidth]{utpSimple} %
-  \caption{Simplification d'UTP pour le banc de test.}
+  \caption{Simplification d'UTP pour le banc de test}
   \label{fig:utpSimple}
   \end{centering}
 \end{figure}
@@ -97,61 +97,61 @@ métier et y ajoute les adaptateurs de données.
 \begin{figure}
   \begin{center}
     \includegraphics[width=1.\linewidth]{adaptProcess}
-  \caption{UTP et ses adaptations.}
+  \caption{UTP et ses adaptations}
   \label{fig:adaptProcess}
   \end{center}
 \end{figure}
 Pour les besoins du test, nous exécutons les différents services
-sur une même machine, la figure~\ref{fig:version} expose les
+sur une même machine ; la figure~\ref{fig:version} expose les
 différentes caractéristiques des éléments entrant en jeu dans
 l'exécution des services et de l'orchestration.
 \begin{figure}
 \footnotesize
   \begin{center}
   \begin{tabular}{ll}
-    Machine & Intel Pentium 4, 3.20Ghz, 1Go ram\\
+    Machine & Intel Pentium 4, 3,20\,GHz, 1\,Go de RAM\\
     Java &  Java version 1.6.0\_07 \\
     Serveur d'application & Apache Tomcat 5.5.26 \\
     Moteur d'orchestration & ActiveBPEL version 4.1\\
 \end{tabular}
-\caption{Caractéristiques de l'environnement de test.}
+\caption{Caractéristiques de l'environnement de test}
 \label{fig:version}
 \end{center}
 \end{figure}
-Lorsqu'il est nécessaire et que les adaptation ne sont pas générées
-automatiquement une feuille XSLT écrite à la main \verb|adapt.xsl| est utilisée.
+Lorsqu'il est nécessaire et que les adaptations ne sont pas générées
+automatiquement, une feuille XSLT écrite à la main \verb|adapt.xsl| est utilisée.
 
 \section{Adaptation dynamique}
 \label{sec:dyn}
 
 Cette section expose deux expérimentations autour de l'adaptation
 dynamique. La première s'inscrit dans le scénario de réparation. Il
-est possible dans ce cas de pré-calculer des adaptateurs sous forme de
+est possible dans ce cas de précalculer des adaptateurs sous forme de
 feuille XSLT. Le travail consiste alors à étudier la faisabilité de
 l'intégration de telles feuilles pour une utilisation dynamique.
 Dans le cadre du scénario de découverte dans un environnement
-intelligent, il n'est plus possible de pré-calculer ces
+intelligent, il n'est plus possible de précalculer ces
 adaptateurs. La seconde expérimentation montre la faisabilité de
 l'intégration de nos composants logiciels d'adaptation au sein même
 d'un moteur d'orchestration.
 
-\subsection{Choix dynamique d'adaptateurs pré-calculés}
+\subsection{Choix dynamique d'adaptateurs précalculés}
 \label{sec:hyb}
 Cette solution n'est pas une solution totalement dynamique mais elle a
 l'avantage de reposer sur l'existant des moteurs
-d'orchestration. Nous proposons ici un scénario de faisabilité, l'ensemble
+d'orchestration. Nous proposons ici un scénario de faisabilité ; l'ensemble
 du processus de génération automatique de la solution n'a pas été
 implanté.
-Cette solution est adaptée au cas d'un monde fermé, l'ingénieur qui
+Cette solution est adaptée au cas d'un monde fermé : l'ingénieur qui
 développe le processus connaît l'ensemble des services qui peuvent
 potentiellement mettre en \oeuvre une activité. Le système va alors
-calculer hors-ligne l'ensemble des traductions possibles entre les
+calculer hors ligne l'ensemble des traductions possibles entre les
 différents services puis intégrer l'ensemble des adaptateurs dans un
 unique fichier qui accepte un paramètre permettant
 d'aiguiller l'adaptateur à appliquer.
 
 La solution que nous exposons ici démontre la possibilité de choisir
-une traduction parmi une collection et de l'appliquer le tout au
+une traduction parmi une collection et de l'appliquer, le tout au
 cours de l'exécution d'une instance de processus métier.
 
 La première étape du nouveau processus est de récupérer la version
@@ -162,7 +162,7 @@ Pour cela nous invoquons l'opération \verb|getVersion| du service.
 \begin{lstlisting}[language=XML]
 <invoke inputVariable="none" operation="getVersion"
         outputVariable="version" partnerLink="producerPL"
-	portType="producerns:producer"/> 
+        portType="producerns:producer"/>
 \end{lstlisting}
 \end{minipage}
 Puis la version du service est passée en paramètre à la traduction.
@@ -181,7 +181,7 @@ Puis la version du service est passée en paramètre à la traduction.
 \end{lstlisting}
 \end{minipage}
 Cette transformation a défini un paramètre global \verb|opt| de type
-\verb|int|, le point d'entrée de la transformation qui reconnaît la
+\verb|int| ; le point d'entrée de la transformation qui reconnaît la
 racine du document source fait alors un choix conditionné par la
 valeur du paramètre.
 
@@ -210,21 +210,21 @@ valeur du paramètre.
 L'avantage d'une telle approche est
 qu'elle ne fait pas d'hypothèse forte sur la plate-forme d'exécution et
 est très facile à mettre en \noeuvre.
-Tous les moteurs d'orchestration supportant le BPEL 2.0 peuvent
-exécuter un tel processus. De plus les calculs d'adaptateurs se font
-toujours hors-ligne ce qui permet d'avoir des performances quasi
+Tous les moteurs d'orchestration supportant le BPEL~2.0 peuvent
+exécuter un tel processus. De plus, les calculs d'adaptateurs se font
+toujours hors ligne, ce qui permet d'avoir des performances quasi
 identiques à l'approche entièrement statique.
 L'inconvénient principal est que cette approche fait l'hypothèse d'un monde
 fermé: l'ensemble des services doit être connu avant le
-déploiement. La place prise par les feuilles XSL générées peuvent être
-aussi un problème, le nombre d'adaptateur à prendre en compte étant
+déploiement. La place prise par les feuilles XSL générées peut être
+aussi un problème, le nombre d'adaptateurs à prendre en compte étant
 potentiellement grand.
 
-\subsection{Extension d'un moteur d'orchestration pour  l'adaptation}
+\subsection{Extension d'un moteur d'orchestration pour l'adaptation}
 \label{sec:full}
-La norme WSBPEL2.0 propose un système permettant d'étendre le langage
+La norme WS-BPEL~2.0 propose un système permettant d'étendre le langage
 d'origine par des fonctionnalités plus spécifiques au domaine ou par
-des solutions ad-hoc.
+des solutions ad hoc.
 Nous proposons d'intégrer notre solution d'adaptation de données au
 langage BPEL en créant une nouvelle activité permettant de faire appel
 au système de génération d'adaptation lors de l'exécution d'un processus
@@ -233,8 +233,8 @@ Cette approche permet de calculer dynamiquement l'adaptateur adéquat
 et de l'appliquer à la volée sur les données à transmettre.
 
 Avant cela il faut s'assurer que l'exécution du module de génération
-d'adaptateurs est compatible, en terme de performance d'exécution,
-avec l'exécution des compositions. 
+d'adaptateurs est compatible, en termes de performance d'exécution,
+avec l'exécution des compositions.
 
 \subsubsection{Étude relative des performances du générateur d'adaptateurs}
 \label{sec:comp}
@@ -248,45 +248,45 @@ des services d'UTP. L'expérience a été réitérée $150$ fois pour obtenir
 une moyenne de temps d'exécution. Quatre adaptateurs sous forme de
 feuilles XSL sont générés, ceux-ci sont copiés dans la composition qui
 est elle-même déployée et exécutée $20$ fois toujours pour obtenir une
-moyenne. Les logs fournis par le moteur d'orchestration permettent de
+moyenne. Les \emph{logs} fournis par le moteur d'orchestration permettent de
 récupérer les dates précises de début et de fin d'exécution des activités.
 
 La figure~\ref{fig:comparaison} compare les résultats obtenus pour la
 génération d'adaptation au temps d'exécution des différentes tâches de
-l'orchestration. La longueur des pavés sont proportionnels à leur
-temps d'exécution en milliseconde.
+l'orchestration. La longueur des pavés est proportionnelle à leur
+temps d'exécution en millisecondes.
 \begin{figure}
   \includegraphics[scale=.35]{comp1}
-  \caption{Comparaison des temps d'exécution de la génération de
-    d'adaptateurs et de l'exécution de la composition.}
+  \caption{Comparaison des temps d'exécution de la génération
+    d'adaptateurs et de l'exécution de la composition}
   \label{fig:comparaison}
 \end{figure}
 
 Les pavés $Gen~A_i$ représentent les temps d'exécution du module de
 génération d'adaptateurs pour les activités $A_i$
 correspondantes. L'exécution de la composition ainsi que le temps
-d'adaptation sont du même ordre de grandeur. 
+d'adaptation sont du même ordre de grandeur.
 L'embarquement du module tel quel dans un moteur
 d'orchestration pour une exécution dynamique est donc une hypothèse
-valable. D'autant plus que le
+valable, d'autant plus que le
 surcoût du calcul d'adaptateurs peut être amorti par une gestion de
 cache permettant de ne pas recalculer les adaptateurs à chaque
 exécution du processus.
 
-\subsubsection{Extension du langage WSBPEL2.0 pour l'adaptation}
-La définition d'une extension dans WSBPEL2.0 commence par la
-déclaration d'un espace de nom propre à l'extension. Dans le cas des
+\subsubsection{Extension du langage WS-BPEL~2.0 pour l'adaptation}
+La définition d'une extension dans WS-BPEL~2.0 commence par la
+déclaration d'un espace de noms propre à l'extension. Dans le cas des
 adaptations l'URI 
 \begin{verbatim}
 httt://www.yienyien.net/adapt
 \end{verbatim} 
 est choisie pour l'ensemble des
 extensions liées à l'adaptation.
-Au niveau du document BPEL cet espace de nom se déclare de la manière
+Au niveau du document BPEL, cet espace de noms se déclare de la manière
 suivante:
 
 \noindent\begin{minipage}{1.\linewidth}
-\begin{lstlisting}
+\begin{lstlisting}[language=XML]
 <process (...)>
   (...)
   <extensions>
@@ -299,18 +299,18 @@ suivante:
 \end{minipage}
 
 Il est alors possible de faire appel à de nouvelles activités
- en utilisant l'activité \verb|extensionActivity| de WSBPEL2.0.
+ en utilisant l'activité \verb|extensionActivity| de WS-BPEL~2.0.
 Dans le cas de l'adaptation un appel se fera de la manière suivante:
 
 \noindent\begin{minipage}{1.\linewidth}
-\begin{lstlisting}
+\begin{lstlisting}[language=XML]
 <process xmlns:userns='http://www.yienyien.net/adapt/'>
   (...)
   <sequence>
     (...)
     <extensionActivity>
       <userns:adapt fromVariable="#fromVar" fromPart="#fromPart"
-        	    toVariable="#toVar" toPart="#toPart"/>
+                    toVariable="#toVar" toPart="#toPart"/>
     </extensionActivity>
     (...)
   </sequence>
@@ -319,12 +319,12 @@ Dans le cas de l'adaptation un appel se fera de la manière suivante:
 \end{lstlisting}
 \end{minipage}
 
-La sémantique de l'activité \verb|<adapt/>| est simple, elle effectue une
+La sémantique de l'activité \verb|<adapt/>| est simple : elle effectue une
 copie des données de la partie \verb|#fromPart| de la variable
 \verb|#fromVar| dans la partie \verb|#toPart| de la variable
 \verb|#toVar|. Cette copie peut
 être précédée par l'application d'une traduction
-calculée au besoin par la plate-forme d'exécution. Ainsi le type XML de la
+calculée au besoin par la plate-forme d'exécution. Ainsi, le type XML de la
 partie \verb|#fromVar| peut être différent du type \verb|#toPart|.
 
 
@@ -335,16 +335,16 @@ définie.  Le moteur ActiveBPEL n'offre pas à l'heure actuelle de
 mécanisme simple pour le support des extensions. Mais ses sources sont entièrement
 disponibles sous licence GNU, il est donc possible d'aller modifier le
 code source pour la prise en compte de
-l'extension.  Ce travail aurait été peut-être facilité sur d'autres
+l'extension. Ce travail aurait peut-être été facilité sur d'autres
 moteurs d'orchestration comme ODE~\cite{ODE} qui propose un système de
 greffons pour l'extension du moteur, mais ActiveBPEL était favorisé par
 le contexte industriel de la thèse.
 
 L'extension se fait par la réutilisation du code de
 l'activité \verb|assign/copy|.
-Pour cela les $3$ nouvelles classes  listées en figure~\ref{fig:add}
+Pour cela les $3$ nouvelles classes listées en figure~\ref{fig:add}
 ont été ajoutées aux sources
-existants du moteur d'orchestration.
+existantes du moteur d'orchestration.
 L'ensemble de l'intégration de la solution touche $18$ classes, avec
 la plupart du temps des modifications mineures.
 
@@ -357,7 +357,7 @@ conception visiteur~\cite{115158}, il faut donc
 abstraite du BPEL et leur mise en \oeuvre
 afin qu'il puisse découvrir et traiter la nouvelle activité.
 La liste des interfaces Java modifiées pour l'extension du visiteur est
-donnée par la figure~\ref{fig:visitorDef} ainsi qu'a la
+donnée par la figure~\ref{fig:visitorDef} ainsi qu'à la
 figure~\ref{fig:visitorImpl} pour leur mise en \noeuvre.
 
 \begin{figure}
@@ -366,7 +366,7 @@ figure~\ref{fig:visitorImpl} pour leur mise en \noeuvre.
 \item \verb|org.activebpel.rt.bpel.def.validation.activity.AeActivityAdaptValidator|
 \item \verb|org.activebpel.rt.bpel.impl.activity.adapt.AeActivityAdaptImpl|
 \end{itemize}
-\caption{Nouvelles classes ajoutées au moteur ActiveBPEL.}
+\caption{Nouvelles classes ajoutées au moteur ActiveBPEL}
 \label{fig:add}
 \end{figure}
 
@@ -388,7 +388,7 @@ figure~\ref{fig:visitorImpl} pour leur mise en \noeuvre.
 \item \verb|org.activebpel.rt.bpel.def.visitors.IAeDeftraverser|
 \item \verb|org.activebpel.rt.bpel.def.visitors.IAeDefVisitor|
 \end{itemize}
-\caption{Interface pour le parcours de l'AST du BPEL.}
+\caption{Interface pour le parcours de l'AST du BPEL}
 \label{fig:visitorDef}
 \end{figure}
 
@@ -398,7 +398,7 @@ figure~\ref{fig:visitorImpl} pour leur mise en \noeuvre.
 \item \verb|org.activebpel.rt.bpel.impl.visitors.AeImplTraversingVisitor|
 \item \verb|org.activebpel.rt.bpel.impl.visitors.IAeImplVisitor|
 \end{itemize}
-\caption{Implémentation des visiteurs.}
+\caption{Implémentation des visiteurs}
 \label{fig:visitorImpl}
 \end{figure}
 
@@ -406,13 +406,13 @@ Finalement un mécanisme de cache a été mis en \oeuvre pour éviter de
 recalculer les adaptateurs lors d'appels successifs d'une
 même orchestration où aucun des participants n'a changé.
 
-\subsubsection{Résultats et Conclusions}
+\subsubsection{Résultats et conclusions}
 L'ensemble du moteur a été recompilé et déployé sur le serveur
 d'application Apache Tomcat. Le processus BPEL pour la nouvelle
-orchestration est présenté dans l'annexe~\ref{sec:compExt}. 
-Un résumé est présent en figure~\ref{fig:extendsBPELProcess}.
+orchestration est présenté dans l'annexe~\ref{sec:compExt}.
+Un résumé est présent dans le code~\ref{fig:extendsBPELProcess}.
 
-\begin{lstlisting}[language=BPEL, label=fig:extendsBPELProcess, caption={Processus UTP utilisant l'extension au langage.}]
+\begin{lstlisting}[language=BPEL, label=fig:extendsBPELProcess, caption={Processus UTP utilisant l'extension au langage}]
 <process
     xmlns="http://docs.oasis-open.org/wsbpel/2.0/process/executable" 
     xmlns:userns="http://www.yienyien.net/adapt/"
@@ -464,7 +464,8 @@ Un résumé est présent en figure~\ref{fig:extendsBPELProcess}.
     </extensionActivity>
   
     <invoke inputVariable="utsRequest" operation="call"
-      outputVariable="utsResponse" partnerLink="utsPL" portType="uts:utsPT" name="invoke_uts"/>
+      outputVariable="utsResponse" partnerLink="utsPL" portType="uts:utsPT"
+      name="invoke_uts"/>
     
     (...)
 
@@ -476,26 +477,26 @@ Un résumé est présent en figure~\ref{fig:extendsBPELProcess}.
 \end{lstlisting}
 %$
 
-Deux types de tests ont été effectués, la première série utilise le
+Deux types de tests ont été effectués : la première série utilise le
 cache pour éviter la réutilisation, la seconde se passe sur un serveur
-dont le l'utilisation du cache de traduction a été désactivée.
-Pour chacune de ces configuration $20$ exécutions de la même orchestrations ont
+dont l'utilisation du cache de traduction a été désactivée.
+Pour chacune de ces configurations, $20$ exécutions de la même orchestration ont
 été lancées afin d'obtenir une moyenne.
 Les performances peuvent être appréciées en
 figure~\ref{fig:comparaison2} où elles sont comparées à
-l'orchestration utilisant les transformations. 
+l'orchestration utilisant les transformations.
 \begin{sidewaysfigure}
   \begin{centering}
   \includegraphics[scale=.35]{comp2}
-  \caption{Comparaison des temps d'exécution des différentes solutions.}
+  \caption{Comparaison des temps d'exécution des différentes solutions}
   \label{fig:comparaison2}
   \end{centering}
 \end{sidewaysfigure}
 Le surplus de temps dû à la génération à la volée des programmes XSLT
 ne change pas fondamentalement l'ordre de grandeur des temps
-d'exécution du l'orchestration. La version utilisant le cache est même
+d'exécution de l'orchestration. La version utilisant le cache est même
 plus rapide que la version statique utilisant les transformations
-précalculées. Nous expliquons ces derniers résultat par notre
+précalculées. Nous expliquons ces derniers résultats par notre
 réalisation de l'activité \code{adapt} dans le moteur ActiveBPEL qui
 n'effectue pas toutes les vérifications de sécurité faites par
 l'activité d'origine \code{assign}.
@@ -503,24 +504,24 @@ l'activité d'origine \code{assign}.
 \subsection{Résultats positifs sur l'adaptation dynamique}
 La possibilité d'effectuer le calcul d'adaptateur dynamiquement au
 sein du moteur d'orchestration a été explorée dans cette section.
-Deux solutions sont proposées la première n'effectue qu'un
+Deux solutions sont proposées : la première n'effectue qu'un
 choix dynamique d'adaptateurs calculés statiquement. C'est une solution
 performante et utilisable sur un moteur d'orchestration standard. La
 seconde solution proposée est l'extension du langage BPEL pour le
 calcul des adaptateurs lors de l'exécution d'une orchestration. Cette
 approche demande une modification du moteur d'orchestration pour exécuter
-le module de calcul d'adaptateur 
+le module de calcul d'adaptateur
 qui a été préalablement défini dans la section~\ref{sec:adhocGen}.
 
-Les premier tests sur le prototype exécutant le cas d'utilisation UTP
-sont assez concluant et invitent à des investigations plus poussées sur
+Les premiers tests sur le prototype exécutant le cas d'utilisation UTP
+sont assez concluants et invitent à des investigations plus poussées sur
 le domaine de l'adaptation dynamique.
 
 \section{Sélection dynamique}
 \label{sec:choice}
 
-Il est aussi evisageable d'effectuer une sélection des services à
-l'exécution. Dans le scénario \emph{découverte dans une environnement
+Il est aussi envisageable d'effectuer une sélection des services à
+l'exécution. Dans les scénarios \emph{découverte dans un environnement
   intelligent} et \emph{réparation} d'UTP, le procédé de sélection est
 utilisé pour choisir un ou plusieurs services pour mettre en \oeuvre
 un processus.
@@ -532,49 +533,48 @@ plus possible de dépasser l'ordre de grandeur de l'exécution du
 service composite à l'exécution.
 
 Le problème de détection de panne est un problème ouvert et complexe,
-il sort des préocupations de notre travail. Le but est alors de
+il sort des préoccupations de notre travail. Le but est alors de
 fournir un composant permettant de réparer mais asservi à la
 détection. La fin du chapitre discute de la possibilité d'intégrer une
 telle solution dans un environnement de calcul autorégulé, ou
-<<\emph{autonomic computing}>>.
+\enquote{\emph{autonomic computing}}.
 
 Nous supposons qu'une optimisation globale a déjà été effectuée,
 beaucoup de calculs peuvent alors être épargnés par la suite si nous
 sauvegardons les bonnes informations. Pour cela nous proposons un
-modèle dit de <<persistence>> permettant de stocker les résultats des
+modèle dit de \enquote{persistance} permettant de stocker les résultats des
 calculs d'appariement effectués hors ligne pour une réutilisation en
-ligne. Comme il sera précisé ce modèle n'est efficace seulement dans
+ligne. Comme il sera précisé, ce modèle n'est efficace que dans
 le cas d'un monde fermé, c'est-à-dire dans le scénario
-\emph{réparation} d'UTP. 
+\emph{réparation} d'UTP.
 
-Un algorithme local plus rapide que l'optimisation globale est 
-proposé, son utilisation est découplée à celle du cache, il est alors
-possible de faire varier ces deux variables dans les expérimentations:
-global/local, cache/sans cache. 
+Un algorithme local plus rapide que l'optimisation globale est
+proposé, son utilisation est découplée de celle du cache, il est alors
+possible de faire varier ces deux variables dans les expérimentations :
+global/local, cache/sans cache.
 
 \subsection{Modèle de persistance}
 La qualité de composition utilisée par l'optimisation est
 dérivée des résultats du module d'analyse syntaxique lancé sur les
-types des entrées sorties des opérations des services mettant en \oeuvre les
+types des entrées et sorties des opérations des services mettant en \oeuvre les
 activités du processus métier. Le temps d'exécution du module
-d'analyse est assez important, les résultats sont rapportés sur la
+d'analyse est assez important ; les résultats sont rapportés sur la
 figure~\ref{fig:comparaison}. De plus, de nombreux appels à ce
 composant doivent être effectués dans le cadre d'une optimisation. Il est
-donc très important de réduire son utilisation à l'exécution. 
-Le modèle de persistence permet de stocker les analyses syntaxiques
-effectuées sur les XML Schema lors d'une optimisation globale
-hors-ligne pour ne pas à avoir à les refaire à l'exécution.
-
+donc très important de réduire son utilisation à l'exécution.
+Le modèle de persistance permet de stocker les analyses syntaxiques
+effectuées sur les schémas XML lors d'une optimisation globale
+hors ligne pour ne pas avoir à les refaire à l'exécution.
 
 Le modèle fonctionne comme un cache mais doit être facilement
-sérialisable pour pouvoir être transmis du monde hors-ligne
+sérialisable pour pouvoir être transmis du monde hors ligne
 de l'atelier au contexte d'exécution. Nous avons choisi de réutiliser
-les outils EMF pour définir ce modèle, la figure~\ref{fig:persistence}
+les outils EMF pour définir ce modèle ; la figure~\ref{fig:persistence}
 présente le diagramme de classes UML du modèle ainsi défini.
 \begin{figure}
   \begin{center}
   \includegraphics[scale=.9]{persistence}
-  \caption{Modèle de persistance pour l'algorithme en ligne.}
+  \caption{Modèle de persistance pour l'algorithme en ligne}
   \label{fig:persistence}
   \end{center}
 \end{figure}
@@ -582,53 +582,53 @@ Il est modélisé par une table associative \code{XSDMappingPersistence}
 retrouvant une collection
 d'objets \code{XSDMappingType} créés par la première étape de la
 génération d'adaptateur (voir la section~\ref{sec:appariement}) à partir
-des \code{URI} des XML Schemas contenant le type source et le type
+des \code{URI} des schémas XML contenant le type source et le type
 cible qu'on cherche à apparier.
-Ce modèle défini avec le framework EMF permet de
+Ce modèle défini avec le \emph{framework} EMF permet de
 sérialiser facilement les instances à la fin de l'optimisation globale
-hors-ligne, puis à celles-ci d'être rechargées, désérialisées, et
-utilisées par un algorithme en-ligne.
+hors ligne, puis à celles-ci d'être rechargées, désérialisées, et
+utilisées par un algorithme en ligne.
 
 
 \subsection{Algorithme local}
 Des algorithmes permettant d'effectuer une optimisation globale ont été
-présentés dans la section~\ref{sec:optimSelect}. Ces derniers trouvent
+présentés dans le chapitre~\ref{sec:optimSelect}. Ces derniers trouvent
 une solution optimale au problème. Lors de l'exécution, lorsqu'un
 participant disparaît ou
 évolue, le fait de relancer une optimisation globale n'est pas dans
-tous les cas la meilleure solution. En effet plusieurs contraintes
-peuvent venir en opposition à une telle optimisation. 
+tous les cas la meilleure solution. En effet, plusieurs contraintes
+peuvent venir en opposition à une telle optimisation.
 
 Dans un premier temps, les performances de l'algorithme d'optimisation
 globale peuvent empêcher son exécution en dynamique. Malgré les bonnes
 performances exhibées, les temps d'exécution ne sont plus forcément
 compatibles avec les contraintes de réactivité. Dans notre banc de
 test nous estimons qu'un temps dépassant celui de l'exécution d'une
-composition de bout en bout est trop important (environ 130ms).
+composition de bout en bout est trop important (environ 130 millisecondes).
 
 Dans un second temps, l'algorithme global par définition remet en cause l'ensemble
-des choix de services qui ont été fait lors du calcul statique. Hors
+des sélections de services qui ont été faites lors du calcul statique. Or,
 pour des raisons extra-fonctionnelles, cette remise en cause peut avoir
 un coût élevé.
 La composition peut être liée fortement à l'utilisation d'un
 service par un contrat. Nous pouvons imaginer des forfaits
 d'utilisation de service ou des prix dégressifs. Ce coût
 extra-fonctionnel n'est pas pris en compte dans la mesure de coût
-actuellement utilisée pour le choix des services. 
+actuellement utilisée pour le choix des services.
 
-A la vue de ces deux contraintes, il est préférable dans certains
+À la vue de ces deux contraintes, il est préférable dans certains
 cas de n'effectuer qu'une optimisation locale qui ne remet en cause
 qu'un seul choix de service.
 
 \subsubsection{Rappel sur les notations}
 Le problème de sélection a été modélisé par un problème d'optimisation
-dans la section~\ref{sec:optimprez}
+dans la section~\ref{sec:optimprez}.
 Les données se présentent sous la forme d'un triplet $(G,S,c)$.
 \begin{description}
 \item[$G=(P,D)$] est un graphe de dépendance (plus exactement un
-  hypergraphe) ou $P$ est un ensemble de places (se sont les
+  hypergraphe) où $P$ est un ensemble de places (ce sont les
   activités) et $D\subseteq 2^{P}\times P$ est un ensemble de
-  dépendances (se sont les liens d'adaptation).
+  dépendances (ce sont les liens d'adaptation).
 \item[$S$] un ensemble de services. Par extension on note $S_p$ pour
   $p\in P$ l'ensemble des services disponibles pour la place $p$.
 \item[$c$] est la qualité de composition, fonction sur $2^{S}\times S$, c'est-à-dire
@@ -638,7 +638,7 @@ Les données se présentent sous la forme d'un triplet $(G,S,c)$.
   service.
 \end{description}
 Le problème consiste alors à trouver la meilleure association
-<<place-service>>.  Soit $A$ l'ensemble des associations place-service
+\enquote{place-service}.  Soit $A$ l'ensemble des associations place-service
 correspondant à un sous-ensemble des fonctions $P\to S$. Une fonction
 de $A$ modélise un choix possible. On ne s'intéresse qu'aux associations
 place-service disponibles, c'est-à-dire aux
@@ -646,13 +646,13 @@ associations $a\in A$ vérifiant $\forall p\in P, a(p)\in S_p$.
 
 \subsubsection{L'algorithme}
 L'algorithme d'optimisation locale (algorithme~\ref{alg:local})
-prend en argument le graphe de dépendance $G$ une place $p$ à
+prend en argument le graphe de dépendance $G$, une place $p$ à
 optimiser et l'association courante $a$. Il retourne une mise à jour
 de l'association $a$ en choisissant le meilleur service $s_{min}$ pour $p$
-(ligne 11) sur un critère local. Pour cela il parcours l'ensemble des
-services disponibles pour la place (ligne~2) et calcul le coût des
-dépendances entrantes (ligne~4 et 5) et sortantes
-(ligne~6 et 7). Il choisit alors le service qui minimise le coût total
+(ligne~11) sur un critère local. Pour cela il parcourt l'ensemble des
+services disponibles pour la place (ligne~2) et calcule le coût des
+dépendances entrantes (lignes~4 et~5) et sortantes
+(lignes~6 et~7). Il choisit alors le service qui minimise le coût total
 (ligne~9).
 
 \begin{algorithm}[h]
@@ -675,42 +675,42 @@ dépendances entrantes (ligne~4 et 5) et sortantes
       \State \Return $a$
     \EndProcedure
   \end{algorithmic}
-  \caption{Algorithme d'optimisation locale.}
+  \caption{Algorithme d'optimisation locale}
   \label{alg:local}
 \end{algorithm}
 
 \subsection{De bons résultats}
-L'ensemble des tests s'effectuent au travers d'un composant Java
-<<d'évolution des processus métier>> mettant 
+L'ensemble des tests s'effectue au travers d'un composant Java
+\enquote{d'évolution des processus métier} mettant
 en \oeuvre l'algorithme local, l'algorithme global
-et qui permet de réutiliser des valeurs pré-calculées stockées dans le
+et qui permet de réutiliser des valeurs précalculées stockées dans le
 modèle de persistance présenté précédemment. L'interface de ce composant est
 présentée dans l'annexe~\ref{sec:optim}.
 Quatre types d'expérimentations ont été effectuées pour les deux scénarios
-dynamique d'UTP:
+dynamiques d'UTP :
 \begin{description}
   \item[réparation] avec l'algorithme local et global, ces
     expérimentations utilisent des données stockées dans le modèle de
-    persistence par une optimisation globale. Les résultats sont
+    persistance par une optimisation globale. Les résultats sont
     présentés en figure~\ref{fig:ubiScenario}.
   \item[découverte] avec l'algorithme local et global, ces
-    expérimentations n'utilisent pas le modèle de persistence. Les
+    expérimentations n'utilisent pas le modèle de persistance. Les
     résultats sont présentés en figure~\ref{fig:fixScenario}.
 \end{description}
-Pour chacune de ces expérimentations, le nombres de services par place
-varient
+Pour chacune de ces expérimentations, le nombre de services par place
+varie
 de $1$ à $10$ services.
 Les résultats sont exprimés en pourcentage du scénario nominal.
 
 \begin{figure}
   \input{figures/plots/scenariUbiquitous}
-  \caption{Performance de la sélection dans le scénario découverte.}
+  \caption{Performance de la sélection dans le scénario découverte}
   \label{fig:ubiScenario}
 \end{figure}
 
 \begin{figure}
   \input{figures/plots/scenariFixing}
-  \caption{Performance de la sélection dans le scénario réparation.}
+  \caption{Performance de la sélection dans le scénario réparation}
   \label{fig:fixScenario}
 \end{figure}
 
@@ -720,32 +720,32 @@ avec l'accroissement du nombre de services disponibles par activité.
 Mais l'algorithme d'optimisation locale permet de choisir un nouveau
 service assez rapidement, en restant dans l'ordre de grandeur de
 l'exécution du processus entier.
-L'utilisation du modèle de persistence dans le scénario réparation
+L'utilisation du modèle de persistance dans le scénario réparation
 permet d'augmenter de façon significative les performances de
-l'algorithme d'optimisation globale permettent d'envisager de
-l'utiliser jusqu'a $5$ où $6$ services disponibles par
-activités. Quand à l'algorithme local il devient quasiment instantanné
+l'algorithme d'optimisation globale, permettant d'envisager de
+l'utiliser jusqu'à $5$ ou $6$ services disponibles par
+activité. Quant à l'algorithme local, il devient quasiment instantané,
 restant en dessous d'un ordre de grandeur du temps d'exécution de la
 composition, à savoir quelques millisecondes.
 
-Nous avons présentés un modèle permettant de réutiliser des valeurs
+Nous avons présenté un modèle permettant de réutiliser des valeurs
 calculées statiquement par les algorithmes d'optimisation exécutés
-en-ligne. Nous avons aussi donné un algorithme plus rapide pour une
-utilisation en-ligne, et nous avons justifié un tel choix par deux
+en ligne. Nous avons aussi donné un algorithme plus rapide pour une
+utilisation en ligne, et nous avons justifié un tel choix par deux
 contraintes à savoir les performances et la remise en question de
 contrats dans les compositions. Les tests effectués sur UTP permettent
 d'envisager l'utilisation de ces algorithmes en cours d'exécution en
-choisissant la combinaison algorithme/persistence correctement en
+choisissant la combinaison algorithme/persistance correctement en
 fonction du scénario d'exécution.
 
 \section{Limitations et calcul autorégulé pour les processus}
 \label{sec:both}
 Deux grandes familles de solutions ont été présentées, l'une portant
 sur la génération d'adaptateurs de données et l'autre sur
-l'optimisation de la composition, les deux modifiés pour une
+l'optimisation de la composition, les deux modifiées pour une
 utilisation à l'exécution. Ces deux contributions sont utilisées
 conjointement pour effectuer une réparation. Le coût total d'une telle
-opération  dépend du contexte d'utilisation.
+opération dépend du contexte d'utilisation.
 
 %, il est possible d'en
 %distinguer trois types.
@@ -757,42 +757,42 @@ opération  dépend du contexte d'utilisation.
 
 \subsection{Les limitations}
 Nous avons vu qu'il était possible d'adapter les précédentes solutions
-à une exécution en-ligne. Mais il faut cependant noter que BPEL a été pensé pour être
-vérifié statiquement cela entraîne un typage statique des variables et
+à une exécution en ligne. Mais il faut cependant noter que BPEL a été pensé pour être
+vérifié statiquement, ce qui entraîne un typage statique des variables et
 des opérations. De plus le système de types actuellement utilisé n'est
 pas assez expressif pour permettre de prévoir de la flexibilité au
 niveau des appels de services. Il est donc actuellement impossible de
 changer dynamiquement un service par un autre dans un BPEL de manière
 simple. Les pistes envisageables sont des systèmes de types à la
-Cduce~\cite{ben03c} ou il serait possible d'utiliser de la
-généricité pour accepter des services plus lâchement. 
+CDuce~\cite{ben03c} où il serait possible d'utiliser de la
+généricité pour accepter des services plus lâchement.
 Une autre piste serait des compositions entièrement typées
 dynamiquement.
 
-\subsection{Le cacul autorégulé pour le managment de processus métier}
+\subsection{Le calcul autorégulé pour le management de processus métier}
 L'ensemble des solutions dynamiques présentées et mises en \oeuvre dans
-des composants sont <<passives>>: elles demandent d'être appelées pour
-ête exécutées. La décision de la réparation est parfois difficile à
+des composants sont \enquote{passives} : elles demandent d'être appelées pour
+être exécutées. La décision de la réparation est parfois difficile à
 prendre, il y a un compromis à faire entre attendre la réponse d'un
 service et calculer puis relancer une nouvelle composition. Enfin il
 serait envisageable de garder des optimisations locales lorsque le
-système doit être réactif mais attendre une période d'acalmie pour
+système doit être réactif mais attendre une période d'accalmie pour
 relancer une nouvelle optimisation globale coûteuse en temps,
-renégocier les contrats avec les services partenaires etc.
+renégocier les contrats avec les services partenaires, etc.
 
 L'ensemble de ces approches peuvent être composées et dirigées par un
 cadre de travail s'inspirant du calcul
-autorégulé, ou <<\emph{autonomic computing}>>~\cite{821263} appliqué au management de processus
+autorégulé, ou \enquote{\emph{autonomic computing}}~\cite{821263} appliqué au management de processus
 métier. Cette approche définit une
-architecture pour créer des plate-formes qui:
+architecture pour créer des plates-formes qui :
 \begin{itemize}
-\item s'auto-configurent,
-\item s'auto-réparent,
-\item s'auto-optimisent et
+\item s'auto-configurent ;
+\item s'auto-réparent ;
+\item s'auto-optimisent ;
 \item se protègent.
 \end{itemize}
 L'adaptation de données dynamique peut être considérée comme de la
-configuration, quand à la sélection elle peut être soit de
+configuration, quant à la sélection, elle peut être soit de
 l'optimisation soit de la réparation selon le contexte
 d'utilisation. Ainsi les solutions proposées dans ce chapitre
 constituent des premières réponses pour s'intégrer dans un cadre de

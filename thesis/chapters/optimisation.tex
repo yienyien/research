@@ -6,26 +6,26 @@
 choisir parmi l'ensemble des services disponibles ceux susceptibles
 d'effectuer les tâches définies dans le processus métier.
 Ce choix peut être guidé par des critères qui ne dépendent que du
-service seul, par exemple de la qualité de service ou QdS, et des critères
+service seul, par exemple de la qualité de service (QdS), et des critères
 dépendants de l'interaction entre les services (critères
 contextuels). Nous avons présenté dans la section~\ref{sec:selection}
 les travaux se basant sur la QdS.
-Dans notre problématique le choix d'un service pour une activité influe
+Dans notre problématique, le choix d'un service pour une activité influe
 sur le choix d'un service pour une autre activité par les données
 qu'ils doivent s'échanger. 
-\`A la manière du plus court chemin dans un graphe, minimiser le coût
+À la manière du plus court chemin dans un graphe, minimiser le coût
 total d'adaptation ne consiste pas à choisir le coût minimal à chaque
-étape mais bel est bien à évaluer globalement toute la chaîne de
+étape mais bel et bien à évaluer globalement toute la chaîne de
 production/consommation des données.
 
 Nous présentons les grandes lignes de l'algorithme dans la
-section~\ref{sec:optimprez}. Puis nous détaillons la constructions
+section~\ref{sec:optimprez}. Puis nous détaillons la construction
 d'une structure de travail dans la section~\ref{sec:depgraph}. Nous
-modélisons le problème en terme de problème d'optimisation dans la
+modélisons le problème en termes de problème d'optimisation dans la
 section~\ref{sec:modeloptim}. Nous donnons ensuite un premier
 algorithme permettant de résoudre le problème dans la
 section~\ref{sec:algobase} pour enfin donner une version améliorée et
-optimisée pour notre domaine en section~\ref{sec:algoopti}
+optimisée pour notre domaine en section~\ref{sec:algoopti}.
 
 Nous présentons dans un premier temps la \emph{qualité de
   composition point à point}
@@ -43,7 +43,7 @@ résultats que nous avons obtenus.
 Nous avons fourni dans le chapitre précédent des techniques pour la
 génération d'adaptateurs permettant de faire collaborer des services
 manipulant des données conformes à des schémas hétérogènes.
-Nous pensons que plus les schémas sont éloignés plus il est dangereux
+Nous pensons que plus les schémas sont éloignés, plus il est dangereux
 d'effectuer une adaptation automatique ayant plus de risques
 d'erreurs. Il est donc intéressant de chercher à minimiser
 le risque d'erreur lors de la mise en \oeuvre en choisissant des
@@ -53,7 +53,7 @@ Nous avons présenté quelques travaux dans la
 section~\ref{sec:selection} modélisant le problème de sélection comme
 un problème d'optimisation. Alors que ces approches reposent sur des
 critères de qualité de service, nous utilisons un critère
-nommé \emph{qualité de composition} ou QdC qui évalue la proximité
+nommé \emph{qualité de composition} (QdC) qui évalue la proximité
 des modèles de données. Ce critère est calculé à partir des
 informations fournies par le système d'appariement de schémas. 
 L'adaptation des données à partir de fournisseurs vers un consommateur
@@ -63,9 +63,9 @@ de favoriser le choix de service qui nécessite peu d'adaptation. Le
 critère de QdC favorise donc un travail d'adaptation faible.
 
 Les travaux sur la QdS ne peuvent être directement réutilisés car la
-valeur de QdC contrairement aux QdS étudiées n'est pas attachée au choix
+valeur de QdC, contrairement aux QdS étudiées, n'est pas attachée au choix
 d'un service mais provient de l'utilisation conjointe de services
-fournisseurs associés à un service consommateur, ce coût est nommé
+fournisseurs associés à un service consommateur ; ce coût est nommé
 qualité de composition point à point.
 
 
@@ -81,18 +81,18 @@ service de transport urbain.
 \begin{figure}
   \begin{centering}
   \includegraphics[width=0.5\linewidth]{p2pQDC} %
-  \caption{Qualité de composition point à point.}
+  \caption{Qualité de composition point à point}
   \label{fig:p2pQDC}
   \end{centering}
 \end{figure}
 
 Selon la proximité des modèles de données et l'adaptation que nous
-sommes capables de trouver, la qualité de composition ou QdC sera plus
+sommes capables de trouver, la QdC sera plus
 ou moins grande. Dans la figure~\ref{fig:p2pQDC-comp} nous avons
 simplifié les modèles de données pour les représenter sous forme
 arborescente. La figure de gauche présente une qualité de service
 élevée où les structures offertes par les fournisseurs sont très
-proche de la structure attendue par le consommateur. Au contraire dans
+proches de la structure attendue par le consommateur. Au contraire, dans
 la figure de droite les modèles fournis sont différents du modèle
 cible. Nous avons donné pour chacune de ces compositions une valeur
 de qualité de composition. Cette dernière se situe dans l'intervalle
@@ -107,7 +107,7 @@ la structure fournie est identique à la structure requise.
   \begin{minipage}{.5\linewidth}
   \includegraphics[width=1.\linewidth]{p2pQDC-2} %
   \end{minipage}
-  \caption{QdC élevée et une seconde plus faible.}
+  \caption{QdC élevée et une seconde plus faible}
   \label{fig:p2pQDC-comp}
 \end{figure}
 Nous cherchons donc à maximiser cette valeur pour chacune des
@@ -115,7 +115,7 @@ adaptations à produire en choisissant judicieusement les services
 fournisseurs et consommateurs.
 
 Nous proposons de calculer cette valeur en réutilisant les modules
-précédents d'adaptation de données que nous avons détaillé dans la
+précédents d'adaptation de données que nous avons détaillés dans la
 section~\ref{sec:appariement}.
 Plus exactement ce sont les règles du module d'appariement qui sont
 réutilisées pour évaluer la QdC point à point. Ces règles relient les
@@ -124,17 +124,17 @@ d'une valeur correspondant à la qualité de ce lien.
 Une couverture de règles est un ensemble
 de règles où au plus une règle génère un élément cible. Le score d'une
 couverture de règles est la somme des scores des règles. La valeur de
-la QdC est le score de la meilleur couverture de règles.
+la QdC est le score de la meilleure couverture de règles.
 
 L'algorithme~\ref{algo:dataAdequacy} présente la procédure
 \proc{QUALITY\_OF\_COMPOSITION} permettant de calculer la QdC en
-cherchant la couverture de règle maximale. Pour cela elle fait appel
+cherchant la couverture de règles maximale. Pour cela elle fait appel
 à la méthode \proc{STRUCTURAL\_ANALYSIS} en ligne~1 pour récupérer ces
 règles. Puis on cherche pour chaque élément cible en ligne~2 la meilleure règle et
-cumule les scores en ligne~4, si aucune règle n'est présente le score
+cumule les scores en ligne~4 ; si aucune règle n'est présente, le score
 associé est
 de $0$. Le score final est normalisé en ligne~5 par le nombre
-d'éléments cible
+d'éléments cibles
 pour le ramener dans l'intervalle $[0,1]$.
 \begin{algorithm}[!h]
 \begin{algorithmic}[1]
@@ -158,12 +158,12 @@ pour le ramener dans l'intervalle $[0,1]$.
     \State \Return $best$
   \EndProcedure
 \end{algorithmic}
-\caption{Méthode de calcul de la QdC point à point.}
+\caption{Méthode de calcul de la QdC point à point}
 \label{algo:dataAdequacy}
 \end{algorithm}
 
-Si $S$ est un ensemble des services disponibles, la qualité de
-composition point à point est modélisée  par une fonction
+Si $S$ est un ensemble de services disponibles, la qualité de
+composition point à point est modélisée par une fonction
 $c:2^{S}\times S\to[0,1]$. La figure~\ref{fig:utpOptimFull}
 présente une qualité de composition point à point pour un ensemble de
 services permettant de mettre en \oeuvre UTP. L'ensemble $S$ est
@@ -240,7 +240,7 @@ s_6)=0.03$ et $c(\{s_3,s_5\}\mapsto s_6)=0.39$.
   c(\{s_{9}\}\mapsto s_{15}) &=&0.44\\
 \end{eqnarray*}
 \end{minipage}
-\caption{La QdC sur UTP.}
+\caption{La QdC sur UTP}
 \label{fig:utpOptimFull}
 \end{figure}
 
@@ -256,11 +256,11 @@ point à point.
 
 \subsection{L'hypergraphe de dépendances}
 \label{sec:depgraph}
-Dans le cas de la QdS plusieurs modèles de processus étaient utilisés
-pour calculer les QdS globales du processus. Allant d'une forme simple
+Dans le cas de la QdS, plusieurs modèles de processus étaient utilisés
+pour calculer les QdS globales du processus, allant d'une forme simple
 de graphe orienté acyclique à des réseaux de
 Petri~\cite{4031497}. Il nous faut également un modèle pour composer
-la QdC, celui-ci est nommé hypergraphe de dépendances.
+la QdC ; celui-ci est nommé hypergraphe de dépendances.
 
 Le processus récupère les données de sortie des activités productrices
 pour les présenter à une activité consommatrice. Seulement cette
@@ -274,20 +274,20 @@ réseau de dépendances entre les activités en suivant les données
 
 Une activité peut dépendre de plusieurs activités productrices, par
 exemple dans la figure~\ref{fig:p2pQDC} l'activité de transport urbain
-dépends \emph{à la fois dans une même exécution} des pages jaunes et du service de
+dépend \emph{à la fois dans une même exécution} des pages jaunes et du service de
 localisation. L'adaptateur généré pourra donc puiser dans ces
 deux sources pour créer la donnée présentée au service cible.
 
-Toujours dans UTP l'activité d'envoi du texto final
+Toujours dans UTP, l'activité d'envoi du texto final
 dépend de l'activité de création du texto de réponse et de l'activité
 de création d'erreur, mais ces deux données ne sont pas présentes en
 même temps lors d'une même exécution. Deux adaptateurs peuvent donc
-être créés l'un préparant la donnée pour les textos conventionnels et
+être créés, l'un préparant la donnée pour les textos conventionnels et
 l'autre pour les textos d'erreurs comme illustré par la figure~\ref{fig:p2pQDCAlt}.
 \begin{figure}
   \begin{centering}
   \includegraphics[width=0.5\linewidth]{p2pQDCAlt} %
-  \caption{Dépendances des activités de deux branches disjonctives.}
+  \caption{Dépendances des activités de deux branches disjonctives}
   \label{fig:p2pQDCAlt}
   \end{centering}
 \end{figure}
@@ -296,25 +296,25 @@ Une structure bien adaptée à ce genre de dépendances entre les
 activités est un hypergraphe orienté~\cite{gallo93directed}. Ceux-ci
 sont des généralisations des graphes. Ils sont parfois appelés des
 graphes et-ou ou encore graphes à labels. Un hypergraphe est une paire
-$H=(V,E)$ ou $V$ est l'ensemble des \noeuds et $E$ l'ensemble des
-arêtes. Les arêtes d'un hypergraphe orienté relie plusieurs \noeuds
+$H=(V,E)$ où $V$ est l'ensemble des \noeuds et $E$ l'ensemble des
+arêtes. Les arêtes d'un hypergraphe orienté relient plusieurs \noeuds
 sources à plusieurs \noeuds cibles, nous avons donc $E\subseteq
 2^V\times 2^V$, un graphe est alors un cas dégénéré d'un hypergraphe
 où tous les ensembles sources et cibles sont des singletons. Lorsque
 l'ensemble cible des arêtes est toujours de cardinalité $1$, elles
-sont appelées B-arête et un hypergraphe ne contenant que des
+sont appelées B-arêtes et un hypergraphe ne contenant que des
 B-arêtes est un B-Graphe.
 
 L'hypergraphe de dépendances d'un processus est un B-Graphe
 $H_{D}=(V,E)$. L'ensemble des sommets $V$ est constitué des activités
 d'appels de services et les arêtes capturent les dépendances entre
-activités. Si une B-arête $\{a_1,\ldots a_n\}\mapsto a$ existe c'est
+activités. Si une B-arête $\{a_1,\ldots a_n\}\mapsto a$ existe, c'est
 que dans un scénario d'exécution, une donnée nécessaire à $a$ sera
 créée par un adaptateur utilisant des données produites par $a_1, \ldots
 a_n$. Nous rappelons que les adaptateurs à générer sont découverts par la
 procédure décrite dans la section~\ref{sec:dataflow}. Une B-arête est
 créée pour chacun de ces adaptateurs.
-Dans le cas d'UTP l'hypergraphe de dépendances présenté par la
+Dans le cas d'UTP, l'hypergraphe de dépendances présenté par la
 figure~\ref{fig:completeAdapt} est construit. Il peut être représenté
 sous forme graphique comme l'illustre la figure~\ref{fig:completeAdaptG}.
 \begin{figure}
@@ -329,12 +329,12 @@ sous forme graphique comme l'illustre la figure~\ref{fig:completeAdaptG}.
    & &     \{TextoErreur\}\mapsto Envoie Texto, \\
    & &     \{TextoReponse\}\mapsto EnvoiTexto \}
 \end{eqnarray*}
-  \caption{Hypergraphe de dépendances.}
+  \caption{Hypergraphe de dépendances}
   \label{fig:completeAdapt}
 \end{figure}
 \begin{figure}
   \includegraphics[width=1.\linewidth]{completeAdapt} %
-  \caption{Hypergraphe de dépendances sous sa forme graphique.}
+  \caption{Hypergraphe de dépendances sous sa forme graphique}
   \label{fig:completeAdaptG}
 \end{figure}
 
@@ -348,8 +348,8 @@ nous formalisons le problème d'optimisation.
 
 Pour une sélection de services donnée la qualité de composition globale
 sur le processus est la somme des qualités de composition point à point.
-Le problème d'optimisation combinatoire constituant à \emph{rechercher la
-meilleure sélection de services pour chaque activé sur un critère de
+Le problème d'optimisation combinatoire consistant à \emph{rechercher la
+meilleure sélection de services pour chaque activité sur un critère de
 qualité de composition} s'exprime alors sous la forme d'un triplet
 $(G,S,c)$ où:
 \begin{description}
@@ -363,14 +363,14 @@ $(G,S,c)$ où:
 \end{description}
 
 Le problème consiste alors à trouver la meilleure association
-<<activité-service>>.  Soit $A$ l'ensemble des associations activité-service
+\enquote{activité-service}.  Soit $A$ l'ensemble des associations activité-service
 correspondant à un sous-ensemble des fonctions $P\to S$. Une fonction
 de $A$ modélise une sélection possible. On ne s'intéresse qu'aux associations
 activité-service disponibles, c'est-à-dire aux
 associations $a\in A$ vérifiant $\forall p\in P, a(p)\in S_p$. Comme
-nous l'avons déjà mentionné la qualité de composition totale est la
-somme des qualité de composition point à point. La fonction de coût
-global $\mathcal{C}$ sur $A$ est alors calculé par la somme suivante:
+nous l'avons déjà mentionné, la qualité de composition totale est la
+somme des qualités de composition point à point. La fonction de coût
+global $\mathcal{C}$ sur $A$ est alors calculée par la somme suivante :
 \begin{eqnarray*}
   \forall a\in A, \mathcal{C}(a)&=& \sum_{(\{p_0,\ldots
     p_n\},p)\in D} c\left(\{a(p_0),\ldots a(p_n)\}\mapsto a(p)\right)
@@ -392,7 +392,7 @@ s_{15})&=&0.69+0.81+0.03+0.81+0.42+0.63+0.46+0.44=4.29 \\
 \mathcal{C}(s_1, s_2, s_4, s_7, s_8, s_{11}, s_{12},
 s_{15})&=&0.69+0.81+0.50+0.81+0.42+0.63+0.23+0.56=4.65 \\
 \end{eqnarray*}
-Dans ces conditions l'espace de recherche est de $2^6=64$ sélections,
+Dans ces conditions, l'espace de recherche est de $2^6=64$ sélections,
 la meilleure association est:
 \begin{eqnarray*}
   \mathcal{C}(s_1, s_2, s_5, s_7, s_8, s_{10}, s_{12},
@@ -427,26 +427,26 @@ s_{15})&=&5.36
 
 \section{Différentes approches pour la résolution}
 
-\subsection{Recherche Exhaustive}
+\subsection{Recherche exhaustive}
 La recherche exhaustive consiste à explorer l'ensemble des solutions
-possibles et de sélectionner la meilleur. La complexité d'une telle
+possibles et de sélectionner la meilleure. La complexité d'une telle
 recherche est de $O(m^n)$ si le processus contient $n$ places et si
-chaque place peut-être associée à $m$ services. Le problème est donc
+chaque place peut être associée à $m$ services. Le problème est donc
 exponentiel en nombre de places. Cette recherche exhaustive est la
 référence pour le reste des expérimentations. 
 
 L'avantage de cette solution est sa simplicité de mise en
 \noeuvre. A priori elle permet de résoudre des problèmes de petite
 taille. Pour un processus donné (un nombre de places données), la
-complexité est polynômiale en fonction du nombre de services
+complexité est polynomiale en fonction du nombre de services
 disponibles par place. Nous pouvons donc prévoir les processus qui
 peuvent être résolus par cette solution et ceux qui sortent de ses
 capacités. Les résultats de cette approche sont présentés dans la
 section consacrée aux résultats.
 
-\subsection{Algorithme Branch And Bound}
+\subsection{Algorithme Branch and Bound}
 \label{sec:algobase}
-Un algorithme \emph{branch and bound} explore l'espace des solutions (ici
+Un algorithme de Branch and Bound explore l'espace des solutions (ici
 l'ensemble des associations des places critiques) en parcourant un
 arbre de recherche.  Chaque arête de l'arbre correspond ici à un
 choix possible d'un service pour une place.  Pour chaque \noeud de
@@ -462,11 +462,11 @@ dépasser le score actuel de
 l'association partielle, l'ensemble des autres associations
 n'engendrant que des scores de $0$ pour toutes les autres dépendances.
 La borne inférieure sera donc de $s$. Au
-contraire la meilleure association engendra des scores de $1$ pour
+contraire la meilleure association engendrera des scores de $1$ pour
 toutes les dépendances restantes, la borne supérieure sera donc de
 $s+(n-m)$.
 
-L'algorithme~\ref{alg:bbOrg} présente l'algorithme de branch and bound
+L'algorithme~\ref{alg:bbOrg} présente l'algorithme de Branch and Bound
 utilisé sur un hypergraphe de dépendances $HD=(P,D)$. La pile permet de
 parcourir l'arbre des solutions. On y place une paire constituée de
 l'ensemble des places restantes à traiter ainsi que l'association
@@ -516,7 +516,7 @@ de \code{BB}).
     \EndProcedure
   \end{algorithmic}
 \end{minipage}
-  \caption{Branch And Bound d'origine.}
+  \caption{Branch and Bound d'origine}
   \label{alg:bbOrg}
 \end{algorithm}
 
@@ -524,11 +524,11 @@ La complexité en pire cas reste inchangée mais en pratique nous
 verrons que cet algorithme permet déjà de traiter des problèmes plus
 gros que ceux résolus par la recherche exhaustive. Les performances de
 cet algorithme dépendent beaucoup de l'ordre de résolution des
-places. Nous avons choisis d'implémenter l'algorithme de branch and
-bound avec une pile particulière. C'est en fait un ensemble ordonné
+places. Nous avons choisi d'implémenter l'algorithme de Branch and
+Bound avec une pile particulière. C'est en fait un ensemble ordonné
 qui nous permet de récupérer un couple $(P,a)$ qui minimise un critère
 d'erreur $e(a)$. Cette erreur est basée sur l'état d'exploration
-lorsqu'il reste
+lorsqu'il ne reste
 plus que les places $P$ à choisir et dont l'association partielle est
 $a$.
 \begin{eqnarray*}
@@ -539,7 +539,7 @@ $a$.
 \label{sec:algoopti}
 La programmation dynamique permet de traiter une classe de
 sous-problèmes de façon performante. Nous présentons tout d'abord un
-mode de résolution pour cette classe de sous-problème, puis nous
+mode de résolution pour cette classe de sous-problèmes, puis nous
 généralisons cette solution à l'ensemble des problèmes que nous
 pouvons rencontrer.
 
@@ -547,21 +547,21 @@ pouvons rencontrer.
 Lorsque l'hypergraphe de dépendances est dégénéré en séquence, la
 recherche d'une association optimale peut se faire beaucoup plus
 efficacement par programmation dynamique~\cite{180287}.
-Dans une séquence les données requises par une activité  dépendent
-seulement  des données fournies par une précédente activité. Nous
+Dans une séquence, les données requises par une activité dépendent
+seulement des données fournies par une précédente activité. Nous
 avons alors un processus qui ressemble à la
-figure~\ref{fig:seqAdap}. L'hypergraphe de dépendances à alors la forme
+figure~\ref{fig:seqAdap}. L'hypergraphe de dépendances a alors la forme
 simple présentée en figure~\ref{fig:seqDep}.
 \begin{figure}
   \begin{centering}
    \includegraphics[scale=.4]{seqAdap} %
-   \caption{Processus en séquence avec ses adaptateurs.}
+   \caption{Processus en séquence avec ses adaptateurs}
    \label{fig:seqAdap}
  \end{centering}
 \bigskip
  \begin{centering}
    \includegraphics[scale=.9]{seqDep} 
-   \caption{Hypergraphe de dépendances de la séquence.}
+   \caption{Hypergraphe de dépendances de la séquence}
    \label{fig:seqDep}
  \end{centering}
 \end{figure}
@@ -571,14 +571,14 @@ programmation dynamique permet de résoudre le problème de recherche
 d'association optimale polynomialement en la taille
 de $HD$.
 
-Soit $p_0,\ldots p_n$ les $n$ place de $HD$ ordonnées selon un tri
+Soit $p_0,\ldots p_n$ les $n$ places de $HD$ ordonnées selon un tri
 topologique, $p_0$ est le premier appel de service et $p_n$ est le
-dernier. Soit $S_i$ est l'ensemble des services disponibles pour la
+dernier. Soit $S_i$ l'ensemble des services disponibles pour la
 place $p_i$.
 Soit $\alpha_i(s)$ la meilleure association couvrant les
 places $p_0$ à $p_i$ et $gamma_i(s)$ le score de l'association
 partielle $\alpha_i(s)$. Nous avons alors les formules de récursion
-suivante:
+suivantes :
 \begin{eqnarray*}
   \gamma_i(s)&=& \max_{s'\in S_{i-1}}
   \left(c(\{s'\},s)+\gamma_{i-1}(s')\right)\\
@@ -586,11 +586,11 @@ suivante:
   \alpha_{i-1}\left(\argmax_{s'\in S_{i-1}}(c(\{s'\},s)+\gamma_{i-1}(s'))\right)\\
 \end{eqnarray*}
 Ces formules de récursion permettent de calculer rapidement
-l'association optimale. En effet sur une séquence de $n$ places qui acceptent chacune $m$ services nous avons une complexité en $O(n\times m)$.
+l'association optimale. En effet, sur une séquence de $n$ places qui acceptent chacune $m$ services, nous avons une complexité en $O(n\times m)$.
 
-Pennons l'exemple de l'hypergraphe de dépendances de la
-figure~\ref{fig:seqDep}. Si nous disposons de deux services par places $p_i$
-noté $s_i$ et $s_i'$. Et que la QdC point à point est la suivante:\\
+Prenons l'exemple de l'hypergraphe de dépendances de la
+figure~\ref{fig:seqDep}. Si nous disposons de deux services par place $p_i$,
+notés $s_i$ et $s_i'$, et que la QdC point à point est la suivante :\\
 \begin{minipage}{0.5\textwidth}
 \begin{eqnarray*}
   c(\{s_0\},s_1)&=&  0.19\\
@@ -611,7 +611,7 @@ noté $s_i$ et $s_i'$. Et que la QdC point à point est la suivante:\\
   c(\{s_2'\},s_3')&=&  0.13\\
 \end{eqnarray*}
 \end{minipage}
-Grâce aux formules de récursions nous pouvons remplir le tableau suivant ligne par ligne.
+Grâce aux formules de récursion, nous pouvons remplir le tableau suivant ligne par ligne.
 \begin{center}
 \begin{math}
 \begin{array}{|l|l|l|c|}
@@ -638,20 +638,20 @@ La meilleure association est alors $(s_0', s_1, s_2', s_3)$ avec un score de $2.
 
 \subsubsection{Généralisation aux hyperarbres}
 Le cas des séquences a été traité de manière élégante par la programmation dynamique.
-Nous allons maintenant généraliser cette méthodes aux hyperarbres.
+Nous allons maintenant généraliser cette méthode aux hyperarbres.
 Un hyperarbre est un B-Graphe acyclique et connexe~\cite{gallo93directed}.
 La figure~\ref{fig:htreeEx} présente un exemple d'hyperarbre.
 \begin{figure}
    \begin{centering}
    \includegraphics[scale=.5]{htreeEx} 
-   \caption{Exemple d'hyperarbre.}
+   \caption{Exemple d'hyperarbre}
    \label{fig:htreeEx}
  \end{centering}
 \end{figure}
 
 Les formules de récurrence de la programmation dynamique sur les
 séquences sont adaptées aux hyperarbres. Soit $HD=(P,D)$ un hyperarbre,
-$p_0\ldots p_n$ les $n$ place de $P$ triées dans par un ordre
+$p_0\ldots p_n$ les $n$ places de $P$ triées par un ordre
 topologique sur $HD$.
 \begin{eqnarray*}
   \gamma_i(s) &=& \sum_{\begin{subarray}{c}(\{p_{\psi(0)},\ldots p_{\psi(l)}\},p_i)\\\in D
@@ -666,58 +666,58 @@ topologique sur $HD$.
 
 Si l'hyperarbre a $n$ places, que chacune d'elles accepte $m$ services,
 qu'il y a $d$ dépendances et que $l$ est l'arité de la plus grande
-dépendance alors la complexité du calcul est en $O(n\times d\times
-m^l\times l)$. Dans le cas de la séquence $l=1$ et $d=n-1$ nous
+dépendance, alors la complexité du calcul est en $O(n\times d\times
+m^l\times l)$. Dans le cas de la séquence, $l=1$ et $d=n-1$, nous
 retombons bien sur la formule de complexité de la séquence à savoir
 $O(n\times m)$.
 La résolution est donc exponentielle en fonction de l'arité des
-dépendances. Dans les cas réel cette arité n'évolue que très peu avec
+dépendances. Dans les cas réels, cette arité n'évolue que très peu avec
 la complexité du processus, une donnée ne dépendant que de trois ou
 quatre sources tout au plus.
 
 Les $\gamma_i$ et $\alpha_i$ peuvent être calculés récursivement dans
-un tableau. 
+un tableau.
 %Nous présentons dans l'annexe~\ref{sec:} un exemple
 %complet reposant sur l'hyperarbre de la figure~\ref{fig:htreeEx}.
 
-Malheureusement les processus courant n'engendrent pas du tout des
-hypergraphes de dépendances qui serait des hyperarbres. 
+Malheureusement, les processus courants n'engendrent pas du tout des
+hypergraphes de dépendances qui seraient des hyperarbres.
 
-\subsubsection{Les hypergraphe de dépendances généraux}
+\subsubsection{Les hypergraphes de dépendances généraux}
 La programmation dynamique ne peut plus être utilisée dans le cas
 général. Le cas simple d'hypergraphe de dépendances présenté en
-figure~\ref{fig:nodyn} n'est pas traitable. En effet toute l'astuce de
+figure~\ref{fig:nodyn} n'est pas traitable. En effet, toute l'astuce de
 la programmation dynamique repose sur le fait qu'on peut capitaliser
-sur les calculs effectués sur des sous-problèmes. Ici le cycle présent
+sur les calculs effectués sur des sous-problèmes. Ici, le cycle présent
 nous empêche de réutiliser ces valeurs.
 \begin{figure}
   \begin{minipage}{0.5\textwidth}
    \includegraphics[width=.8\textwidth]{nodyn} 
-   \caption{Cas intraitable par programmation dynamique.}
+   \caption{Cas intraitable par programmation dynamique}
    \label{fig:nodyn}
    \end{minipage}
   \begin{minipage}{0.5\textwidth}
    \includegraphics[width=.8\textwidth]{yesdyn} 
-   \caption{Création d'un hypergraphe de travail.}
+   \caption{Création d'un hyperarbre de travail}
    \label{fig:yesdyn}
    \end{minipage}
 \end{figure}
-Pour se ramener aux problèmes précédents, la place critiques qui ferme le
+Pour se ramener aux problèmes précédents, la place critique qui ferme le
 cycle est divisée pour obtenir un hyperarbre comme présenté en
 figure~\ref{fig:yesdyn}. Ce dernier est appelé hyperarbre de travail.
 
 Un hyperarbre de travail est construit par l'analyse en profondeur de
 l'hypergraphe de dépendances.
-Lors de ce parcours, on note comme <<critiques>>
+Lors de ce parcours, on note comme \enquote{critiques}
 les places sources d'arcs qui ne sont pas de
 liaison (nous utilisons ici le vocabulaire
-de~\cite{180287}).  Chacune de ces places est
+de~\cite{180287}). Chacune de ces places est
 dupliquée dans l'hyperarbre de travail afin d'éliminer des
-dépendances gênantes.  
-plus formellement, un hyperarbre de travail $HD_{t}$ est un quadruplet
+dépendances gênantes.
+Plus formellement, un hyperarbre de travail $HD_{t}$ est un quadruplet
 $(P,P_{t},D_{t},C)$ où:
 \begin{description}
-\item[$P$] est l'ensemble des places d'origines (celle du graphe de
+\item[$P$] est l'ensemble des places d'origine (celles du graphe de
   dépendances).
 \item[$P_{t}$] est l'ensemble des places de l'hyperarbre de travail.
 \item[$D_{t}$] est l'ensemble des dépendances de l'hyperarbre de
@@ -725,10 +725,10 @@ $(P,P_{t},D_{t},C)$ où:
 \item[$C$] est une fonction $P\to2^{P_{t}}$ qui associe à une place
   d'origine l'ensemble des places de l'hyperarbre de travail qui lui correspondent.
 \end{description}
-Ainsi une place $p$ est critique si et seulement si $|C(p)|>1$, par extension
-l'ensemble des places de l'hypergraphe de travail $C(p)$
-sont dites critiques également.  L'algorithme~\ref{alg:critAlg}
- construit l'hyperarbre de travail
+Ainsi, une place $p$ est critique si et seulement si $|C(p)|>1$ ; par extension,
+l'ensemble des places de l'hyperarbre de travail $C(p)$
+sont dites critiques également. L'algorithme~\ref{alg:critAlg}
+construit l'hyperarbre de travail
 $(P,P_{t},D_{t},C)$ à partir de l'hypergraphe de dépendances $HG$.
 \begin{algorithm}
 \begin{minipage}[t]{0.4\textwidth}
@@ -769,28 +769,28 @@ $(P,P_{t},D_{t},C)$ à partir de l'hypergraphe de dépendances $HG$.
     \EndProcedure
   \end{algorithmic}
 \end{minipage}
-  \caption{Algorithme de création de l'hyperarbre de travail.}
+  \caption{Algorithme de création de l'hyperarbre de travail}
   \label{alg:critAlg}
 \end{algorithm}
 
 \subsubsection{Optimisation sur l'hyperarbre de travail}
 
 
-Une fois l'hyperarbre de travail obtenu nous pouvons y appliquer un
+Une fois l'hyperarbre de travail obtenu, nous pouvons y appliquer un
 algorithme de programmation dynamique si nous prenons soin des places
-<<critiques>>.  La programmation dynamique est incapable de prendre en
-compte les contraintes sur ces dernières. 
+\enquote{critiques}. La programmation dynamique est incapable de prendre en
+compte les contraintes sur ces dernières.
 
-Nous procédons en deux étapes. Un algorithme de branch and bound
+Nous procédons en deux étapes. Un algorithme de Branch and Bound
 va s'occuper de chercher et d'imposer une association pour les places
 critiques puis
 un algorithme de programmation dynamique se chargera du calcul des
 meilleures associations sur cette base.
 
-Pour cela l'algorithme de branch and bound précédemment présenté a été
+Pour cela, l'algorithme de Branch and Bound précédemment présenté a été
 modifié (algorithme~\ref{alg:bbAlg}) pour ne traiter que les places critiques, ce nouvel algorithme
-nommé \proc{BB\_DYN} prends en argument un hyperarbre de travail et
-calcul l'association optimale. Il fait appel à la fonction \proc{DYN}
+nommé \proc{BB\_DYN} prend en argument un hyperarbre de travail et
+calcule l'association optimale. Il fait appel à la fonction \proc{DYN}
 dans la procédure \proc{BOUND} pour calculer le reste de l'association
 et mettre à jour ainsi les bornes supérieures et inférieures. La procédure
 \proc{DYN} est décrite dans l'algorithme~\ref{alg:dynall} et met en
@@ -841,7 +841,7 @@ hyperarbres.
       \EndIf
     \EndProcedure
   \end{algorithmic}
-  \caption{Association des places critiques par branch and bound.}
+  \caption{Association des places critiques par Branch and Bound}
   \label{alg:bbAlg}
   \end{minipage}
   \hfill
@@ -881,21 +881,21 @@ hyperarbres.
       \EndFor
     \EndProcedure
   \end{algorithmic}
-  \caption{Association des places non critiques par programmation dynamique.}
+  \caption{Association des places non critiques par programmation dynamique}
   \label{alg:dynall}
   \end{minipage}
 \end{algorithm}
 
 
 \subsubsection{Conclusion}
-Pour conclure les étapes de résolutions du problème de sélection
-optimale sur critères de QdC se déroule de la manière suivante:
+Pour conclure, les étapes de résolution du problème de sélection
+optimale sur critères de QdC se déroulent de la manière suivante :
 \begin{enumerate}
 \item La première phase est destinée à isoler des places dites
   critiques dont l'espace de recherche des associations ne peut être
   exploré par la programmation dynamique.
   \begin{enumerate}
-  \item Pour cela  une analyse du graphe de dépendances est effectuée
+  \item Pour cela, une analyse du graphe de dépendances est effectuée
     par un parcours en profondeur inverse (en prenant les arcs en sens inverse).
   \item Toutes les places sources d'un arc qui n'est pas classé comme
     arc de liaison par le parcours en profondeur sont marquées comme
@@ -905,19 +905,19 @@ optimale sur critères de QdC se déroule de la manière suivante:
     dynamique.
   \end{enumerate}
       
-\item Une fois l'hyperarbre de travail créé.
+\item Une fois l'hyperarbre de travail créé :
   \begin{enumerate}
   \item La recherche de l'association optimale sur les places
-    critiques est effectuée par un algorithme de Branch And Bound.
-  \item Et pour chaque association partielle trouvée par le branch and bound, un
+    critiques est effectuée par un algorithme de Branch and Bound.
+  \item Pour chaque association partielle trouvée par le Branch and Bound, un
     algorithme de programmation dynamique se charge de calculer
     l'association optimale contenant l'association partielle.
   \end{enumerate}
 \end{enumerate}
 L'avantage d'un tel algorithme est la possibilité de l'appliquer sur
 l'ensemble des hypergraphes de dépendances qu'il est possible de
-rencontrer. L'algorithme n'est pas limité ni aux graphes orientés
-acyclique et encore moins aux séquences. Mais il sait tirer partie de
+rencontrer. L'algorithme n'est limité ni aux graphes orientés
+acycliques ni, encore moins, aux séquences. Mais il sait tirer parti de
 sous-problèmes faciles à résoudre comme des sous-séquences.
 % \begin{figure}
 %   \begin{eqnarray*}
@@ -949,64 +949,64 @@ dépendances et nous commentons les résultats obtenus par les
 algorithmes présentés précédemment.
 Pour l'ensemble des tests sur la structure de l'hypergraphe de
 dépendances nous avons fixé le nombre de services disponibles par
-places à $10$.
+place à $10$.
 
 \subsection{La séquence}
 Le premier processus typique étudié est la séquence, l'hypergraphe de
 dépendances est présenté en
 figure~\ref{fig:u0Process}. Dans les expérimentations un paramètre $n$
 permet de faire varier la
-taille de la séquence. 
+taille de la séquence.
 
-Comme le montre les résultats rapportés dans la
-figure~\ref{fig:u0ProcessResult}
-L'algorithme de recherche exhaustive devient très vite impraticable il
-ne peut pas dépasser les $10$ appels de services. L'algorithme Branch
-And Bound quand à lui permet de traiter des séquences d'une vingtaine
-de places. Enfin notre algorithme permet de traiter des séquences
+Comme le montrent les résultats rapportés dans la
+figure~\ref{fig:u0ProcessResult},
+l'algorithme de recherche exhaustive devient très vite impraticable : il
+ne peut pas dépasser les $10$ appels de services. L'algorithme de Branch
+and Bound, quant à lui, permet de traiter des séquences d'une vingtaine
+de places. Enfin, notre algorithme permet de traiter des séquences
 extrêmement longues en peu de temps. Il est déraisonnable de penser
 qu'il aura à traiter des processus contenant des chaînes de plus de
 $1000$ activités d'appels de service.
 \begin{figure}[htp]
   \begin{centering}
   \includegraphics[scale=0.7]{u0Process} %
-  \caption{Séquence à $n$ places.}
+  \caption{Séquence à $n$ places}
   \label{fig:u0Process}
   \end{centering}
   \bigskip
   \input{figures/plots/u0ProcessResult} %
-  \caption{Performances des trois algorithmes sur une séquence.}
+  \caption{Performances des trois algorithmes sur une séquence}
   \label{fig:u0ProcessResult}
 \end{figure}
 Ce cas constitue le meilleur cas que peut rencontrer notre algorithme.
 
 \subsection{La conjonction}
-\`A l'opposé nous avons vu que la complexité de l'algorithme était
-exponentiel en fonction de l'arité des B-arêtes. Nous avons donc
+À l'opposé, nous avons vu que la complexité de l'algorithme était
+exponentielle en fonction de l'arité des B-arêtes. Nous avons donc
 développé un hypergraphe de dépendances qui met en exergue cette
-limite. Ce dernier est constitué d'une place d'entrée d'une de sortie
-et entre $n$ places. Ces $n$ places sont connectées à l'aide d'une seul
+limite. Ce dernier est constitué d'une place d'entrée, d'une de sortie
+et de $n$ places intermédiaires. Ces $n$ places sont connectées à l'aide d'une seule
 B-arête à la place finale. La figure~\ref{fig:u1Process} donne la
 forme de l'hypergraphe de dépendances.
 
 
 Les résultats sont présentés dans la figure~\ref{fig:u1ProcessResult}.
-Ils sont assez mauvais, si bien que l'algorithme de Branch And Bound
+Ils sont assez mauvais, si bien que l'algorithme de Branch and Bound
 est meilleur. Ce cas n'est pas du tout adapté à notre algorithme. Pour
 ramener ces limitations dans le monde des processus métier,
 l'algorithme présenté aura beaucoup de mal à traiter des processus
-dont les activités d'appel de services utilisant des données
+dont les activités d'appel de services utilisent des données
 construites par un adaptateur qui aura agrégé un certain nombre de
 sources.
 \begin{figure}[htp]
   \begin{centering}
   \includegraphics[scale=0.7]{u1Process} %
-  \caption{Conjonction à $n$ places.}
+  \caption{Conjonction à $n$ places}
   \label{fig:u1Process}
   \end{centering}
   \bigskip
   \input{figures/plots/u1ProcessResult} %
-  \caption{Performance des trois algorithmes sur une conjonction.}
+  \caption{Performance des trois algorithmes sur une conjonction}
   \label{fig:u1ProcessResult}
 \end{figure}
 
@@ -1017,86 +1017,86 @@ séquences s'exécutant en parallèle comme le montre la
 figure~\ref{fig:u3Process}.
 
 Les résultats sont présentés en figure~\ref{fig:u3ProcessResult}. Ces
-derniers sont très bon comme il était envisageable. La disjonction ne
+derniers sont très bons, comme il était envisageable. La disjonction ne
 pose pas de problème dans l'algorithme.
 \begin{figure}[htp]
   \begin{centering}
   \includegraphics[scale=0.7]{u3Process} %
-  \caption{Disjonction de $4$ séquences de $n$ places.}
+  \caption{Disjonction de $4$ séquences de $n$ places}
   \label{fig:u3Process}
   \end{centering}
   \bigskip
   \input{figures/plots/u3ProcessResult} %
-  \caption{Performance des trois algorithmes sur une disjonction de séquences.}
+  \caption{Performance des trois algorithmes sur une disjonction de séquences}
   \label{fig:u3ProcessResult}
 \end{figure}
 
 \subsection{Des séquences en conjonction et disjonction}
-Pour compléter notre étude nous avons créé des hypergraphes de
+Pour compléter notre étude, nous avons créé des hypergraphes de
 dépendances hybrides, se rapprochant plus d'hypergraphes de
-dépendances provenant de processus du monde réel. Pour cela nous
+dépendances provenant de processus du monde réel. Pour cela, nous
 proposons un hypergraphe de dépendances constitué de quatre séquences
-en parallèles. Ces quatre séquences proviennent processus de calcul
+en parallèle. Ces quatre séquences proviennent de processus de calcul
 parallèle pour le premier cas proposé en figure~\ref{fig:u2Process} et
 d'un traitement alternatif pour le second proposé en
 figure~\ref{fig:u3Process}.
 
-Les séquences en conjonction (figure~\ref{fig:u2ProcessResult} sont
+Les séquences en conjonction (figure~\ref{fig:u2ProcessResult}) sont
 cette fois-ci bien traitées par
-notre algorithme, le nombre de branches parallèles étant limitées à $4$
+notre algorithme, le nombre de branches parallèles étant limité à $4$
 nous n'avons pas les problèmes rencontrés précédemment. L'algorithme
 exploite au maximum la découverte des séquences.
 L'algorithme réagit encore mieux sur les branches disjonctives (voir
-figure~\ref{fig:u3ProcessResult}). Alors que les autres algorithmes
+figure~\ref{fig:u3ProcessResult}), alors que les autres algorithmes
 s'essoufflent assez vite.
 Dans les deux cas la recherche exhaustive explose en temps dès que la longueur des
 séquences dépasse une activité.
 \begin{figure}[htp]
   \begin{centering}
   \includegraphics[scale=0.6]{u2Process} %
-  \caption{Conjonction de $4$ séquences de $n$ places.}
+  \caption{Conjonction de $4$ séquences de $n$ places}
   \label{fig:u2Process}
   \end{centering}
   \bigskip
   \input{figures/plots/u2ProcessResult} %
-  \caption{Performance des trois algorithmes sur une conjonction de séquences.}
+  \caption{Performance des trois algorithmes sur une conjonction de séquences}
   \label{fig:u2ProcessResult}
 \end{figure}
 
 \begin{figure}[htp]
   \begin{centering}
   \includegraphics[scale=0.6]{u4Process} %
-  \caption{Disjonction de $4$ séquences de $n$ places.}
+  \caption{Disjonction de $4$ séquences de $n$ places}
   \label{fig:u4Process}
   \end{centering}
   \bigskip
   \input{figures/plots/u4ProcessResult} %
-  \caption{Performance des trois algorithmes sur une disjonction de séquences.}
+  \caption{Performance des trois algorithmes sur une disjonction de séquences}
   \label{fig:u4ProcessResult}
 \end{figure}
 
 %\clearpage
 \subsection{Application à UTP}
-Pour finir nous proposons de tester l'algorithme sur le diagramme de
+Pour finir, nous proposons de tester l'algorithme sur le diagramme de
 dépendances d'UTP. Ce dernier est présenté en figure~\ref{fig:utpHD}.
 Ce graphe de dépendances est assez dense et ne présente pas de
 séquences sur lesquelles notre algorithme pourrait se montrer
 particulièrement efficace. Mais les arités des B-arêtes sont faibles
 et ne dépassent pas $2$. L'hypergraphe de dépendances étant fixé nous
-allons faire varier le nombre de services disponibles par places pour
-vérifier que cette progression est polynômiale et que les temps sont
+allons faire varier le nombre de services disponibles par place pour
+vérifier que cette progression est polynomiale et que les temps sont
 raisonnables sur UTP.
 
 Les résultats sont exposés sur la
 figure~\ref{fig:utpHDResult}. Ils montrent la faiblesse de notre
 algorithme sur des hypergraphes de dépendances denses. Il est tout de
-même possible de traîter un grand nombre de services.
+même possible de traiter un grand nombre de services.
  \begin{figure}[htp]
    \includegraphics[width=1.\linewidth]{completeAdapt} %
-   \caption{Hypergraphe de dépendances d'UTP.}
+   \caption{Hypergraphe de dépendances d'UTP}
    \label{fig:utpHD}
    \input{figures/plots/utpResult} %
-   \caption{Performance des trois algorithmes sur UTP.}
+   \caption{Performance des trois algorithmes sur UTP}
    \label{fig:utpHDResult}
  \end{figure}
 
@@ -1104,17 +1104,17 @@ même possible de traîter un grand nombre de services.
   critères de QdC}
 Nous avons présenté dans ce chapitre le problème de sélection de
 services sur des critères de QdC. Pour cela nous avons défini
-formellement la Qualité de Composition sur les processus en nous
+formellement la qualité de composition sur les processus en nous
 appuyant sur nos travaux de génération d'adaptateurs de données. Puis
 nous avons modélisé le problème pour le traduire sous la forme d'un
-problème d'optimisation. 
+problème d'optimisation.
 
 Ce problème d'optimisation est difficile mais une classe de
 sous-problèmes peut être traitée polynomialement en la taille du
 processus. L'algorithme proposé capitalise sur cette remarque pour
 fournir une solution s'adaptant à toutes sortes de processus. 
 
-Finalement nous avons comparé les performances de l'algorithme
+Finalement, nous avons comparé les performances de l'algorithme
 proposé avec des solutions classiques de résolution de problèmes
 d'optimisation. Les résultats sont bons et permettent d'envisager une
 utilisation sur des processus métier industriels.
