@@ -91,7 +91,7 @@ construits sur l'alphabet $\Sigma$ en respectant les arités.
   \end{math}
   \end{center}
   L'alphabet de l'arbre est \[\Sigma=\{tgtAddress(,,), street(),
-  pcdata, place(), name(), pcdata, country(), pcdata\}\]
+  place(), name(), country(), pcdata\}\]
 \end{ex}
 
 \begin{ex} Dans ce formalisme, une chaîne de caractères peut être vue comme une
@@ -274,7 +274,7 @@ pcdata ] ]
 \Tree [.address [.{\temph{street}} [.q_d pcdata ] ] [.{\temph{city}} [.q_d pcdata ] ]
 [.{\temph{country}} [.q_d pcdata ] ] ] 
 &\to^*& 
-\Tree [.{\temph{address}} [.q_c [.street  pcdata ] ] [.q_i [.city pcdata ] ] [.q_s [.country
+\Tree [.{\temph{address}} [.q_s [.street  pcdata ] ] [.q_i [.city pcdata ] ] [.q_c [.country
 pcdata ] ] ]
 & \to &  
 \Tree [.q_a [.address [.street pcdata ] [.city  pcdata ] [.country
@@ -431,7 +431,7 @@ rapidement rappeler les traducteurs rationnels sur les chaînes de
 caractères.
 
 \begin{definition}[Traducteur rationnel] Un traducteur rationnel est un tuple
-$R=(Q,\Sigma,\Sigma', Q_i, Q_f, \Delta$ où Q est un ensemble d'états,
+$R=(Q,\Sigma,\Sigma', Q_i, Q_f, \Delta)$ où $Q$ est un ensemble d'états,
 $\Sigma$ et $\Sigma'$ sont respectivement l'alphabet d'entrée et
 l'alphabet de sortie, $Q_i, Q_f\subseteq Q$ sont respectivement
 l'ensemble des états initiaux et l'ensemble des états finaux. Enfin
@@ -485,7 +485,7 @@ travail retenue dans le reste de la thèse.
   Un traducteur d'arbres ascendant est un tuple $U=(Q,\Sigma,\Sigma',
   Q_f, \Delta)$ où $Q$ est un ensemble d'états, $\Sigma$ et $\Sigma'$
   les alphabets à arités fixées respectivement d'entrée et de sortie,
-  $Q_f\subseteq Q$ un ensemble d'états finaux et $\Sigma$ un ensemble
+  $Q_f\subseteq Q$ un ensemble d'états finaux et $\Delta$ un ensemble
   de règles de traduction de la forme suivante:
   \begin{eqnarray*}
     t(q_1(x_1), \ldots , q_n(x_n))&\to&q(u)\\
@@ -525,8 +525,8 @@ Le traducteur $\Gamma$ est constitué des règles suivantes:
   pcdata &\to& q_{d}(pcdata) \label{rule:tt:data}\\
   street(q_{d}(x))&\to& q_s(street(x)) \label{rule:tt:street}\\
   city(q_{d}(x)) &\to& q_i(name(x)) \label{rule:tt:city}\\
-  postcode(q_d{d}(x)) &\to& q_p(postcode(x)) \label{rule:tt:postcode}\\
-  address(q_s(x_0),q_i(x_1),q_c(x_2))&\to& q_a(address(place(x_1, x_2), x_0)) \label{rule:tt:address}
+  postCode(q_d(x)) &\to& q_p(postCode(x)) \label{rule:tt:postcode}\\
+  address(q_s(x_0),q_i(x_1),q_p(x_2))&\to& q_a(tgtAddress(place(x_1, x_2), x_0)) \label{rule:tt:address}
 \end{eqnarray}
 Les règles sont ensuite appliquées sur l'arbre de départ créant la série d'arbres suivante:
 \begin{displaymath}
@@ -537,7 +537,7 @@ Les règles sont ensuite appliquées sur l'arbre de départ créant la série d'
 \to_{\Gamma}(\ref{rule:tt:street})& \begin{array}{c}\Tree [.address [.q_s [.street pcdata ] ] [.\temph{city} [.q_d pcdata ] ] [.postCode [.q_d pcdata ] ] ] \end{array}
 &\to_{\Gamma}(\ref{rule:tt:city})&\begin{array}{c}\Tree [.address [.q_s [.street pcdata ] ] [.q_i [.name pcdata ] ] [.\temph{postCode} [.q_d pcdata ] ] ] \end{array}\\
 \\
-\to_{\Gamma}(\ref{rule:tt:postcode})&\begin{array}{c}\Tree [.\temph{address} [.q_s [.street pcdata ] ] [.q_i [.name [.q_d pcdata ] ] ] [.q_p [.postCode pcdata ] ] ] \end{array}
+\to_{\Gamma}(\ref{rule:tt:postcode})&\begin{array}{c}\Tree [.\temph{address} [.q_s [.street pcdata ] ] [.q_i [.name pcdata ] ] [.q_p [.postCode pcdata ] ] ] \end{array}
 &\to_{\Gamma}(\ref{rule:tt:address})& \begin{array}{c}\Tree [.tgtAddress [.place [.name pcdata ] [.postCode pcdata ] ] [.street pcdata ] ] \end{array}
 \end{array}
 \end{displaymath}
@@ -957,18 +957,18 @@ A^{*,\hole}._{\hole}B$ et $X\supseteq A^{*,\hole}._{\hole}B$
   \item[$X\subseteq A^{*,\hole}._{\hole}B$:] Soit une haie $h$ de $X$.
     Nous allons montrer l'appartenance de $h$ à
     $A^{*,\hole}._{\hole}B$ par induction sur la profondeur $k$ de $h$.
-    Puisque $X\subseteq A._{\hole}X\cup B$: soit $h\in A._{\hole}C$,
-    soit $h\in B$.
+    Puisque $X\subseteq A._{\hole}X\cup B$: soit $h\in B$,
+    soit $h\in A._{\hole}X$.
     Pour le premier cas si $h\in B$ nous obtenons directement $h\in
     A^{*,\hole}._{\hole}B$.
-    Pour le second cas si $h\in A._{Box}X$, il existe $h'\in A$ et
+    Pour le second cas si $h\in A._{\hole}X$, il existe $h'\in A$ et
     $h''\in X$ tels que $h=h'._{\hole}h''$, mais puisque $\hole\notin A$,
     nous savons que $h'$ n'est pas $\hole$, donc la profondeur de
     $h''<h$. Donc l'hypothèse d'induction s'applique sur $h''$ ce qui
     implique que
     $h''\in A^{*,\hole}._{\hole}B$. Finalement $h=h'._{\hole}h''$ est
     dans $A._{\hole}(A^{*,\hole}._{\hole}B)$, nous pouvons en conclure
-    que $w\in A^{*,\hole}._{\hole}B$.
+    que $h\in A^{*,\hole}._{\hole}B$.
 \end{description}
 
 \subsubsection{Des automates aux expressions régulières}
@@ -1104,7 +1104,7 @@ ensemble de règles de la forme:
 \end{eqnarray*}
 où  $q\in Q, t\in\Sigma$ et $R\subseteq Q^{*}$ est le langage
 horizontal, enfin $\Prod$ est une fonction $R\to
-F(\Sigma'\cup \Vars$, tel que $\forall m\in R,
+F(\Sigma'\cup \Vars)$, tel que $\forall m\in R,
 \Prod(m)\in F(\Sigma'\cup \Vars_{|m|})$.
 \end{definition}
 
@@ -1389,7 +1389,7 @@ Un séquent est pour nous une assertion de la forme suivante:
 \end{displaymath}
 où $S_1,\ldots,S_n,T_1,\ldots, T_m$ sont des expressions régulières
 d'arbres. La partie gauche $S_1,\ldots,S_n$ est nommée source, et la
-partie droite $T_1,\ldots,T_n$ est nommée cible.
+partie droite $T_1,\ldots,T_m$ est nommée cible.
 \end{definition}
 
 \subsubsection{Règles d'induction}
@@ -1762,7 +1762,7 @@ une valeur globale à une induction, par exemple la somme des coûts des règles
 La phase d'induction peut alors être modélisée comme un problème
 d'optimisation. Il serait possible de réutiliser par exemple l'algorithme
 de recherche d'induction optimale présenté dans les travaux de Pu,
-Hristidis et Vagelis~\cite{ken06}.
+Hristidis et Koudas~\cite{ken06}.
 
 
 % La démarche:
