@@ -388,7 +388,7 @@ les services choisis. Voici quelques associations possibles:
 \mathcal{C}(s_1, s_2, s_5, s_7, s_9, s_{10}, s_{12},
 s_{15})&=&0.69+0.90+0.48+0.74+0.91+0.63+0.25+0.44=5.04 \\
 \mathcal{C}(s_1, s_3, s_4, s_7, s_9, s_{11}, s_{12},
-s_{15})&=&0.69+0.81+0.03+0.81+0.42+0.63+0.46+0.44=4.29 \\
+s_{15})&=&0.06+0.81+0.03+0.81+0.42+0.63+0.46+0.44=3.66 \\
 \mathcal{C}(s_1, s_2, s_4, s_7, s_8, s_{11}, s_{12},
 s_{15})&=&0.69+0.81+0.50+0.81+0.42+0.63+0.23+0.56=4.65 \\
 \end{eqnarray*}
@@ -571,12 +571,12 @@ programmation dynamique permet de résoudre le problème de recherche
 d'association optimale polynomialement en la taille
 de $HD$.
 
-Soit $p_0,\ldots p_n$ les $n$ places de $HD$ ordonnées selon un tri
+Soit $p_0,\ldots p_n$ les $n+1$ places de $HD$ ordonnées selon un tri
 topologique, $p_0$ est le premier appel de service et $p_n$ est le
 dernier. Soit $S_i$ l'ensemble des services disponibles pour la
 place $p_i$.
 Soit $\alpha_i(s)$ la meilleure association couvrant les
-places $p_0$ à $p_i$ et $gamma_i(s)$ le score de l'association
+places $p_0$ à $p_i$ et $\gamma_i(s)$ le score de l'association
 partielle $\alpha_i(s)$. Nous avons alors les formules de récursion
 suivantes :
 \begin{eqnarray*}
@@ -651,7 +651,7 @@ La figure~\ref{fig:htreeEx} présente un exemple d'hyperarbre.
 
 Les formules de récurrence de la programmation dynamique sur les
 séquences sont adaptées aux hyperarbres. Soit $HD=(P,D)$ un hyperarbre,
-$p_0\ldots p_n$ les $n$ places de $P$ triées par un ordre
+$p_0\ldots p_n$ les $n+1$ places de $P$ triées par un ordre
 topologique sur $HD$.
 \begin{eqnarray*}
   \gamma_i(s) &=& \sum_{\begin{subarray}{c}(\{p_{\psi(0)},\ldots p_{\psi(l)}\},p_i)\\\in D
@@ -661,7 +661,7 @@ topologique sur $HD$.
   \alpha_i(s) &=& \{(p\mapsto
   s)\}\bigcup_{\begin{subarray}{c}(\{p_{1},\ldots p_{n}\},p)\\\in D
     \end{subarray}}
-  \bigcup_{i=1}^{n} \alpha(p_i, \argmin_{s'\in S^{\downarrow}_{p_i}}\gamma(p_i,s'))\\
+  \bigcup_{i=1}^{n} \alpha(p_i, \argmax_{s'\in S^{\downarrow}_{p_i}}\gamma(p_i,s'))\\
 \end{eqnarray*}
 
 Si l'hyperarbre a $n$ places, que chacune d'elles accepte $m$ services,
@@ -876,8 +876,8 @@ hyperarbres.
             \State $a_{max} \gets \bigcup_{i=1}^{n} \alpha(p_i,s_i)$
           \EndIf
         \EndFor
-        \State $\gamma(p,s) \gets \gamma(p,s)+v_{min}$
-        \State $\alpha(p,s) \gets \alpha(p,s)\cup a_{min}$
+        \State $\gamma(p,s) \gets \gamma(p,s)+v_{max}$
+        \State $\alpha(p,s) \gets \alpha(p,s)\cup a_{max}$
       \EndFor
     \EndProcedure
   \end{algorithmic}
@@ -1012,8 +1012,8 @@ sources.
 
 \subsection{La disjonction}
 Afin d'obtenir une couverture des cas possibles, les algorithmes sont
-également lancés sur un hypergraphe de dépendances modélisant $4$
-séquences s'exécutant en parallèle comme le montre la
+également lancés sur un hypergraphe de dépendances modélisant $n$
+places s'exécutant en parallèle comme le montre la
 figure~\ref{fig:u3Process}.
 
 Les résultats sont présentés en figure~\ref{fig:u3ProcessResult}. Ces
@@ -1022,12 +1022,12 @@ pose pas de problème dans l'algorithme.
 \begin{figure}[htp]
   \begin{centering}
   \includegraphics[scale=0.7]{u3Process} %
-  \caption{Disjonction de $4$ séquences de $n$ places}
+  \caption{Disjonction à $n$ places}
   \label{fig:u3Process}
   \end{centering}
   \bigskip
   \input{figures/plots/u3ProcessResult} %
-  \caption{Performance des trois algorithmes sur une disjonction de séquences}
+  \caption{Performance des trois algorithmes sur une disjonction de places}
   \label{fig:u3ProcessResult}
 \end{figure}
 
@@ -1037,41 +1037,41 @@ dépendances hybrides, se rapprochant plus d'hypergraphes de
 dépendances provenant de processus du monde réel. Pour cela, nous
 proposons un hypergraphe de dépendances constitué de quatre séquences
 en parallèle. Ces quatre séquences proviennent de processus de calcul
-parallèle pour le premier cas proposé en figure~\ref{fig:u2Process} et
+parallèle pour le premier cas proposé en figure~\ref{fig:u4Process} et
 d'un traitement alternatif pour le second proposé en
-figure~\ref{fig:u3Process}.
+figure~\ref{fig:u2Process}.
 
-Les séquences en conjonction (figure~\ref{fig:u2ProcessResult}) sont
+Les séquences en conjonction (figure~\ref{fig:u4ProcessResult}) sont
 cette fois-ci bien traitées par
 notre algorithme, le nombre de branches parallèles étant limité à $4$
 nous n'avons pas les problèmes rencontrés précédemment. L'algorithme
 exploite au maximum la découverte des séquences.
 L'algorithme réagit encore mieux sur les branches disjonctives (voir
-figure~\ref{fig:u3ProcessResult}), alors que les autres algorithmes
+figure~\ref{fig:u2ProcessResult}), alors que les autres algorithmes
 s'essoufflent assez vite.
 Dans les deux cas la recherche exhaustive explose en temps dès que la longueur des
 séquences dépasse une activité.
 \begin{figure}[htp]
   \begin{centering}
   \includegraphics[scale=0.6]{u2Process} %
-  \caption{Conjonction de $4$ séquences de $n$ places}
+  \caption{Disjonction de $4$ séquences de $n$ places}
   \label{fig:u2Process}
   \end{centering}
   \bigskip
   \input{figures/plots/u2ProcessResult} %
-  \caption{Performance des trois algorithmes sur une conjonction de séquences}
+  \caption{Performance des trois algorithmes sur une disjonction de séquences}
   \label{fig:u2ProcessResult}
 \end{figure}
 
 \begin{figure}[htp]
   \begin{centering}
   \includegraphics[scale=0.6]{u4Process} %
-  \caption{Disjonction de $4$ séquences de $n$ places}
+  \caption{Conjonction de $4$ séquences de $n$ places}
   \label{fig:u4Process}
   \end{centering}
   \bigskip
   \input{figures/plots/u4ProcessResult} %
-  \caption{Performance des trois algorithmes sur une disjonction de séquences}
+  \caption{Performance des trois algorithmes sur une conjonction de séquences}
   \label{fig:u4ProcessResult}
 \end{figure}
 
