@@ -1,4 +1,4 @@
-\chapter{ProcessShop - Un prototype intégrateur}
+\chapter{ProcessShop~: un prototype intégrateur}
 \minitoc
 \ochap{L}{a} motivation première des travaux présentés dans cette thèse est
 l'obtention d'une composition de services exécutable à partir d'une
@@ -7,14 +7,14 @@ d'adaptateurs et la sélection de services font partie des briques à
 assembler pour obtenir un atelier complet de mise en \oeuvre des
 compositions de services dans ce contexte.
 
-Selon les besoins tout ou seulement une partie de ces solutions
+Selon les besoins, tout ou seulement une partie de ces solutions
 peuvent être utilisées dans un produit final. La modularité et la
-réutilisabilité est une contrainte importante à prendre en compte dans
+réutilisabilité sont des contraintes importantes à prendre en compte dans
 la conception des composants d'un prototype.
 
-ProcessShop est une collection de composants autonomes  mettant en
+ProcessShop est une collection de composants autonomes mettant en
 \oeuvre les solutions présentées dans ce
-manuscrit pour obtenir une chaîne de traitement de bout-en-bout
+manuscrit pour obtenir une chaîne de traitement de bout en bout
 permettant de générer des compositions de services à partir de
 processus métier abstraits mais enrichis.
 
@@ -22,25 +22,25 @@ processus métier abstraits mais enrichis.
 \newpage
 \section{Contexte et contraintes de l'atelier}
 
-ProcessShop~\footnote{L'ensemble des sources sont disponibles sous
-  lincence \href{http://www.gnu.org/copyleft/lgpl.html}{LGPL} à
+ProcessShop\footnote{L'ensemble des sources sont disponibles sous
+  licence \href{http://www.gnu.org/copyleft/lgpl.html}{LGPL} à
   l'adresse \href{http://code.google.com/p/processshop/}{http://code.google.com/p/processshop/}} est un prototype intégrateur mettant en \oeuvre
 plusieurs techniques et solutions pour la définition, la manipulation
 et la génération de processus métier exécutables. Il utilise une
-démarche Ingénierie Des Modèles (IDM) et réutilise les normes et
-logiciels de référence dans le domaine de la méta-modélisation et la
+démarche d'ingénierie des modèles (IDM) et réutilise les normes et
+logiciels de référence dans le domaine de la métamodélisation et la
 génération de code. ProcessShop n'est pas un logiciel monolithique
 mais une collection de modules réutilisables et
-indépendants, facilement intégrables. Actuellement les normes supportées sont BPMN pour
-l'entrée ainsi que WSBPEL et WSDL pour les productions. La version de base ne traite que
+indépendants, facilement intégrables. Actuellement, les normes supportées sont BPMN pour
+l'entrée ainsi que BPEL et WSDL pour les productions. La version de base ne traite que
 des contraintes fonctionnelles. Nous voyons plus tard que
-l'architecture logicielle ainsi que les méta-modèles utilisés,
+l'architecture logicielle ainsi que les métamodèles utilisés
 permettent de prendre en compte d'autres types d'entrée/sortie et de
-gérer des préoccupations non fonctionnelles.
+gérer des préoccupations non-fonctionnelles.
 
 Les contraintes de cette réalisation sont:
 \begin{description}
-  \item[Operationalité:] Génération de bout-en-bout d'un processus métier réellement exécutable à
+  \item[Opérationnalité:] Génération de bout en bout d'un processus métier réellement exécutable à
     partir d'une description de processus abstrait.
   \item[Modularité:] Modularité de la solution logicielle permettant l'intégration
     de tout ou d'une partie de la solution dans des logiciels tiers.
@@ -49,16 +49,16 @@ Les contraintes de cette réalisation sont:
     ou non, doit se faire d'une manière simple et efficace.
 \end{description}
 
-D'une manière générale l'extensibilité est offerte par, la
-programmation des modules à l'aide de patrons de conception adaptés, de la
-méta-modélisation et d'une approche programmation événementielle.
+D'une manière générale, l'extensibilité est offerte par la
+programmation des modules à l'aide de patrons de conception adaptés, par la
+métamodélisation et par une approche de programmation événementielle.
 
 La modularité a été pensée dès le début en découpant la solution en
 parties selon les préoccupations et en limitant le plus possible les
-inter-dépendances.
+interdépendances.
 
 
-\subsection{Ingénierie Dirigée par les Modèles}
+\subsection{Ingénierie dirigée par les modèles}
 Nous avons choisi d'adopter une approche IDM pour l'ensemble des
 modules constituant ProcessShop. Ce choix a été motivé par l'existence
 au préalable de modèles pour un grand nombre des normes du domaine. De
@@ -66,21 +66,21 @@ plus cette approche nous permet de favoriser des pratiques aidant à
 garder une certaine indépendance envers les normes et une bonne
 extensibilité.
 
-\subsubsection{L' IDM en général}
+\subsubsection{L'IDM en général}
 \label{sec:idm}
 Cette démarche a été lancée
 dans le domaine du génie logiciel par l'Object Management Group (OMG)
 avec le Model Driven Architecture (MDA~\cite{mda}). Puis elle a été
-généralisés par l'approche dite d'ingénierie dirigée par les modèles (IDM~\cite{Jezequel06a},
+généralisée par l'approche dite d'ingénierie dirigée par les modèles (IDM~\cite{Jezequel06a},
 ou Model Driven Engineering, MDE).
 Un modèle est une représentation d'un objet physique au sens large du
 terme, cet objet dans le domaine du génie logiciel est un logiciel par
 exemple. Il représente une vue potentiellement partielle mais
 suffisante pour des traitements à un niveau d'abstraction donné.
 L'approche dirigée par les modèles propose de formaliser ces modèles en
-définissant des modèles de modèles, appelés méta-modèles et proposant
+définissant des modèles de modèles, appelés métamodèles et proposant
 une architecture de modélisation, c'est-à-dire un cadre de travail
-pour les modèles. On divise cette architecture en quatre niveau
+pour les modèles. On divise cette architecture en quatre niveaux
 d'abstraction M1, M2, M3 et M0. M0 correspond au monde réel que nous
 cherchons à modéliser, c'est-à-dire les solutions logicielles, puis de
 M1 à M3 nous montons d'un niveau dit
@@ -97,7 +97,7 @@ méta:
     modèle de lui-même.
 \end{itemize}
 UML~\cite{uml2} est un langage de modélisation généraliste qui s'appuie
-sur le modèle MOF~\cite{mof}. Il habituel de présenter ces niveaux sur
+sur le modèle MOF~\cite{mof}. Il est habituel de présenter ces niveaux sur
 une pyramide comme le fait la
 figure~\ref{fig:mdapyr}. Nous avons illustré les différents niveaux
 avec l'exemple du génie logiciel modélisé avec UML.
@@ -105,7 +105,7 @@ avec l'exemple du génie logiciel modélisé avec UML.
   \begin{center}
   \includegraphics[scale=.4]{mdapyramid}
   \end{center}
-  \caption{Pyramide de l'IDM, pour le génie logiciel avec UML.}
+  \caption{Pyramide de l'IDM, pour le génie logiciel avec UML}
   \label{fig:mdapyr}
 \end{figure}
 
@@ -113,7 +113,7 @@ Le but de cette architecture est de pouvoir s'abstraire des objets
 observés tout en gardant un cadre précis pour les discours et les
 traitements sur ces abstractions.
 Dans le domaine du génie logiciel nous nous servons de cette
-architecture pour définir des modèles indépendants des plate-formes et
+architecture pour définir des modèles indépendants des plates-formes et
 des modèles dépendants. Le raffinement se fait alors par
 \emph{transformation} de l'indépendant vers le dépendant en utilisant
 un modèle de plate-forme. Le MDA le définit comme un cycle en Y comme
@@ -122,13 +122,13 @@ nous le présente la figure~\ref{fig:mday}.
   \begin{center}
   \includegraphics[scale=.4]{mda}
   \end{center}
-  \caption{Cycle Y du MDA: la fusion de modèle.}
+  \caption{Cycle Y du MDA~: la fusion de modèle}
   \label{fig:mday}
 \end{figure}
 
 \subsubsection{Indépendance par rapport aux normes}
 L'approche IDM nous permet de définir des modèles
-intermédiaires dit ``pivots'' de manière simple et efficace. Ces modèles,
+intermédiaires dits \enquote{pivots} de manière simple et efficace. Ces modèles,
 associés à des
 convertisseurs, permettent de s'abstraire des normes d'entrée et de
 sortie en se concentrant sur l'essentiel des préoccupations. Ces
@@ -137,12 +137,12 @@ avec le temps car ils ne captent que l'information nécessaire pour les
 différents traitements.
 
 \subsubsection{Extensibilité}
-Comme nous l'avons déjà précisé les quelques briques constituant
+Comme nous l'avons déjà précisé, les quelques briques constituant
 ProcessShop ont pour vocation de servir de base et d'exemple pour des
-extensions futures comme
+extensions futures comme~:
 \begin{itemize}
-  \item l'ajout de prise en compte de nouvelles normes,
-  \item ou l'ajout de traitement de contraintes non fonctionnelles.
+  \item l'ajout de prise en compte de nouvelles normes~;
+  \item l'ajout de traitement de contraintes non-fonctionnelles.
 \end{itemize}
 L'ingénieur chargé de l'extension du prototype doit comprendre
 rapidement les fonctionnalités offertes par les modèles pivots. De
@@ -157,11 +157,11 @@ raffinement de modèles, ce type d'architecture est clair et extensible.
 \subsection{Eclipse}
 Nous avons fait le choix d'utiliser la plate-forme Eclipse pour mettre
 en \oeuvre notre solution. Cette plate-forme nous offre quelques
-fonctionnalités qui nous aide à respecter nos contraintes fixés.
+fonctionnalités qui nous aident à respecter nos contraintes fixées.
 
 \subsubsection{IDM}
-Eclipse et en particulier le projet EMF offre une plate-forme pour la
-méta-modélisation très efficace et fonctionnelle. 
+Eclipse, et en particulier le projet EMF, offre une plate-forme pour la
+métamodélisation très efficace et fonctionnelle.
 Les principaux avantages d'EMF que nous utilisons dans le projet sont:
 la présence d'API simples pour la sérialisation/désérialisation des
 modèles, la génération automatique de code Java permettant la
@@ -183,20 +183,20 @@ le tout contrôlé par la plate-forme Eclipse.
 \subsubsection{Extensibilité}
 L'ajout de nouvelles fonctionnalités sous la forme de greffons Eclipse
 est aisé. Nous utilisons pleinement les possibilités offertes en
-décrivant nos propres ``points d'extension'' permettant à un
+décrivant nos propres \enquote{points d'extension} permettant à un
 développeur d'ajouter des fonctionnalités étendant des greffons.
 Ces possibilités offertes par le
-mécanisme d'Eclipse se marie particulièrement bien avec
-une approche par programmation événementielle que nous avons mis en
+mécanisme d'Eclipse se marient particulièrement bien avec
+une approche par programmation événementielle que nous avons mise en
 place pour certains modules.
 
 \subsubsection{Les normes}
 Comme nous l'avons vu précédemment dans la partie consacrée à
-l'approche IDM nous réutilisons des briques logicielles existantes
-pour un grand nombres des modèles manipulés. Il s'avère que pour
+l'approche IDM, nous réutilisons des briques logicielles existantes
+pour un grand nombre des modèles manipulés. Il s'avère que pour
 chacun d'eux des projets Eclipse existent et présentent ces modèles sous
 forme de greffons. Il est alors facile de faire référence à des greffons
-existant et de les réutiliser dans notre solution. 
+existants et de les réutiliser dans notre solution. 
 Il existe ainsi des modèles associés pour: BPMN, WSDL et UML.
 
 
@@ -205,37 +205,37 @@ Il existe ainsi des modèles associés pour: BPMN, WSDL et UML.
 
 La technologie EMF pour Eclipse Modeling Framework est un cadre de
 travail et un ensemble d'outils d'aide à la génération de code
-permettant la création d'application et d'autres outils basés sur des
+permettant la création d'applications et d'autres outils basés sur des
 modèles. EMF est très lié à la conception par objets et en
 particulier au langage de programmation Java. Il permet de transformer,
 corriger, modifier des modèles rapidement en utilisant Java et en
 générant du code pouvant être personnalisé. 
 
-UML (pour Unified Modeling Language) défini déjà un ensemble de
+UML (pour Unified Modeling Language) définit déjà un ensemble de
 diagrammes et de notations permettant de modéliser entièrement une
 application. Outil de communication au moment de la conception, il permet
 actuellement de générer une partie du code de l'application modélisée.
-EMF avec son \coeur Ecore a fait un effort de simplification. De plus,
+EMF, avec son \coeur Ecore, a fait un effort de simplification. De plus,
 il a le parti pris depuis le début de l'utilisation de Java. Cette
 hypothèse de travail est très restrictive mais a l'avantage d'avoir
 défini une suite d'outils parfaitement adaptés au langage.
 
-Le modèle Ecore est très simple il permet de définir un sous-ensemble
-de ce qui est possible de modéliser avec UML: des classes simples,
-leurs attributs, et leur relations. Cette simplification permet
+Le modèle Ecore est très simple~: il permet de définir un sous-ensemble
+de ce qui est possible de modéliser avec UML~: des classes simples,
+leurs attributs et leurs relations. Cette simplification permet
 également d'avoir des outils graphiques légers et performants.
 
 EMF repose sur le XMI (XML Metadata Interchange) comme format pivot
 pour les modèles. Mais il est possible de créer ses modèles de
-plusieurs manière différentes.
-\'Evidemment il est possible d'écrire directement du XMI avec un
+plusieurs manières différentes.
+Évidemment il est possible d'écrire directement du XMI avec un
   éditeur XML. Cette approche est à proscrire au vu de la complexité
   du XMI. Il est préférable d'utiliser les outils fournis par la
   plate-forme EMF dans Eclipse permettant d'éditer des modèles Ecore de
   manière simple.
 Il est possible également d'exporter des modèles d'un outil
   tiers supportant la norme XMI. Là encore cette approche est
-  décourageante car peu d'outils sont capable d'exporter du XMI
+  décourageante car peu d'outils sont capables d'exporter du XMI
   indépendant de l'outil (sans annotations).
  Une solution intéressante est l'annotation de code Java à l'aide
   de balises spécifiques à EMF. Un outil permet alors de générer un
@@ -247,18 +247,18 @@ Enfin il est possible d'importer un modèle qui aurait été
 Une fois que le métamodèle EMF a été spécifié, il est possible de générer
 un ensemble de classes Java permettant de manipuler les modèles
 conformes au métamodèle défini. Il est possible de modifier le code
-ainsi produit, les modifications sont préservés si le métamodèle est
+ainsi produit, les modifications sont préservées si le métamodèle est
 modifié et que le processus de génération est relancé.
 
-Pour résumé, la puissance d'EMF vient de son lien fort avec Java et la
-plate-forme Eclipse, s'intégrant parfaitement il produit également du
-code qui lui-même va parfaitement s'intégrer: il est possible de
+Pour résumer, la puissance d'EMF vient de son lien fort avec Java et la
+plate-forme Eclipse~; s'intégrant parfaitement, il produit également du
+code qui lui-même va parfaitement s'intégrer~: il est possible de
 générer des greffons Eclipse pour le support des nouveaux modèles. Ces
 greffons générés automatiquement permettent d'ajouter à Eclipse un
 support pour la lecture et
-l'écriture d'instance du métamodèle définis, ainsi qu'un éditeur
-permettant la création et la modification d'instance du métamodèle.
-Un autre point fort est l'adoption massive de ce cadre de travail ce
+l'écriture d'instances du métamodèle défini, ainsi qu'un éditeur
+permettant la création et la modification d'instances du métamodèle.
+Un autre point fort est l'adoption massive de ce cadre de travail, ce
 qui en fait une des pierres angulaires de la plate-forme Eclipse et qui
 permet de trouver un grand nombre d'outils reposant sur EMF.
 
@@ -266,14 +266,14 @@ permet de trouver un grand nombre d'outils reposant sur EMF.
 ProcessShop est un ensemble de greffons destinés à Eclipse permettant
 de manipuler des processus métier. Son but d'origine est la génération
 de code permettant d'exécuter un processus dans une architecture
-SOA. Il est constitué d'un ensemble de modèles qui gravitent autour
+orientée services (SOA). Il est constitué d'un ensemble de modèles qui gravitent autour
 d'une chaîne de production de BPEL. La figure~\ref{fig:bigpicture}
 présente l'épine dorsale de la solution ProcessShop telle qu'elle est
 utilisée dans son fonctionnement nominal.
 \begin{figure}
 \begin{center}
 \includegraphics[width=1.\linewidth]{bigpicture}
-\caption{Démarche générale de ProcessShop.}
+\caption{Démarche générale de ProcessShop}
 \label{fig:bigpicture}
 \end{center}
 \end{figure}
@@ -288,7 +288,7 @@ peut paraître peu flexible sur le langage de sortie. Mais
 l'élaboration d'un modèle de composition de services exécutables
 reviendrait à redéfinir un BPEL ou à s'en rapprocher très
 fortement. Nous avons donc fait le choix de garder le modèle abstrait
-de BPEL définit dans le BPEL2.0.
+de BPEL défini dans BPEL~2.0.
 Ce modèle abstrait est initialisé presque vide puis enrichi
 successivement par l'apport des différents modèles. Pour ce faire,
 notre système gère des \emph{fragments de BPEL abstrait} qu'il injecte
@@ -301,26 +301,26 @@ par une étape de raffinement qui se déroule par la suite.
 L'ensemble des modèles métier manipulés par ProcessShop sont présentés
 dans cette section. Chacun d'entre eux modélise une préoccupation des
 processus métier: le flot de contrôle, le flot de données et la gestion
-des participants. A ceci est rajouté un micro modèle permettant de
+des participants. À ceci est rajouté un micromodèle permettant de
 configurer la production de BPEL. Enfin nous présentons le modèle BPMN
 qui provient d'un projet externe à ProcessShop mais que nous
 réutilisons comme entrée possible et le modèle BPEL qui a été induit
-automatiquement par EMF du XML Schema de la norme BPEL2.0.
+automatiquement par EMF du XML Schema de la norme BPEL~2.0.
 
 \subsubsection{Flot de contrôle (BPD)}
 Nous avons choisi comme modèle pivot décrivant le flot de contrôle d'un
 processus le modèle BPD (pour Business Process Diagram) défini dans
 les travaux utilisés par la suite~\cite{ouyang2006bpm}.
-Ce modèle est présenté comme une abstraction du BPMN mais c'est plus
+Ce modèle est présenté comme une abstraction du BPMN, mais c'est plus
 globalement un modèle pivot pour l'ensemble des diagrammes de flots
-de contrôle non structurés. La définition du modèle
+de contrôle non-structurés. La définition du modèle
 BPD du rapport technique a été mise en \oeuvre dans EMF: la
 figure~\ref{fig:bpd} présente le diagramme extrait de la
 modélisation EMF.
 \begin{sidewaysfigure}
 \begin{center}
 \includegraphics[scale=0.65]{bpd}
-\caption{Modèle BPD.}
+\caption{Modèle BPD}
 \label{fig:bpd}
 \end{center}
 \end{sidewaysfigure}
@@ -335,7 +335,7 @@ où ils représentent des événements (\verb|Event|), des tâches
 (\verb|Task|) ou encore des portes de routage du flot (\verb|Gateway|).
 
 De plus nous avons choisi de modéliser directement dans le modèle la
-notion de <<Component>> définie dans les travaux de
+notion de \enquote{Component} définie dans les travaux de
 Ouyang~\cite{ouyang2006bpm}. Cette notion se retrouve dans la classe
 \verb|BPDComponent| qui hérite de \verb|Task|. Cette modélisation nous
 permet de créer des diagrammes structurés en remplaçant une
@@ -345,9 +345,9 @@ tâche atomique par une tâche composite.
 \subsubsection{Flot de données (DFM)}
 Les diagrammes tels que BPMN se focalisent sur le flot de contrôle. Ce
 dernier est capté par le modèle BPD que nous venons
-d'étudier. La notion de flot de données, étant plus proche des
+d'étudier. La notion de flot de données étant plus proche des
 préoccupations de mise en \noeuvre, elle est moins bien définie. Mais elle est
-pourtant primordiale pour la création de processus exécutable. Le
+pourtant primordiale pour la création de processus exécutables. Le
 modèle DFM pour Data Flow Model permet de définir les échanges et les
 manipulations des données qui interviennent dans le processus.
 La figure~\ref{fig:dfm} présente le diagramme extrait de la mise
@@ -355,7 +355,7 @@ en \oeuvre EMF.
 \begin{sidewaysfigure}
 \begin{center}
 \includegraphics[scale=0.65]{dfm}
-\caption{Modèle DFM.}
+\caption{Modèle DFM}
 \label{fig:dfm}
 \end{center}
 \end{sidewaysfigure}
@@ -375,47 +375,47 @@ plus fin en définissant des liens (\verb|Map|) entre les parties de
 données des conteneurs mis en relation.
 
 \subsubsection{Gestion des participants (PPM et PMM)}
-Lors du raffinement du processus abstrait BPD vers un processus concret il
+Lors du raffinement du processus abstrait BPD vers un processus concret, il
 faut lier les activités à des participants concrets. Le modèle PMM pour
-Participant Management Model permet de d'effectuer ce lien.
+Participant Management Model permet d'effectuer ce lien.
 La figure~\ref{fig:pmm} présente le diagramme UML extrait de la mise
 en \oeuvre EMF.
 \begin{sidewaysfigure}
 \begin{minipage}{.5\linewidth}
 \begin{centering}
 \includegraphics[scale=0.65]{pmm}
-\caption{Modèle PMM.}
+\caption{Modèle PMM}
 \label{fig:pmm}
 \end{centering}
 \end{minipage}
 \begin{minipage}{.5\linewidth}
 \begin{centering}
 \includegraphics[scale=0.65]{ppm}
-\caption{Modèle PPM.}
+\caption{Modèle PPM}
 \label{fig:ppm}
 \end{centering}
 \end{minipage}
 \end{sidewaysfigure}
-Dans notre cas notre objectif est de viser les plate-forme SOA et donc la norme
-Service Web, chaque participant est alors une opération d'un WSDL. 
+Dans notre cas, notre objectif est de viser les plates-formes SOA et donc la norme
+des services Web, chaque participant est alors une opération d'un WSDL. 
 Le modèle PMM représente un ensemble (\verb|Bindings|) de liens (\verb|Binding|)
 entre une opération d'un WSDL (\verb|Operation|) et des tâches
 (\verb|Task|) ou des événements (\verb|Event|) d'un modèle BPD.
 
-Le modèle PMM fusionne deux visions du processus, la vue boite blanche
-et la vue boite noire. En effet les liens \verb|PartnerBinding|
-prenant en compte les tâches font référence à la vue boite blanche,
-c'est-à-dire à la collaboration de participant orchestré par le
+Le modèle PMM fusionne deux visions du processus, la vue boîte blanche
+et la vue boîte noire. En effet les liens \verb|PartnerBinding|
+prenant en compte les tâches font référence à la vue boîte blanche,
+c'est-à-dire à la collaboration de participants orchestrés par le
 processus, ces participants sont modélisés par les tâches du BPD.
 Alors que les liens \verb|ProcessBinding| prenant en compte des
-événements font référence à la vue boite noire, le processus est lui
-même un service qui expose des opérations à l'extérieur, ces points
-d'entrées sont modélisés dans le BPD par des événements
+événements font référence à la vue boîte noire, le processus est lui-même
+un service qui expose des opérations à l'extérieur, ces points
+d'entrée sont modélisés dans le BPD par des événements~:
 \begin{itemize}
   \item \verb|startEvent|, pour l'entrée dans le processus,
-    correspondant à l'appel de l'opération du WSDL du processus.
+    correspondant à l'appel de l'opération du WSDL du processus~;
   \item \verb|endEvent|, pour la sortie du processus, correspondant au
-    retour de l'opération du WSDL du processus.
+    retour de l'opération du WSDL du processus~;
   \item \verb|intermediateEvent|, pour les opérations \verb|one-way|
     du processus.
 \end{itemize}
@@ -426,15 +426,15 @@ d'entrées sont modélisés dans le BPD par des événements
 \begin{figure}
 \begin{centering}
 \includegraphics[scale=0.65]{pim}
-\caption{Modèle PIM.}
+\caption{Modèle PIM}
 \label{fig:pim}
 \end{centering}
 \end{figure}
 
-Certaines informations sont spécifique à la cible (dans notre cas SOA)
-et ne sont pas déductible des différents modèle précédemment
+Certaines informations sont spécifiques à la cible (dans notre cas SOA)
+et ne sont pas déductibles des différents modèles précédemment
 présentés. Le Process Information Model ou PIM est là pour renseigner
-ces informations. C'est modèle extrêmement simple il n'est ici qu'à
+ces informations. C'est un modèle extrêmement simple~; il n'est ici qu'à
 titre d'information. Il est limité à une classe
 \verb|ProcessInformation| contenant quelques champs comme le montre la
 figure~\ref{fig:pim}. Ces informations sont directement injectées
@@ -447,39 +447,39 @@ Actuellement la définition du processus abstrait au niveau utilisateur
 est limitée à la norme BPMN (Business Process Modeling Notation). Comme
 nous l'avons vu précédemment, les modèles BPD et DFM permettent de
 s'affranchir de ce modèle. Nous le présentons ici en guise d'exemple
-pour de futur développement concernant d'autres normes possibles comme
+pour de futurs développements concernant d'autres normes possibles comme
 les diagrammes d'activités UML.
-La figure~\ref{fig:bpmn} présente une partie du modèle BPMN fournit
-par le projet  officiel Eclipse SOA Tools Platform Project
+La figure~\ref{fig:bpmn} présente une partie du modèle BPMN fourni
+par le projet officiel Eclipse SOA Tools Platform Project
 (\href{http://www.eclipse.org/stp}{STP}), celui-ci propose des outils
 d'édition de document BPMN dans le sous-projet
 \href{http://www.eclipse.org/stp/bpmn/}{BPMN}.
 \begin{sidewaysfigure}
 \begin{center}
 \includegraphics[scale=0.65]{bpmn}
-\caption{Extrait du modèle BPMN.}
+\caption{Extrait du modèle BPMN}
 \label{fig:bpmn}
 \end{center}
 \end{sidewaysfigure}
-Nous avons directement réutilisé ce modèle ce qui nous permet
+Nous avons directement réutilisé ce modèle, ce qui nous permet
 d'accepter en entrées des diagrammes produits par les greffons de ce
 projet (dont l'éditeur graphique).
 
 
 Les deux modèles PMM et DFM ont été spécialisés pour le modèle BPMN en
 PMM4BPMN et DFM4BPMN qui permettent à l'utilisateur modélisant son
-processus de ne travailler qu'au niveau BPMN et ne jamais faire
+processus de ne travailler qu'au niveau BPMN et de ne jamais faire
 référence au modèle BPD qui reste un modèle pivot interne.
 
 \subsubsection{Processus métier exécutables (BPEL)}
 Il existe déjà un projet Eclipse
 \href{http://www.eclipse.org/bpel/}{BPEL} qui modélise la norme
-WSBPEL2.0. Seulement les fonctionnalités offertes ne nous satisfont
+WS-BPEL~2.0. Seulement, les fonctionnalités offertes ne nous satisfont
 pas. Nous avons donc régénéré un modèle à partir de la description en
-XML Schema fourni avec la norme
-\href{http://docs.oasis-open.org/wsbpel/2.0/OS/wsbpel-v2.0-OS.html}{WSBPEL2.0},
+XML Schema fournie avec la norme
+\href{http://docs.oasis-open.org/wsbpel/2.0/OS/wsbpel-v2.0-OS.html}{WS-BPEL~2.0},
 comme nous le permet
-facilement le framework EMF. Cette génération par défaut créé un
+facilement le framework EMF. Cette génération par défaut crée un
 modèle très proche de la syntaxe XML Schema, c'est-à-dire avec peu
 d'abstraction.
 Le modèle ne sera pas présenté graphiquement étant trop complexe. Il
@@ -502,16 +502,16 @@ abstrait pour au final produire un BPEL concret.
 
 \subsection{Structuration du flot de contrôle}
 Le passage d'un diagramme de type BPMN à une composition de services en
-BPEL n'est pas immédiat même lorsqu'il s'agit seulement de générer le
-flot de contrôle. En effet le premier est une notation graphique dit
-<<non-structuré>>, c'est un graphe avec des \noeuds d'un certain type
-alors que le second est dit <<bloc-structuré>>, plus proche des
+BPEL n'est pas immédiat, même lorsqu'il s'agit seulement de générer le
+flot de contrôle. En effet le premier est une notation graphique dite
+\enquote{non-structurée}, c'est un graphe avec des \noeuds d'un certain type
+alors que le second est dit \enquote{bloc-structuré}, plus proche des
 langages de programmation. Il définit des constructions comme des
 boucles ou des alternatives. BPEL permet d'autres constructions touchant le
-flot de contrôle mais ces dernières peuvent devenir très vite
+flot de contrôle, mais ces dernières peuvent devenir très vite
 illisibles. 
 
-Ouyang, Dumas, vand der Aalst et Hofstede~\cite{ouyang2006bpm}
+Ouyang, Dumas, van der Aalst et Hofstede~\cite{ouyang2006bpm}
 proposent des solutions pour la structuration du flot de contrôle pour
 le passage de BPMN à BPEL. Cette volonté de structuration est dans le
 but d'obtenir des documents générés lisibles. Ces trois solutions
@@ -519,16 +519,16 @@ s'enchaînent dans l'ordre et vont du plus structuré au moins lisible:
 une phase de structuration forte, une phase reposant
 sur les \code{link} de BPEL, et enfin une approche par événements.
 
-Nous n'avons mis en \oeuvre seulement la première phase couvrant déjà
-des processus métier intéressant et convenant bien au cadre
+Nous n'avons mis en \oeuvre que la première phase couvrant déjà
+des processus métier intéressants et convenant bien au cadre
 industriel dans lequel s'inscrit ProcessShop. Cette phase reconnaît
-des ensembles de \noeuds dans le flot de contrôle non structuré. Un composant
-est une composante connexe qui n'est connecté avec le
+des ensembles de \noeuds dans le flot de contrôle non-structuré. Un composant
+est une composante connexe qui n'est connectée avec le
 reste du graphe que par deux \nnoeuds, un point d'entrée et un point de
 sortie. 
 
 L'algorithme de génération de code procède itérativement de la manière
-suivante, il reconnaît un composant dans le graphe, trouve son type,
+suivante~: il reconnaît un composant dans le graphe, trouve son type,
 génère le code BPEL selon ce dernier, puis remplace l'ensemble de
 \noeuds par une nouvelle activité liée au code BPEL généré.
 La figure~\ref{fig:flowComponents} est extraite de l'article de
@@ -538,21 +538,21 @@ ainsi que le code BPEL générés par l'algorithme.
 \begin{figure}
 \begin{centering}
 \includegraphics[scale=1.]{flowComponent}
-\caption{Patron reconnu par l'algorithme de structuration.}
+\caption{Patron reconnu par l'algorithme de structuration}
 \label{fig:flowComponents}
 \end{centering}
 \end{figure}
 
-Chaque nouvelle activité créé par l'agrégation des composants est liée
+Chaque nouvelle activité créée par l'agrégation des composants est liée
 au fragment de BPEL par la table des correspondances.
 
 \subsection{La sélection de services}
 Le \coeur du module de sélection de services met en \oeuvre les solutions
-développées dans la chapitre~\ref{sec:optimSelect}. Il est intégré à
+développées dans le chapitre~\ref{sec:optimSelect}. Il est intégré à
 l'ensemble de la chaîne de raffinement par son interfaçage avec
 les deux modèles PPM (Participants Pool Model) et PMM (Participants
 Management Model).
-Pour chaque activité il créé un lien dans PMM entre une activité et
+Pour chaque activité il crée un lien dans PMM entre une activité et
 une opération en choisissant cette dernière parmi celles proposées par
 le PPM pour l'activité ciblée. Le choix actuellement ne se fait que sur
 la base de la qualité de composition (QdC).
@@ -575,13 +575,13 @@ mettre en \oeuvre l'activité.
 \end{lstlisting}
 \end{minipage}
 
-\subsection{La génération d'adaptateurs ad-hoc}
+\subsection{La génération d'adaptateurs ad hoc}
 La mise en \oeuvre de la première génération de découvreur
 d'adaptateurs a été effectuée dans le cadre d'un projet Orange Labs
 nommé store~\cite{moi1}. Ces quatre modules sont réutilisés dans
 ProcessShop pour assurer la découverte d'adaptateurs.
 
-Pour chaque adaptateur à créer identifié par le modèle DFM le module
+Pour chaque adaptateur à créer identifié par le modèle DFM, le module
 de génération d'adaptateurs est appelé sur les types de sortie des
 opérations productrices et le type d'entrée de l'opération
 consommatrice. Un document XSLT est produit et stocké dans un fichier
@@ -616,30 +616,30 @@ dans la variable cible \code{target\_container}.
 
 
 \section{Exemple de génération de processus métier exécutables}
-La génération d'un processus métier exécutables en BPEL se fait par
+La génération d'un processus métier exécutable en BPEL se fait par
 le raffinement successif d'un modèle conforme à la spécification d'un
-document <<Abstract BPEL>>. La figure~\ref{fig:bigpicture} présente la
+document \enquote{Abstract BPEL}. La figure~\ref{fig:bigpicture} présente la
 démarche IDM générale appliquée. Nous y retrouvons une
 succession de raffinements permettant d'obtenir au final un document
 BPEL conforme.
 
 Le raffinement d'un BPMN en BPEL se passe en cinq grandes étapes.
 Nous allons détailler par la suite chacune d'elles. Nous illustrons le
-processus en suivant un exemple d'un processus <<complaint>> présenté
+processus en suivant un exemple d'un processus \enquote{complaint} présenté
 en figure~\ref{fig:complaint}. Nous n'avons pas réutilisé UTP pour
 montrer un autre exemple tiré d'un autre cas d'utilisation industriel.
 
 \begin{sidewaysfigure}
 \begin{center}
 \includegraphics[width=1.\linewidth]{complaint}
-\caption{Exemple de processus métier abstrait.}
+\caption{Exemple de processus métier abstrait}
 \label{fig:complaint}
 \end{center}
 \end{sidewaysfigure}
 
 \subsection{Passage aux modèles pivots}
 La première étape consiste à transformer l'ensemble des modèles
-dépendant de BPMN en modèles lié à BPD.
+dépendants de BPMN en modèles liés à BPD.
 Dans un premier temps le BPMN est transformé en BPD. Cette
 transformation est aisée car le BPD est une forme simplifiée de
 BPMN. Le modèle BPD prévoit pour chaque élément un champ \verb|from|
@@ -669,7 +669,7 @@ Le document ressemble à l'exemple suivant:
 
 \subsection{Gestion des participants}
 Les participants sont alors résolus grâce au PMM. Des liens avec les
-participants de l'orchestration doivent être créés grâce aux balise
+participants de l'orchestration doivent être créés grâce aux balises
 \verb|<partnerLink>|.
 
 \noindent\begin{minipage}{1.\textwidth}
@@ -697,12 +697,12 @@ participants de l'orchestration doivent être créés grâce aux balise
 
 Ensuite, pour chaque
 activité atomique on génère un \verb|<invoke/>| visant l'opération liée par
-le PMM, c'est la vision boite blanche. On créé de plus les \verb|<receive/>| et \verb|<reply/>| de la
-même manière, c'est la vision boite noire. 
-\`A ce niveau nous nous retrouvons avec des morceaux de BPEL en
-mémoire associés à des tâches du BPD. 
+le PMM, c'est la vision boîte blanche. On crée de plus les \verb|<receive/>| et \verb|<reply/>| de la
+même manière, c'est la vision boîte noire.
+À ce niveau nous nous retrouvons avec des morceaux de BPEL en
+mémoire associés à des tâches du BPD.
 En les mettant à plat nous
-aurions un document qui pourrait ressembler au XML suivant.
+aurions un document qui pourrait ressembler au XML suivant~:
 
 \noindent\begin{minipage}{1.\textwidth}
 \begin{lstlisting}[language=BPEL]
@@ -725,7 +725,7 @@ aurions un document qui pourrait ressembler au XML suivant.
 \end{minipage}
 
 \subsection{Gestion des données}
-Pour chaque container une variable est générée. Celle-ci permet de
+Pour chaque conteneur une variable est générée. Celle-ci permet de
 stocker les données d'entrée ou de sortie des invocations.
 
 \noindent\begin{minipage}{1.\textwidth}
@@ -810,10 +810,10 @@ Elles suivent donc les indications des \verb|DataLink| du modèle DFM.
 En ce qui concerne le flot de contrôle du processus, nous n'avons encore rien de
 concret. Les morceaux de BPEL que nous venons de générer
 grâce au DFM et PMM ne sont pas structurés et ne sont qu'associés à des
-tâche du BPD.
+tâches du BPD.
 La difficulté de cette étape réside dans le fait que les modèles de flot
-de contrôle comme BPMN (et donc BPD) ne sont pas structurés. Il n'exhibe
-pas de blocs logiques de flot. Or les langages tel que BPEL proposent de
+de contrôle comme BPMN (et donc BPD) ne sont pas structurés. Ils n'exhibent
+pas de blocs logiques de flot. Or les langages tels que BPEL proposent de
 telles structures. Ce problème est expliqué et étudié dans les rapports
 de~\cite{ouyang2006bpm} dont nous avons transposé la solution dans le
 domaine de l'ingénierie des modèles.
@@ -822,7 +822,7 @@ programmation de l'algorithme de structuration.
 Les patrons reconnaissables peuvent être choisis un à un et
 de nouveaux peuvent être ajoutés.
 Un mécanisme de programmation événementielle a été mis en
-    place. L'avancé peut alors être suivie et il est possible d'ajouter
+    place. L'avancée peut alors être suivie et il est possible d'ajouter
     des actions déclenchées lors de la découverte d'un composant bien
     structuré.
 
@@ -830,7 +830,7 @@ L'algorithme structure itérativement le processus en découvrant des
 patrons. Nous proposons un écouteur qui peut s'enregistrer auprès de
 l'algorithme principal pour générer le code BPEL correspondant.
 Ce code BPEL est composé par exemple de \verb|<sequence/>| ou encore
-de \verb|<flow/>|. Il lie les morceaux préalablement produit en une
+de \verb|<flow/>|. Il lie les morceaux préalablement produits en une
 orchestration conforme et exécutable comme le montre le morceau de
 document BPEL suivant extrait du document final.
 
