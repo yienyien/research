@@ -1,4 +1,4 @@
-\chapter{Annexe de la partie d'expériementation dynamique}
+\chapter{Annexe de la partie d'expérimentation dynamique}
 \section{Services}
 \subsection{Service producteur}
 \label{sec:producer}
@@ -352,7 +352,8 @@
     <receive createInstance="yes" operation="test" partnerLink="testPL"
         portType="testns:test" variable="producerInput"/>
         
-    <invoke inputVariable="producerInput" operation="produce" outputVariable="producerOutput"
+    <invoke inputVariable="producerInput" operation="produce"
+            outputVariable="producerOutput"
             partnerLink="producerPL" portType="producerns:producer"/>
             
     <extensionActivity>
@@ -360,7 +361,8 @@
               toVariable="consumerInput" toPart="parameter"/>
     </extensionActivity>
     
-    <invoke inputVariable="consumerInput" operation="consume" outputVariable="consumerOutput"
+    <invoke inputVariable="consumerInput" operation="consume"
+            outputVariable="consumerOutput"
             partnerLink="consumerPL" portType="consumerns:consumer"/>
   
     <reply operation="test" partnerLink="testPL" portType="testns:test"
@@ -375,106 +377,106 @@
 \label{sec:optim}
 \begin{lstlisting}[language=java]
 public interface BusinessProcessEvolution {
-	/**
-	 * Initialize the evolution with precalculed distance.
-	 * 
-	 * @param uri
-	 */
-	public void loadOfflineData(URI uri);
+  /**
+   * Initialize the evolution with precalculed distance.
+   *
+   * @param uri
+   */
+  public void loadOfflineData(URI uri);
 
-	/**
-	 * Set a business process
-	 * 
-	 * @param bp is the business process
-	 */
-	public void setBusinessProcess(HyperGraph bp);
+  /**
+   * Set a business process
+   *
+   * @param bp is the business process
+   */
+  public void setBusinessProcess(HyperGraph bp);
 
-	/**
-	 * Get the current business process
-	 * 
-	 * @param bp
-	 * @return the current business process
-	 */
-	public HyperGraph getBusinessProcess();
+  /**
+   * Get the current business process
+   *
+   * @param bp
+   * @return the current business process
+   */
+  public HyperGraph getBusinessProcess();
 
-	/**
-	 * Remove a service from the available list for an activity
-	 * 
-	 * @param service the service to remove
-	 * @param activity
-	 * @throws EvolutionException
-	 */
-	public void removeService(Operation service, Vertex activity)
-			throws EvolutionException;
+  /**
+   * Remove a service from the available list for an activity
+   *
+   * @param service the service to remove
+   * @param activity
+   * @throws EvolutionException
+   */
+  public void removeService(Operation service, Vertex activity)
+      throws EvolutionException;
 
-	/**
-	 * Remove a service from all the available list
-	 * 
-	 * @param service is the service to remove
-	 * @throws EvolutionException
-	 */
-	public void removeService(Operation service) throws EvolutionException;
+  /**
+   * Remove a service from all the available list
+   *
+   * @param service is the service to remove
+   * @throws EvolutionException
+   */
+  public void removeService(Operation service) throws EvolutionException;
 
-	/**
-	 * Add a service in the available list for an activity
-	 * 
-	 * @param service is the service to add
-	 * @param activity
-	 * @throws EvolutionException
-	 */
-	public void addService(Operation service, Vertex activity)
-			throws EvolutionException;
+  /**
+   * Add a service in the available list for an activity
+   *
+   * @param service is the service to add
+   * @param activity
+   * @throws EvolutionException
+   */
+  public void addService(Operation service, Vertex activity)
+      throws EvolutionException;
 
-	/**
-	 * Add a service in all the available list
-	 * 
-	 * @param service
-	 * @throws EvolutionException
-	 */
-	public void addService(Operation service) throws EvolutionException;
+  /**
+   * Add a service in all the available list
+   *
+   * @param service
+   * @throws EvolutionException
+   */
+  public void addService(Operation service) throws EvolutionException;
 
-	/**
-	 * Add many services in different available lists
-	 * 
-	 * @param map
-	 * @throws EvolutionException
-	 */
-	public void addServices(Map<Vertex, List<Operation>> map)
-			throws EvolutionException;
+  /**
+   * Add many services in different available lists
+   *
+   * @param map
+   * @throws EvolutionException
+   */
+  public void addServices(Map<Vertex, List<Operation>> map)
+      throws EvolutionException;
 
-	/**
-	 * Replace many services
-	 * 
-	 * @param map
-	 * @throws EvolutionException
-	 */
-	public void loadServices(Map<Vertex, List<Operation>> map)
-			throws EvolutionException;
+  /**
+   * Replace many services
+   *
+   * @param map
+   * @throws EvolutionException
+   */
+  public void loadServices(Map<Vertex, List<Operation>> map)
+      throws EvolutionException;
 
-	/**
-	 * Remove all the services
-	 */
-	public void clear();
+  /**
+   * Remove all the services
+   */
+  public void clear();
 
-	/**
-	 * Proceed to a local optimization for an activity
-	 * 
-	 * @param activity
-	 */
-	public void repare(Vertex activity);
+  /**
+   * Proceed to a local optimization for an activity
+   *
+   * @param activity
+   */
+  public void repare(Vertex activity);
 
-	/**
-	 * Proceed to a global optimization for the business process
-	 */
-	public void repare();
+  /**
+   * Proceed to a global optimization for the business process
+   */
+  public void repare();
 
-	/**
-	 * Get the best service for the activity
-	 * 
-	 * @param activity
-	 * @return the best service for the activity
-	 */
-	public Operation getBestService(Vertex activity);
+  /**
+   * Get the best service for the activity
+   *
+   * @param activity
+   * @return the best service for the activity
+   */
+  public Operation getBestService(Vertex activity);
 
 }
 \end{lstlisting}
