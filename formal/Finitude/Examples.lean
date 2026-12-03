@@ -34,8 +34,8 @@ def twoFields : JVal Nat :=
 
 /-- **Fusion impossible.** Aucune suite d'opérations, quelle que soit sa longueur, ne mène de
 `{0: □₀, 1: □₁}` à `[□₀, □₁]` : deux contenus réunis par un objet ne peuvent pas se retrouver
-réunis par un tableau. C'est la raison pour laquelle fusionner deux tableaux portés par deux
-propriétés n'est pas une édition bornée. -/
+réunis par un tableau. C'est la raison pour laquelle fusionner en un seul tableau de scalaires deux
+tableaux de scalaires portés par deux propriétés n'est pas une édition bornée (`merge_infinite`). -/
 theorem no_merge (n : Nat) : ¬ Steps n twoFields (.arr [.var 0, .var 1]) := by
   intro h
   have h1 : Lca 0 1 .objR twoFields :=

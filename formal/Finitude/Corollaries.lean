@@ -8,7 +8,8 @@ SPDX-License-Identifier: Apache-2.0
 Deux conséquences concrètes du théorème, qui montrent qu'il tranche dans les deux sens.
 
 * `wrap_finite`    : de « tableau de scalaires » à « `{0: tableau de scalaires}` », la distance est finie.
-* `merge_infinite` : de « `{0: tableau, 1: tableau}` » à « tableau », la distance est infinie.
+* `merge_infinite` : de « `{0: tableau de scalaires, 1: tableau de scalaires}` » à « tableau de
+  scalaires », la distance est infinie.
 -/
 import Finitude.Main
 

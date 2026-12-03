@@ -71,7 +71,13 @@ Une **suite** $s = (o_1, \dots, o_K)$ d'opérations mène de $u$ à $v$. Chaque 
 
 *Preuve.* L'incomparabilité vient du lemme 0. Pour le reste, il suffit de traiter une opération. E1 et E3 ne touchent pas à la structure. E2 n'ajoute ou ne retire qu'une feuille, sans changer l'ordre relatif des autres enfants. E4 insère ou supprime un conteneur à un seul enfant, qui n'est le ppac d'aucune paire de nœuds incomparables. E5 insère un objet sous un objet ou un tableau sous un tableau, ou fait l'inverse : si le ppac de $x$ et $y$ change, il passe d'un conteneur à un conteneur de même nature, et l'ordre des branches est conservé parce qu'un segment regroupé est contigu et qu'un tableau aplati est inséré à sa place. $\square$
 
-Trois transformations ne sont donc pas des éditions bornées : fusionner deux tableaux portés par deux propriétés d'un objet, convertir un tableau en objet au-delà d'un élément, permuter un tableau.
+Trois transformations ne sont donc pas des éditions bornées, pour des tableaux de scalaires :
+
+- **fusionner** en un seul tableau de scalaires deux tableaux de scalaires portés par deux propriétés d'un objet. Soit $u = \{a : [x_1, \dots, x_n],\ b : [y_1, \dots, y_n]\}$. Une suite de moins de $n$ opérations conserve un $x_i$ et un $y_j$, puisque chaque opération supprime au plus un nœud. Leur ppac est un objet dans $u$, et le tableau racine dans un tableau de scalaires : le lemme 1 l'interdit. Il faut donc au moins $n$ opérations ;
+- **convertir** un tableau de $n$ scalaires en un objet de $n$ scalaires : deux éléments conservés auraient un ppac de nature différente, d'où au moins $n - 1$ opérations ;
+- **inverser** un tableau de $n$ scalaires distincts : deux éléments conservés et jamais changés garderaient leur valeur et leur ordre, d'où au moins $n - 1$ opérations.
+
+L'hypothèse sur les scalaires compte. Si les éléments de la cible peuvent être des objets, $\{a : A,\ b : B\}$ devient $[\{c : A,\ d : B\}]$ en trois opérations : renommer $a$ et $b$, puis emballer dans un tableau.
 
 Dans la suite de cette section, $X$ est un tableau de $u$ d'éléments $e_1, \dots, e_L$ (ses enfants, dans l'ordre).
 
@@ -198,7 +204,7 @@ Le dossier `formal/` contient une preuve vérifiée par Lean 4 (version fixée d
 theorem finitude {R T : Ty} (hR : R.WF) (hT : T.WF) : FiniteDist R T ↔ CondC R T
 ```
 
-Deux conséquences concrètes y sont prouvées : la distance de « tableau de scalaires » à `{0: tableau de scalaires}` est finie (`wrap_finite`), celle de `{0: tableau, 1: tableau}` à « tableau » est infinie (`merge_infinite`).
+Deux conséquences concrètes y sont prouvées : la distance de « tableau de scalaires » à `{0: tableau de scalaires}` est finie (`wrap_finite`), celle de `{0: tableau de scalaires, 1: tableau de scalaires}` à « tableau de scalaires » est infinie (`merge_infinite`).
 
 ### 8.1 Correspondance
 
@@ -245,13 +251,14 @@ Il a comparé à la lecture les constructeurs de `Op` avec une implémentation d
 
 ### 8.5 Corrections apportées à la preuve papier
 
-La confrontation avec Lean n'a révélé aucune erreur de fond. Elle a conduit à préciser cinq points :
+La confrontation avec Lean, puis la rédaction de l'article, n'ont révélé aucune erreur dans la preuve du théorème. Elles ont conduit à préciser cinq points et à corriger une remarque :
 
 1. **Section 5** : le document adverse n'est dans $[\![R]\!]$ que si $N r_i \ge m_i$ ; la condition est maintenant écrite.
 2. **Lemme 3** : le potentiel porte sur les paires de voisins dans $I$, ce qu'utilise le cas du regroupement ; l'énoncé portait sur les positions consécutives, cas particulier qui suffit au corollaire 4.
 3. **Section 0** : la borne était écrite avec $v_u$, notation déjà prise en section 6 pour le document final ; elle est réécrite sur les squelettes, avec $v_S$, et le document final s'appelle $v''$.
 4. **Section 5, troisième cas** : l'enfant $c$ de $P_i$ qui contient $P_j$ n'est pas $f_i$ ; c'est maintenant justifié.
 5. **Section 4** : la remarque 1 dit que (C) peut être demandée pour un seul typage de chaque document.
+6. **Section 2, remarque après le lemme 1** : elle disait que fusionner deux tableaux portés par deux propriétés n'est jamais une édition bornée. C'est faux si les éléments de la cible peuvent être des objets ; elle est maintenant énoncée et prouvée pour des tableaux de scalaires, comme `merge_infinite` en Lean. Erreur relevée en rédigeant l'article.
 
 ### 8.6 Points à relire en priorité
 
@@ -285,7 +292,7 @@ On code un document JSON par un arbre à nœuds objet, tableau, clé et scalaire
 
 | Paire de schémas | Modèle de TODS 2016, sur le codage | Ce modèle |
 |---|---|---|
-| `{a: tableau, b: tableau}` → `tableau` | **borné** : 5 éditions (renommer l'objet en tableau, supprimer les deux nœuds clés et les deux nœuds tableaux) | **infini** (lemme 1 ; `merge_infinite` en Lean) |
+| `{a: tableau de scalaires, b: tableau de scalaires}` → `tableau de scalaires` | **borné** : 5 éditions (renommer l'objet en tableau, supprimer les deux nœuds clés et les deux nœuds tableaux) | **infini** (lemme 1 ; `merge_infinite` en Lean) |
 | `{a: A, b: B, c: C}` → `{x: {a: A, c: C}, b: B}`, avec $A$, $B$, $C$ non bornés | **infini** : les éditions préservent l'ordre postfixe, et $B$ se trouve entre $A$ et $C$ au départ mais pas à l'arrivée | **1** (regrouper `a` et `c`) |
 | Renommer une clé en changeant son rang parmi les clés triées | **infini**, pour la même raison | **1** |
 

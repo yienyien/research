@@ -386,7 +386,7 @@ Réserves :
 
 - les définitions et l'énoncé formel n'ont pas encore été relus par l'auteur du dépôt ;
 - la paraphrase ci-dessus n'est pas l'énoncé formel : leur équivalence n'est pas formalisée, mais elle découle de la preuve papier et de la preuve Lean (`notes/preuve-finitude.md`, section 8.2) ;
-- le théorème est un analogue de celui de TODS 2016, avec la même idée directrice. Il n'en est pas un corollaire par les codages naturels d'un document JSON en arbre ordonné : la fusion de deux tableaux portés par deux propriétés est bornée dans leur modèle et infinie ici ; regrouper deux propriétés non adjacentes coûte 1 ici et n'est pas borné dans le leur. Il n'y a pas de preuve qu'aucun autre codage ne convient.
+- le théorème est un analogue de celui de TODS 2016, avec la même idée directrice. Il n'en est pas un corollaire par les codages naturels d'un document JSON en arbre ordonné : fusionner en un seul tableau de scalaires deux tableaux de scalaires portés par deux propriétés est borné dans leur modèle et infini ici ; regrouper deux propriétés non adjacentes coûte 1 ici et n'est pas borné dans le leur. Il n'y a pas de preuve qu'aucun autre codage ne convient.
 
 ### 9.4 Ce que l'état de l'art apporte à l'étape suivante
 
