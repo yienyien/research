@@ -361,7 +361,7 @@ Une valeur JSON est un scalaire, un tableau (ordonné) ou un objet (non ordonné
 | E4 | emballer une valeur : `v` devient `{k: v}` ou `[v]` | déballer |
 | E5 | regrouper : placer un sous-ensemble de propriétés sous une nouvelle clé, ou un segment contigu d'un tableau dans un nouveau sous-tableau | aplatir |
 
-$d(u, v)$ est le nombre minimal d'opérations pour passer de $u$ à $v$. Toute valeur intermédiaire est une valeur JSON. La définition formelle est dans `formal/Finitude/Basic.lean` (`Op`, `Step`, `Steps`).
+$d(u, v)$ est le nombre minimal d'opérations pour passer de $u$ à $v$. Toute valeur intermédiaire est une valeur JSON. La définition précise est dans `notes/preuve-finitude.md`, section 1, et sa version formelle dans `formal/Finitude/Basic.lean` (`Op`, `Step`, `Steps`).
 
 ### 9.2 Par rapport à la littérature
 
@@ -380,12 +380,12 @@ Ce qui n'est pas établi :
 
 Pour deux schémas $R$ et $T$, on pose $H(R, T) = \sup_{u \in R} \min_{v \in T} d(u, v)$. C'est la quantité $\mathrm{cost}(R, T)$ de la section 7.3, pour la distance $d$.
 
-Sur un fragment sans récursion (types scalaires, objets fermés, tableaux bornés ou non, unions), `formal/` contient une preuve vérifiée par Lean d'un théorème de finitude. En paraphrase : pour deux schémas bien formés, $H(R, T)$ est fini si et seulement si chaque tableau non borné de premier niveau d'un document de $R$ peut être affecté à un emplacement dans un tableau non borné d'un document de $T$, avec inclusion des types d'éléments et préservation de la nature et de l'ordre des conteneurs communs. Un tableau est de premier niveau s'il n'est pas situé dans les éléments d'un autre tableau non borné. L'énoncé exact est `finitude` dans `formal/Finitude/Main.lean` ; `formal/README.md` décrit les définitions.
+Sur un fragment sans récursion (types scalaires, objets fermés, tableaux bornés ou non, unions), `formal/` contient une preuve vérifiée par Lean d'un théorème de finitude. En paraphrase : pour deux schémas bien formés, $H(R, T)$ est fini si et seulement si chaque tableau non borné de premier niveau d'un document de $R$ peut être affecté à un emplacement dans un tableau non borné d'un document de $T$, avec inclusion des types d'éléments et préservation de la nature et de l'ordre des conteneurs communs. Un tableau est de premier niveau s'il n'est pas situé dans les éléments d'un autre tableau non borné. L'énoncé exact est `finitude` dans `formal/Finitude/Main.lean` ; `formal/README.md` décrit les définitions. La preuve papier est `notes/preuve-finitude.md`.
 
 Réserves :
 
 - les définitions et l'énoncé formel n'ont pas encore été relus par l'auteur du dépôt ;
-- la paraphrase ci-dessus n'est pas l'énoncé formel : l'équivalence entre les deux n'est pas formalisée ;
+- la paraphrase ci-dessus n'est pas l'énoncé formel : leur équivalence n'est pas formalisée, mais elle découle de la preuve papier et de la preuve Lean (`notes/preuve-finitude.md`, section 8.2) ;
 - le théorème est un analogue de celui de TODS 2016, avec la même idée directrice. Il n'en est pas un corollaire par les codages naturels d'un document JSON en arbre ordonné : la fusion de deux tableaux portés par deux propriétés est bornée dans leur modèle et infinie ici ; regrouper deux propriétés non adjacentes coûte 1 ici et n'est pas borné dans le leur. Il n'y a pas de preuve qu'aucun autre codage ne convient.
 
 ### 9.4 Ce que l'état de l'art apporte à l'étape suivante
