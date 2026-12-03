@@ -1,0 +1,6 @@
+name = "finitude"
+version = "0.1.0"
+defaultTargets = ["Finitude"]
+
+[[lean_lib]]
+name = "Finitude"
