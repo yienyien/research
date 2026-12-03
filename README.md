@@ -25,6 +25,8 @@ common/        shared by every document
   references.bib single bibliography
 thesis/        the thesis: thesis.tex, chapters/, appendices/, figures/
 papers/<name>/ one folder per paper: <name>-fr.tex, <name>-en.tex, figures/
+notes/         working notes in French (Markdown), e.g. the state of the art
+               on tree edit distances
 scripts/       build.sh (build documents), check-log.sh (fail on unresolved
                references, citations, files or duplicate labels)
 ```
