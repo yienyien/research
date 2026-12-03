@@ -98,3 +98,8 @@ To check that the formal statement says what is intended, read, in order:
 (`Ty`, `Mem`, `FiniteDist`), `Lca.lean` (`Occ`, `Lca`), and `Statement.lean`
 (`fill`, `Skel`, `Recv`, `SameShape`, `CondC`, `finitude`). The comments in the
 Lean sources are in French.
+
+## License
+
+© 2026 Aurélien Moreau. Licensed under the Apache License, Version 2.0: see
+[`LICENSE-APACHE`](../LICENSE-APACHE) and [`NOTICE`](NOTICE).

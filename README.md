@@ -1,7 +1,8 @@
 # research
 
-© 2009–2026 Aurélien Moreau — content under [CC BY 4.0](LICENSE), tooling
-under [MIT](LICENSE-MIT) (details [below](#license)).
+© 2009–2026 Aurélien Moreau — content under [CC BY 4.0](LICENSE), Lean proofs
+under [Apache 2.0](LICENSE-APACHE), tooling under [MIT](LICENSE-MIT) (details
+[below](#license)).
 
 LaTeX sources of my PhD thesis and of the papers that build on it.
 
@@ -27,6 +28,7 @@ thesis/        the thesis: thesis.tex, chapters/, appendices/, figures/
 papers/<name>/ one folder per paper: <name>-fr.tex, <name>-en.tex, figures/
 notes/         working notes in French (Markdown), e.g. the state of the art
                on tree edit distances
+formal/        Lean 4 proofs of results stated in the papers and notes
 scripts/       build.sh (build documents), check-log.sh (fail on unresolved
                references, citations, files or duplicate labels)
 ```
@@ -72,10 +74,13 @@ Pushing a tag builds and publishes the PDFs of one document:
 
 © 2009–2026 Aurélien Moreau.
 
-- [CC BY 4.0](LICENSE): the thesis, the papers, their figures and the
-  bibliography (`common/references.bib`), **except** four figures reproduced
-  from other works, which remain the property of their authors and are credited
-  in their caption ("d'après …"): `coma`, `lsd`, `xsltgen` and
-  `controlflow_yawl`.
+- [CC BY 4.0](LICENSE): the thesis, the papers, their figures, the notes
+  (`notes/`) and the bibliography (`common/references.bib`), **except** four
+  figures reproduced from other works, which remain the property of their
+  authors and are credited in their caption ("d'après …"): `coma`, `lsd`,
+  `xsltgen` and `controlflow_yawl`.
+- [Apache 2.0](LICENSE-APACHE): the Lean formalisation in `formal/`. Its
+  attribution notice is `formal/NOTICE`; the license requires derivative works
+  to carry it.
 - [MIT](LICENSE-MIT): the reusable tooling — `.latexmkrc`, `scripts/`,
   `.github/`, `common/notation.sty` and `papers/template/`.
