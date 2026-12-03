@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Aurélien Moreau.
+Released under the Apache 2.0 license, as described in the file LICENSE-APACHE
+at the root of this repository.
+SPDX-License-Identifier: Apache-2.0
+-/
+/-
 Ingrédients du document adverse : bornes d'un schéma, témoins de non-inclusion, répétition d'un
 bloc, et le fait qu'un squelette rempli correctement est un document du schéma.
 -/

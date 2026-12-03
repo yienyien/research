@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Aurélien Moreau.
+Released under the Apache 2.0 license, as described in the file LICENSE-APACHE
+at the root of this repository.
+SPDX-License-Identifier: Apache-2.0
+-/
+/-
 Les squelettes d'un schéma sont des valeurs finies et, aux scalaires près, en nombre fini.
 -/
 import Finitude.Skeleton

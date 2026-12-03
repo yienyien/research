@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Aurélien Moreau.
+Released under the Apache 2.0 license, as described in the file LICENSE-APACHE
+at the root of this repository.
+SPDX-License-Identifier: Apache-2.0
+-/
+/-
 Deux conséquences concrètes du théorème, qui montrent qu'il tranche dans les deux sens.
 
 * `wrap_finite`    : de « tableau de scalaires » à « `{0: tableau de scalaires}` », la distance est finie.

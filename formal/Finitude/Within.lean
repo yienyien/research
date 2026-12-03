@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Aurélien Moreau.
+Released under the Apache 2.0 license, as described in the file LICENSE-APACHE
+at the root of this repository.
+SPDX-License-Identifier: Apache-2.0
+-/
+/-
 Outils sur les suites d'opérations : composition, symétrie, application à l'intérieur d'un tableau
 ou d'un objet.
 -/

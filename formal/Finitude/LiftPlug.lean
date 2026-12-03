@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Aurélien Moreau.
+Released under the Apache 2.0 license, as described in the file LICENSE-APACHE
+at the root of this repository.
+SPDX-License-Identifier: Apache-2.0
+-/
+/-
 Relèvement : une suite d'opérations sur un document obtenu en remplissant les trous d'une valeur se
 relève en une suite d'opérations sur la valeur à trous, une fois bouchés au plus autant de trous
 qu'il y a d'opérations.

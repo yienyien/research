@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Aurélien Moreau.
+Released under the Apache 2.0 license, as described in the file LICENSE-APACHE
+at the root of this repository.
+SPDX-License-Identifier: Apache-2.0
+-/
+/-
 Substitution : remplacer chaque trou par une valeur. Les opérations ne regardent pas les trous,
 donc une suite d'opérations sur une valeur à trous reste une suite d'opérations, de même longueur,
 une fois les trous remplacés (`Steps.bind`).

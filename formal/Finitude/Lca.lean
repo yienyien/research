@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Aurélien Moreau.
+Released under the Apache 2.0 license, as described in the file LICENSE-APACHE
+at the root of this repository.
+SPDX-License-Identifier: Apache-2.0
+-/
+/-
 Lemme du conteneur commun (lemme 1 de `preuve_finitude_json.md`).
 
 Les nœuds suivis sont les trous. Une opération ne crée ni ne supprime aucun trou (`Step.occ`),

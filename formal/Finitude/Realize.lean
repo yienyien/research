@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Aurélien Moreau.
+Released under the Apache 2.0 license, as described in the file LICENSE-APACHE
+at the root of this repository.
+SPDX-License-Identifier: Apache-2.0
+-/
+/-
 Réalisations d'une forme : lecture des trous et des relations, indifférence à l'ordre des enfants
 d'un objet, passage d'une réalisation à une autre par renommage de clés.
 -/

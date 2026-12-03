@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Aurélien Moreau.
+Released under the Apache 2.0 license, as described in the file LICENSE-APACHE
+at the root of this repository.
+SPDX-License-Identifier: Apache-2.0
+-/
+/-
 Mise sous forme normale : on retire ce qui ne contient aucun trou, on déballe les conteneurs à un
 seul enfant, on aplatit un tableau dans un tableau et un objet dans un objet.
 -/

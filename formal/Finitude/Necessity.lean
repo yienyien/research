@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Aurélien Moreau.
+Released under the Apache 2.0 license, as described in the file LICENSE-APACHE
+at the root of this repository.
+SPDX-License-Identifier: Apache-2.0
+-/
+/-
 Nécessité : si la distance de `R` à `T` est finie, chaque squelette de `R` a un receveur de `T`
 de même forme. Preuve informelle : `preuve_finitude_json.md`, section 5. Non formalisée.
 -/

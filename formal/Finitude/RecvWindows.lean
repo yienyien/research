@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Aurélien Moreau.
+Released under the Apache 2.0 license, as described in the file LICENSE-APACHE
+at the root of this repository.
+SPDX-License-Identifier: Apache-2.0
+-/
+/-
 Du document final au receveur : si chaque tableau de premier niveau a gardé une longue plage
 d'éléments dans un même tableau du document final, on obtient un receveur en remettant un trou à la
 place du premier élément de chaque plage.

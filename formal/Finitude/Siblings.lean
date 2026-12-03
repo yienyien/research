@@ -1,4 +1,10 @@
 /-
+Copyright (c) 2026 Aurélien Moreau.
+Released under the Apache 2.0 license, as described in the file LICENSE-APACHE
+at the root of this repository.
+SPDX-License-Identifier: Apache-2.0
+-/
+/-
 Séparations : une suite de `n` opérations sépare au plus `2 * n` paires d'éléments voisins d'un
 même tableau. On en tire une longue plage d'éléments restés dans un même tableau.
 -/
