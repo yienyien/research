@@ -27,3 +27,10 @@
 %% Inference rules
 \newcommand{\tvar}[1]{{\footnotesize \{#1\}}}  % typed variable annotation
 \newcommand{\ttinfer}[3]{\infer[{\scriptsize\left[\begin{array}{lll} #1 \end{array}\right.}]{#2}{#3}}  % rule with side conditions
+
+%% JSON documents, schemas and edit distance
+\newcommand{\sem}[1]{[\![#1]\!]}          % documents valid for a schema
+\DeclareMathOperator{\lca}{lca}            % lowest common ancestor of two nodes
+\newcommand{\Jone}{\mathcal{J}_1}          % non-recursive fragment of JSON Schema
+\newcommand{\tarr}{\mathrm{arr}}           % array type arr(t)[m, M]
+\newcommand{\tobj}{\mathrm{obj}}           % closed object type

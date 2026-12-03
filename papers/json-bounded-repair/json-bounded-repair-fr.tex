@@ -1,0 +1,649 @@
+% Réparabilité bornée des schémas JSON (version française).
+% Format : acmart, sigconf (deux colonnes), sur le modèle de présentation de JEDI
+% (SIGMOD 2022) : exemple courant en figure 1, numérotation simple des énoncés.
+% La version anglaise sera json-bounded-repair-en.tex.
+\documentclass[sigconf,screen,nonacm,natbib=false,acmthm=false,language=french]{acmart}
+\usepackage{csquotes}
+\usepackage{notation}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{subcaption}
+\RequirePackage[datamodel=acmdatamodel,style=acmnumeric]{biblatex}
+\addbibresource{references.bib}
+
+\theoremstyle{acmplain}
+\newtheorem{theorem}{Théorème}
+\newtheorem{lemma}{Lemme}
+\newtheorem{corollary}{Corollaire}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{acmdefinition}
+\newtheorem{definition}{Définition}
+\newtheorem{example}{Exemple}
+\newtheorem{remark}{Remarque}
+
+\lstdefinelanguage{lean}{
+  morekeywords={theorem,def,inductive,structure,abbrev,where,fun,Prop,Type},
+  sensitive=true,
+  morecomment=[l]{--},
+}
+\lstdefinestyle{json}{
+  language={},
+  basicstyle=\ttfamily\scriptsize,
+  xleftmargin=0pt,
+}
+\lstset{
+  language=lean,
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=1em,
+  escapeinside={(*}{*)},
+}
+
+% Notes de travail visibles dans le brouillon.
+\newcommand{\acompleter}[1]{\textcolor{red}{[#1]}}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
+
+\begin{document}
+
+\title{Réparabilité bornée des schémas JSON}
+
+\author{Aurélien Moreau}
+\affiliation{\institution{Chercheur indépendant}\country{France}}
+% acmart écrit ce pavé en anglais : il est donné ici en français.
+\authorsaddresses{Coordonnées de l'auteur : Aurélien Moreau, chercheur indépendant, France, \href{mailto:aurelien.moreau@gmail.com}{aurelien.moreau@gmail.com}.}
+
+\begin{abstract}
+Réparer un document invalide, c'est le modifier aussi peu que possible pour qu'il satisfasse une contrainte. Nous étudions cette question pour JSON, au pire cas sur tout un schéma. Étant donnés un schéma de restriction $R$, que les documents sont garantis de respecter, et un schéma cible $T$, on dit que $R$ est réparable à coût borné vers $T$ s'il existe une borne $K$ telle que tout document de $R$ se transforme en un document de $T$ par au plus $K$ opérations d'édition. Ce problème est résolu pour les langages réguliers de mots et d'arbres ordonnés munis de la distance d'édition classique. Ces résultats ne s'appliquent pas à JSON, dont les objets ne sont pas ordonnés et dont les réparations doivent rester des documents JSON.
+
+Nous proposons une distance d'édition propre à JSON, à cinq opérations de coût unitaire dont l'emballage, le regroupement et l'aplatissement, et montrons qu'elle conserve la nature et l'ordre du plus petit ancêtre commun de deux nœuds conservés. Pour les schémas non récursifs avec objets fermés, propriétés optionnelles, tableaux bornés ou non et unions, nous caractérisons la réparabilité bornée : chaque tableau non borné de premier niveau d'un document de $R$ doit pouvoir être affecté à un emplacement d'un tableau non borné d'un document de $T$, en respectant l'inclusion des types d'éléments ainsi que la nature et l'ordre des conteneurs communs. La preuve repose sur un argument de potentiel et sur un lemme de transport dont la borne ne dépend pas du contenu transporté ; elle est entièrement vérifiée en Lean~4. Nous en déduisons que la réparabilité bornée est décidable, et montrons qu'elle est coNP-difficile. Nous montrons enfin que ce résultat ne se déduit pas du cas des arbres ordonnés par les codages naturels.
+\end{abstract}
+
+\ccsdesc[500]{Theory of computation~Formal languages and automata theory}
+\ccsdesc[500]{Theory of computation~Incomplete, inconsistent, and uncertain databases}
+\ccsdesc[300]{Theory of computation~Data exchange}
+\ccsdesc[300]{Information systems~Semi-structured data}
+\ccsdesc[100]{Theory of computation~Logic and verification}
+
+\keywords{JSON, JSON Schema, réparation de documents, réparabilité bornée, distance d'édition, langages d'arbres, Lean}
+
+\maketitle
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+JSON~\cite{rfc8259} est le format d'échange de la plupart des interfaces de programmation, et JSON Schema~\cite{jsonschema2020} le langage usuel pour décrire les documents qu'une interface accepte. Deux composants qui communiquent n'ont pas toujours le même schéma : un service évolue et change la forme de ses réponses ; un outil attend des arguments que l'appelant, parfois un modèle de langage, produit sous une autre forme. Il faut alors un adaptateur, qui transforme tout document d'un schéma de restriction $R$, celui que l'appelant respecte, en un document du schéma cible $T$.
+
+\begin{figure}
+\centering
+\begin{subfigure}[b]{0.46\columnwidth}
+\begin{lstlisting}[style=json]
+{
+  "user": "ada",
+  "tags": ["x", "y"],
+  "items": [3, 1, 4]
+}
+\end{lstlisting}
+\caption{}
+\label{fig:exemple-a}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.46\columnwidth}
+\begin{lstlisting}[style=json]
+{
+  "data": {
+    "user": "ada",
+    "items": [3, 1, 4]
+  },
+  "tags": ["x", "y"]
+}
+\end{lstlisting}
+\caption{}
+\label{fig:exemple-b}
+\end{subfigure}
+\Description{Deux documents JSON. À gauche, un objet aux propriétés user, tags et items. À droite, un objet dont la propriété data regroupe user et items, à côté de tags.}
+\caption{Une même réponse sous deux formes : (a) celle que produit le service, (b) celle qu'attend le consommateur.}
+\label{fig:exemple}
+\end{figure}
+
+\begin{example}
+\label{ex:intro}
+Un service produit les documents de la figure~\ref{fig:exemple-a} ; le programme qui les consomme attend ceux de la figure~\ref{fig:exemple-b}. Une seule opération suffit : regrouper \texttt{user} et \texttt{items} sous une nouvelle clé \texttt{data}, quelle que soit la longueur des tableaux. Si le consommateur attendait au contraire un seul tableau réunissant les éléments de \texttt{tags} et ceux de \texttt{items}, aucune borne ne vaudrait : il faudrait supprimer et recréer les éléments de l'un des deux tableaux (corollaire~\ref{cor:fusion}).
+\end{example}
+
+Combien un adaptateur doit-il modifier un document, dans le pire cas ? Si l'on compte les modifications avec une distance d'édition $d$, la quantité naturelle est
+\[
+  H(R, T) \;=\; \sup_{u \in \sem{R}} \; \min_{v \in \sem{T}} d(u, v).
+\]
+Quand $H(R, T)$ est fini, on dit que $R$ est \emph{réparable à coût borné} vers $T$ : un nombre constant d'éditions suffit, quelle que soit la taille des données, et l'adaptation est locale. Quand il est infini, certains documents doivent être réorganisés ou perdre une partie de leur contenu en proportion de leur taille. Dans cet article, nous étudions le problème suivant : étant donnés deux schémas $R$ et $T$, $R$ est-il réparable à coût borné vers $T$ ?
+
+\paragraph{Réparabilité bornée}
+Pour les langages réguliers de mots, Benedikt, Puppis et Riveros ont introduit et résolu cette question~\cite{conf/lics/BenediktPR11,conf/icalp/BenediktPR11,journals/jcss/BenediktPR13}. Puppis, Riveros et Staworko, puis Bourhis et ces trois auteurs, l'ont résolue pour les langages réguliers d'arbres ordonnés et la distance d'édition d'arbres de Tai~\cite{journals/jacm/Tai79} : la finitude se caractérise par une relation de couverture entre arbres de synopsis, et elle est coNEXPTIME-complète pour des automates d'arbres~\cite{conf/icdt/PuppisRS12,journals/tods/BourhisPRS16}. La version en flux a été étudiée ensuite~\cite{conf/icdt/BourhisPR13,journals/mst/BourhisPR15}.
+
+\paragraph{Pourquoi JSON demande une autre distance}
+Les documents JSON sont des arbres, mais la distance d'édition d'arbres leur convient mal, pour trois raisons.
+\begin{itemize}
+  \item Les propriétés d'un objet ne sont pas ordonnées. Sur un codage en arbre ordonné, regrouper sous une nouvelle clé deux propriétés que sépare une troisième coûte un nombre d'éditions qui croît avec la taille des valeurs en jeu, alors que c'est une seule réorganisation.
+  \item Une suite d'éditions d'arbre peut traverser des arbres qui ne sont pas des documents JSON. Sur un codage naturel, fusionner en un seul tableau les tableaux de scalaires portés par deux propriétés coûte alors un nombre constant d'éditions, alors qu'aucune suite de documents JSON ne le permet à coût borné (corollaire~\ref{cor:fusion}).
+  \item Les réorganisations usuelles d'un document JSON, emballer une valeur dans un objet ou un tableau, regrouper des propriétés sous une clé, aplatir un sous-objet, sont des opérations élémentaires pour un programmeur ; elles doivent coûter une unité.
+\end{itemize}
+La section~\ref{sec:comparaison} montre que les coûts au pire divergent dans les deux sens entre la distance d'arbres sur un codage naturel et la distance que nous proposons : le résultat de~\cite{journals/tods/BourhisPRS16} ne s'applique pas tel quel.
+
+\paragraph{Contributions}
+Les principales contributions de cet article sont les suivantes.
+\begin{itemize}
+  \item Une distance d'édition $d$ sur les valeurs JSON, à cinq opérations de coût unitaire, chacune avec son inverse, qui ne traverse que des documents JSON (section~\ref{sec:prelim}). Nous montrons qu'elle conserve, pour deux nœuds que l'on garde, la nature (objet ou tableau) de leur plus petit ancêtre commun et l'ordre de leurs branches (lemme~\ref{lem:conteneur}). Fusionner deux tableaux de scalaires, convertir un tableau de scalaires en objet ou en inverser l'ordre ne sont donc pas des éditions bornées.
+  \item Une caractérisation de la finitude de $H(R, T)$ pour un fragment non récursif de JSON Schema, avec objets fermés, propriétés optionnelles, tableaux bornés ou non et unions (théorème~\ref{thm:principal}). La condition affecte chaque tableau non borné de premier niveau d'un document de $R$ à un \emph{emplacement}, c'est-à-dire une position entre deux éléments d'un tableau non borné d'un document de $T$. L'énoncé plus naturel qui affecte chaque tableau à un tableau entier est faux dès qu'il y a des unions (remarque~\ref{rem:emplacements}).
+  \item Une preuve en deux parties : la nécessité repose sur un argument de potentiel qui borne le nombre d'éléments voisins séparés par une suite d'éditions (section~\ref{sec:necessite}) ; la suffisance, sur un lemme de transport dont la borne ne dépend pas de la taille du contenu transporté, fondé sur l'unicité d'une forme normale alternée (section~\ref{sec:suffisance}).
+  \item La décidabilité de la réparabilité bornée, dès que l'on sait calculer sur les types scalaires, par élagage des documents de la cible ; le problème est coNP-difficile (section~\ref{sec:decidabilite}).
+  \item Une formalisation complète du théorème de caractérisation et de sa preuve en Lean~4~\cite{conf/cade/MouraU21}, sans preuve admise (section~\ref{sec:lean}).
+\end{itemize}
+
+\paragraph{Plan}
+La section~\ref{sec:prelim} définit les valeurs, la distance et les schémas. La section~\ref{sec:conteneur} établit le lemme du conteneur commun. La section~\ref{sec:enonce} énonce le théorème. Les sections~\ref{sec:necessite} et~\ref{sec:suffisance} le démontrent, et la section~\ref{sec:decidabilite} en déduit la décidabilité. La section~\ref{sec:lean} décrit la formalisation. La section~\ref{sec:connexes} situe le résultat, et la section~\ref{sec:conclusion} conclut.
+
+% ---------------------------------------------------------------------------
+\section{Préliminaires}
+\label{sec:prelim}
+
+\subsection{Valeurs JSON}
+
+\begin{definition}
+Une \emph{valeur} JSON est un \emph{scalaire} (\texttt{null}, un booléen, un nombre ou une chaîne), un \emph{tableau} $[v_1, \dots, v_n]$, suite ordonnée de valeurs, ou un \emph{objet} $\{k_1 : v_1, \dots, k_n : v_n\}$, ensemble non ordonné de \emph{propriétés} dont les \emph{clés} $k_i$ sont des chaînes distinctes ($n \ge 0$). Une \emph{feuille} est un scalaire, \texttt{[]} ou \texttt{\{\}}. La \emph{taille} $|v|$ est le nombre de valeurs imbriquées dans $v$, $v$ comprise ; les clés ne comptent pas.
+\end{definition}
+
+\begin{example}
+Le document de la figure~\ref{fig:exemple-a} est un objet à trois propriétés, de clés \texttt{user}, \texttt{tags} et \texttt{items}. La première a pour valeur une chaîne, les deux autres des tableaux de scalaires. Sa taille est 9.
+\end{example}
+
+Une valeur est vue comme un arbre dont les \emph{nœuds} sont ses sous-valeurs. Un \emph{conteneur} est un nœud objet ou tableau ; les enfants d'un tableau sont ordonnés, ceux d'un objet ne le sont pas.
+
+\subsection{Opérations et distance}
+
+\begin{definition}
+\label{def:operations}
+Les \emph{opérations} sont les cinq transformations du tableau~\ref{tab:operations} et leurs inverses. Chacune s'applique à une sous-valeur, à n'importe quelle profondeur, et doit produire une valeur JSON : les clés d'un objet restent distinctes. La \emph{distance} $d(u, v)$ est le nombre minimal d'opérations d'une suite qui mène de $u$ à $v$.
+\end{definition}
+
+\begin{table*}
+\caption{Les opérations. Dans E5, $P$ et $Q$ sont des ensembles de propriétés et $\bar u, \bar v, \bar w$ des suites de valeurs.}
+\label{tab:operations}
+\begin{tabular}{@{}lll@{}}
+\toprule
+& Opération & Inverse \\
+\midrule
+E1 & changer un scalaire en un autre & elle-même \\
+E2 & ajouter une feuille : une propriété $k : f$ dans un objet sans clé $k$, & retirer une feuille \\
+   & \quad ou un élément $f$ à une position d'un tableau & \\
+E3 & renommer une clé $k$ en une clé $k'$ absente de l'objet & elle-même \\
+E4 & emballer : $v \mapsto \{k : v\}$ ou $v \mapsto [v]$ & déballer \\
+E5 & regrouper : $\{P \uplus Q\} \mapsto \{P \uplus \{k : \{Q\}\}\}$, $k$ absente de $P$ ; & aplatir \\
+   & \quad $[\bar u, \bar v, \bar w] \mapsto [\bar u, [\bar v], \bar w]$ & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Aplatir une propriété $k : \{Q\}$ dans un objet $\{P \uplus \{k : \{Q\}\}\}$ n'est permis que si les clés de $Q$ sont absentes de $P$. Remplacer, déplacer ou copier un sous-arbre, et réordonner un tableau, ne sont pas des opérations : la première rendrait toute paire de schémas réparable en une opération, les autres coûtent la taille de ce qui est déplacé.
+
+\begin{proposition}
+\label{prop:distance}
+$d$ est une distance sur les valeurs JSON, et $\bigl|\,|u| - |v|\,\bigr| \le d(u, v) \le |u| + |v|$.
+\end{proposition}
+
+\begin{proof}
+Chaque opération a un inverse de même coût, d'où la symétrie ; les suites se concatènent, d'où l'inégalité triangulaire. Une opération change la taille d'au plus 1, d'où la minoration. Pour la majoration, on réduit $u$ à une feuille par $|u| - 1$ retraits de feuilles, on change cette feuille en la racine de $v$ par au plus deux opérations (par exemple, un scalaire devient \texttt{[]} en l'emballant puis en le retirant), et l'on construit $v$ par $|v| - 1$ ajouts.
+\end{proof}
+
+\subsection{Schémas}
+
+\begin{definition}
+Le fragment $\Jone$ est engendré par
+\[
+  \tau \;::=\; s \;\mid\; \tobj\{k_1 : \tau_1^{\,r_1}, \dots, k_n : \tau_n^{\,r_n}\} \;\mid\; \tarr(\tau)[m, M] \;\mid\; \tau_1 \cup \tau_2,
+\]
+où $s$ est un ensemble non vide de scalaires, les clés $k_i$ sont distinctes, $r_i$ vaut \enquote{requis} ou \enquote{optionnel}, et $0 \le m \le M \le \infty$. L'ensemble $\sem{\tau}$ des documents valides est défini comme d'habitude : un objet de $\sem{\tobj\{\dots\}}$ a toutes les clés requises et aucune autre clé que les $k_i$ (objet fermé), et un tableau de $\sem{\tarr(\tau)[m, M]}$ a entre $m$ et $M$ éléments, tous dans $\sem{\tau}$. Le tableau est \emph{non borné} si $M = \infty$.
+\end{definition}
+
+\begin{example}
+\label{ex:schemas}
+On note $\mathrm{str}$ et $\mathrm{int}$ les types des chaînes et des entiers, et l'on omet les bornes $[0, \infty]$ ainsi que la mention \enquote{requis}. Les documents de la figure~\ref{fig:exemple} sont décrits par
+\[
+\begin{aligned}
+  R = \tobj\{&\mathtt{user} : \mathrm{str},\ \mathtt{tags} : \tarr(\mathrm{str}),\\
+             &\mathtt{items} : \tarr(\mathrm{int})\},\\
+  T = \tobj\{&\mathtt{data} : \tobj\{\mathtt{user} : \mathrm{str},\ \mathtt{items} : \tarr(\mathrm{int})\},\\
+             &\mathtt{tags} : \tarr(\mathrm{str})\}.
+\end{aligned}
+\]
+\end{example}
+
+Sans référence récursive, le fragment correspond aux mots-clés suivants de JSON Schema~\cite{jsonschema2020,conf/www/PezoaRSUV16} :
+\begin{itemize}
+  \item scalaires : \texttt{type}, \texttt{enum} ;
+  \item objets : \texttt{properties}, \texttt{required}, et \texttt{additional}\-\texttt{Properties} fixé à \texttt{false} ;
+  \item tableaux : \texttt{items}, \texttt{minItems}, \texttt{maxItems} ;
+  \item unions : \texttt{anyOf}.
+\end{itemize}
+Tout type du fragment a au moins un document.
+
+\begin{definition}
+Pour deux schémas $R$ et $T$ de $\Jone$,
+\[
+  H(R, T) = \sup_{u \in \sem{R}} \min_{v \in \sem{T}} d(u, v).
+\]
+\end{definition}
+
+\begin{example}
+\label{ex:valeurs}
+Pour les schémas de l'exemple~\ref{ex:schemas}, $H(R, T) = 1$. Trois autres valeurs :
+\begin{itemize}
+  \item $H(\tarr(\mathrm{int}),\ \tobj\{\mathtt{items} : \tarr(\mathrm{int}),\ \mathtt{count} : \mathrm{int}\}) = 2$ : on emballe le tableau, puis on ajoute \texttt{count}. La valeur de \texttt{count} est inventée ; la distance ne distingue pas une valeur inventée d'une valeur juste.
+  \item $H(\tarr(\tarr(\mathrm{int}))[0, 3],\ \tarr(\mathrm{int})) = 3$ : on aplatit chacun des tableaux intérieurs.
+  \item $H(\tobj\{\mathtt{a} : \tarr(\mathrm{int}),\ \mathtt{b} : \tarr(\mathrm{int})\},\ \tarr(\mathrm{int})) = \infty$ (corollaire~\ref{cor:fusion}).
+\end{itemize}
+\end{example}
+
+% ---------------------------------------------------------------------------
+\section{Le lemme du conteneur commun}
+\label{sec:conteneur}
+
+Pour deux nœuds $x$ et $y$ dont aucun n'est l'ancêtre de l'autre, on note $\lca(x, y)$ leur plus petit ancêtre commun. C'est un conteneur, et $x$ et $y$ se trouvent dans deux \emph{branches} distinctes de ce conteneur, c'est-à-dire sous deux de ses enfants. Chaque opération crée au plus un nœud (ajouter, emballer, regrouper), en supprime au plus un (retirer, déballer, aplatir), ou ne touche pas à la structure (changer un scalaire, renommer une clé). Un nœud de $u$ est \emph{conservé} par une suite d'opérations de $u$ à $v$ s'il n'est supprimé par aucune ; c'est alors un nœud de $v$.
+
+\begin{lemma}
+\label{lem:ancetres}
+Soit $x$ et $y$ deux nœuds conservés par une suite de $u$ à $v$. Alors $x$ est un ancêtre de $y$ dans $u$ si et seulement s'il l'est dans $v$.
+\end{lemma}
+
+\begin{proof}
+Une opération ajoute ou retire une feuille, insère ou supprime un conteneur en rattachant ses enfants à son parent, ou ne touche pas à la structure. Dans tous les cas, la relation d'ancêtre entre les autres nœuds est inchangée.
+\end{proof}
+
+\begin{lemma}[conteneur commun]
+\label{lem:conteneur}
+Soit $x$ et $y$ deux nœuds conservés par une suite de $u$ à $v$, incomparables dans $u$. Alors ils sont incomparables dans $v$, $\lca(x, y)$ a la même nature (objet ou tableau) dans $u$ et dans $v$, et, si c'est un tableau, la branche de $x$ précède celle de $y$ dans $u$ si et seulement si c'est le cas dans $v$.
+\end{lemma}
+
+\begin{proof}
+L'incomparabilité vient du lemme~\ref{lem:ancetres}. Pour le reste, il suffit de traiter une opération. E1 et E3 ne touchent pas à la structure. E2 n'ajoute ou ne retire qu'une feuille, sans changer l'ordre relatif des autres enfants. E4 insère ou supprime un conteneur à un seul enfant, qui n'est le plus petit ancêtre commun d'aucune paire de nœuds incomparables. E5 insère un objet sous un objet ou un tableau sous un tableau, ou fait l'inverse : si $\lca(x, y)$ change, il passe d'un conteneur à un conteneur de même nature, et l'ordre des branches est conservé parce qu'un segment regroupé est contigu et qu'un tableau aplati est inséré à sa place.
+\end{proof}
+
+\begin{corollary}
+\label{cor:fusion}
+Soit $\sigma_1$, $\sigma_2$ et $\sigma$ des types scalaires. Alors $H(\tobj\{\mathtt{a} : \tarr(\sigma_1),\ \mathtt{b} : \tarr(\sigma_2)\},\ \tarr(\sigma)) = \infty$.
+\end{corollary}
+
+\begin{proof}
+Soit $u = \{\mathtt{a} : [x_1, \dots, x_n],\ \mathtt{b} : [y_1, \dots, y_n]\}$, où les $x_i$ sont des scalaires de $\sigma_1$ et les $y_j$ de $\sigma_2$, et une suite de moins de $n$ opérations de $u$ à un document $v$ de $\tarr(\sigma)$. Chaque opération supprime au plus un nœud : un $x_i$ et un $y_j$ sont conservés. Dans $u$, leur plus petit ancêtre commun est l'objet racine. Dans $v$, ce sont deux scalaires distincts, donc deux éléments du tableau racine, dont le plus petit ancêtre commun est ce tableau. Le lemme~\ref{lem:conteneur} l'interdit. Donc $d(u, \sem{\tarr(\sigma)}) \ge n$ pour tout $n$.
+\end{proof}
+
+L'hypothèse sur $\sigma$ compte : si les éléments de la cible peuvent être des objets, $\{\mathtt{a} : A, \mathtt{b} : B\}$ peut devenir $[\{\mathtt{c} : A, \mathtt{d} : B\}]$ en trois opérations. Le même argument montre que convertir un tableau de $n$ scalaires en un objet de $n$ scalaires demande au moins $n - 1$ opérations : deux éléments conservés auraient un plus petit ancêtre commun de nature différente. Inverser un tableau de $n$ scalaires distincts en demande aussi au moins $n - 1$ : deux éléments conservés et jamais changés garderaient leur valeur et leur ordre.
+
+% ---------------------------------------------------------------------------
+\section{Énoncé}
+\label{sec:enonce}
+
+\subsection{Typages, tableaux de premier niveau, emplacements}
+
+Si $v \in \sem{t}$, un \emph{typage} de $v$ associe à chaque nœud le sous-type de $t$ qui le valide, une branche étant choisie à chaque union. Pour un typage fixé, un tableau de $v$ est \emph{non borné} si son type est de la forme $\tarr(\theta)[m, \infty]$ ; $\theta$ est son \emph{type d'éléments}.
+
+\begin{definition}
+Les \emph{tableaux de premier niveau} d'un document typé $u$ de $R$ sont ses tableaux non bornés qui ne sont pas situés dans un élément d'un autre tableau non borné.
+\end{definition}
+
+Les tableaux de premier niveau sont deux à deux incomparables, et leur nombre est borné par une constante qui ne dépend que de $R$, puisque $R$ n'est pas récursif.
+
+\begin{definition}
+Soit $v$ un document typé de $T$. Un \emph{emplacement} de $v$ est un couple $(P, i)$ où $P$ est un tableau non borné de $v$ à $c$ éléments et $0 \le i \le c$ : la position située juste avant le $(i+1)$-ième élément, ou après le dernier. Son \emph{type} est le type d'éléments de $P$. Pour plusieurs emplacements, on considère l'arbre obtenu en insérant une feuille virtuelle à chacun d'eux ; le plus petit ancêtre commun et l'ordre de deux emplacements distincts sont ceux de leurs feuilles virtuelles.
+\end{definition}
+
+Deux emplacements distincts d'un même tableau $P$ ont donc $P$ pour plus petit ancêtre commun.
+
+\subsection{La condition et le théorème}
+
+\begin{definition}[condition (C)]
+\label{def:C}
+Un document typé $u$ de $R$, de tableaux de premier niveau $X_1, \dots, X_k$ de types d'éléments $\rho_1, \dots, \rho_k$, \emph{satisfait (C)} s'il existe un document typé $v$ de $T$ et des emplacements $\varepsilon_1, \dots, \varepsilon_k$ de $v$ tels que :
+\begin{enumerate}
+  \item pour tout $i$, $\sem{\rho_i} \subseteq \sem{\theta_i}$, où $\theta_i$ est le type de $\varepsilon_i$ ;
+  \item pour tous $i \ne j$, si $\lca(X_i, X_j)$ est un objet, alors $\varepsilon_i \ne \varepsilon_j$ et $\lca(\varepsilon_i, \varepsilon_j)$ est un objet ;
+  \item pour tous $i \ne j$, si $\lca(X_i, X_j)$ est un tableau où $X_i$ précède $X_j$, alors $\varepsilon_i = \varepsilon_j$, ou bien $\lca(\varepsilon_i, \varepsilon_j)$ est un tableau où $\varepsilon_i$ précède $\varepsilon_j$.
+\end{enumerate}
+\end{definition}
+
+La condition ne dépend de $u$ que par son \emph{squelette} : $u$ privé du contenu de ses tableaux de premier niveau et de la valeur de ses scalaires, muni des branches d'union choisies par le typage et des types $\rho_i$.
+
+\begin{lemma}
+\label{lem:squelettes}
+Les squelettes des documents typés de $R$ sont en nombre fini.
+\end{lemma}
+
+\begin{proof}
+Les tableaux bornés ont une longueur bornée, le contenu des tableaux non bornés de premier niveau est effacé, les scalaires aussi, et il n'y a pas de récursion.
+\end{proof}
+
+\begin{theorem}
+\label{thm:principal}
+Soit $R$ et $T$ deux schémas de $\Jone$. Alors $H(R, T) < \infty$ si et seulement si tout document typé de $R$ satisfait (C).
+\end{theorem}
+
+\begin{example}
+Pour les schémas de l'exemple~\ref{ex:schemas}, un document de $R$ a deux tableaux de premier niveau, \texttt{tags} et \texttt{items}, dont le plus petit ancêtre commun est l'objet racine. Le document $\{\mathtt{data} : \{\mathtt{user} : \texttt{""},\ \mathtt{items} : []\},\ \mathtt{tags} : []\}$ de $T$ offre un emplacement dans chacun de ses deux tableaux, de types $\mathrm{str}$ et $\mathrm{int}$, dont le plus petit ancêtre commun est aussi un objet : la condition (C) est satisfaite, et $H(R, T)$ est fini.
+\end{example}
+
+La section~\ref{sec:necessite} prouve le sens direct, la section~\ref{sec:suffisance} la réciproque. Le théorème n'utilise pas d'hypothèse sur les unions : elles n'ont pas à être discriminées.
+
+\begin{remark}
+\label{rem:typage}
+La preuve de la nécessité établit (C) pour tout typage de chaque document, et celle de la suffisance n'utilise qu'un typage par document. Il revient donc au même de demander (C) pour un seul typage de chaque document de $R$.
+\end{remark}
+
+\begin{remark}
+\label{rem:emplacements}
+Un énoncé plus naturel affecterait chaque $X_i$ à un tableau entier de $v$. Il est faux dès qu'il y a des unions. Pour $R = \tarr(\tarr(0) \cup \tarr(1))[2, 2]$ et $T = \tarr(0 \cup \tarr(1))$, il prédit $H = \infty$, alors que $H(R, T) = 2$ : le document $[[0, 0, 0], [1, 1, 1]]$ se répare en $[0, 0, 0, [1, 1, 1]]$ en emballant le second tableau puis en aplatissant le premier. Le tableau racine de la cible porte à la fois les éléments transportés du premier tableau et le sous-tableau qui porte ceux du second (figure~\ref{fig:emplacements}).
+\end{remark}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[
+    level distance=10mm, sibling distance=12mm,
+    every node/.style={font=\small},
+    trou/.style={draw, minimum size=5mm, inner sep=1pt},
+  ]
+  \node at (0, 0.8) {squelette de $u$};
+  \node {$[\;]$}
+    child {node[trou] {$X_1$}}
+    child {node[trou] {$X_2$}};
+  \begin{scope}[xshift=40mm]
+    \node at (0, 0.8) {document $v$, emplacements};
+    \node {$[\;]$}
+      child {node[trou] {$\varepsilon_1$}}
+      child {node {$[\;]$} child {node[trou] {$\varepsilon_2$}}};
+  \end{scope}
+\end{tikzpicture}
+\Description{Deux arbres. À gauche, un tableau racine dont les deux enfants sont les trous $X_1$ et $X_2$. À droite, un tableau racine dont le premier enfant est l'emplacement $\varepsilon_1$ et le second un tableau qui contient l'emplacement $\varepsilon_2$.}
+\caption{La condition (C) sur l'exemple de la remarque~\ref{rem:emplacements}, pour le typage où $X_1$ est un tableau de $0$ et $X_2$ un tableau de $1$. Le document $v = [[\;]]$ de $T$ a deux emplacements : $\varepsilon_1$ dans le tableau racine, de type $0 \cup \tarr(1)$, et $\varepsilon_2$ dans le tableau intérieur, de type $1$. Leur plus petit ancêtre commun est un tableau où $\varepsilon_1$ précède $\varepsilon_2$, comme pour $X_1$ et $X_2$.}
+\label{fig:emplacements}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\section{Nécessité}
+\label{sec:necessite}
+
+Dans cette section, $s = (o_1, \dots, o_K)$ est une suite d'opérations de $u$ à $v$, et $X$ un tableau de $u$ d'éléments $e_1, \dots, e_L$.
+
+\subsection{Éléments intacts et séparations}
+
+\begin{definition}
+L'élément $e_j$ est \emph{intact} s'il est conservé par $s$ et si aucune opération de $s$ ne modifie son sous-arbre : aucun nœud n'y est créé, supprimé ou changé, aucune clé n'y est renommée.
+\end{definition}
+
+Emballer $e_j$, le placer dans un segment regroupé ou supprimer l'un de ses ancêtres ne modifie pas son sous-arbre.
+
+\begin{lemma}
+\label{lem:intacts}
+Au plus $K$ éléments de $X$ ne sont pas intacts, et le sous-arbre d'un élément intact est le même dans $u$ et dans $v$.
+\end{lemma}
+
+\begin{proof}
+Une opération crée, supprime ou change au plus un nœud, ou renomme une clé d'un objet. Le sous-arbre d'un élément n'est modifié que si ce nœud ou cet objet s'y trouve, l'élément lui-même compris. Les sous-arbres des éléments de $X$ étant disjoints, une opération rend non intact au plus un élément.
+\end{proof}
+
+On note $I$ l'ensemble des éléments intacts, ordonné comme dans $X$, et l'on appelle \emph{voisins} deux éléments consécutifs de $I$. Un élément de $I$ est conservé par tout préfixe de $s$ : le lemme~\ref{lem:conteneur} s'applique donc à chaque préfixe.
+
+\begin{lemma}
+\label{lem:separations}
+Au plus $2K$ paires de voisins ont des parents différents dans $v$.
+\end{lemma}
+
+\begin{proof}
+\emph{Intervalles.} Après tout préfixe de $s$ et pour tout nœud $y$, les éléments de $I$ situés sous $y$ forment un intervalle de $I$. Sinon il existe $a < b < c$ dans $I$, avec $a$ et $c$ sous $y$ et $b$ hors du sous-arbre de $y$. Alors $\lca(a, b) = \lca(c, b)$ est un ancêtre strict de $y$, où $a$ et $c$ occupent la même branche. C'est un tableau d'après le lemme~\ref{lem:conteneur}, puisque $\lca(a, b) = X$ dans $u$ ; toujours par ce lemme, cette branche précède celle de $b$, car $a < b$, et la suit, car $b < c$ : contradiction.
+
+\emph{Potentiel.} Soit $\Phi$ le nombre de paires de voisins qui ont des parents différents. Au départ, $\Phi = 0$. Montrons qu'une opération augmente $\Phi$ d'au plus 2.
+\begin{itemize}
+  \item E1, E2 et E3 ne changent le parent d'aucun nœud existant.
+  \item Emballer ne change que le parent du nœud emballé, et déballer que celui de l'unique enfant : au plus deux paires sont concernées.
+  \item Regrouper un segment d'un tableau $P$ sous un nouveau tableau $N$. Une paire dont les deux éléments changent de parent avait le parent $P$ et a le parent $N$. Si un seul élément $e$ d'une paire change de parent, c'est un enfant de $P$ pris dans le segment ; si l'autre, $e'$, n'est pas un enfant de $P$, leurs parents différaient et diffèrent encore. Sinon $e'$ est un enfant de $P$ hors du segment, donc pas sous $N$ : comme les éléments de $I$ sous $N$ forment un intervalle, $e$ en est une extrémité, et il y a au plus deux telles paires.
+  \item Regrouper ou aplatir dans un objet. Un objet a au plus un enfant dans $I$, car deux éléments de $I$ ont pour plus petit ancêtre commun un tableau. L'élément déplacé avait un parent différent de celui de ses voisins, et c'est encore le cas.
+  \item Aplatir un tableau $N$ dans un tableau $P$. Une paire dont un seul élément est un enfant de $N$ avait des parents différents : $\Phi$ n'augmente pas.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}
+\label{cor:plage}
+Il existe un nœud $P$ de $v$ et au moins $\ell = \lceil (L - 1 - 4K) / (4K + 1) \rceil + 1$ positions consécutives de $X$ dont les éléments sont intacts et enfants de $P$ dans $v$. Si $\ell \ge 2$, $P$ est un tableau et ces éléments y apparaissent dans le même ordre que dans $X$.
+\end{corollary}
+
+\begin{proof}
+Parmi les $L - 1$ paires de positions consécutives, au plus $2K$ contiennent un élément non intact (lemme~\ref{lem:intacts}), et au plus $2K$ sont formées de voisins de parents différents (lemme~\ref{lem:separations}). Les autres se répartissent en au plus $4K + 1$ plages de positions consécutives ; la plus longue convient. Deux éléments intacts enfants de $P$ ont $P$ pour plus petit ancêtre commun, qui est un tableau d'après le lemme~\ref{lem:conteneur} ; ce lemme donne aussi l'ordre.
+\end{proof}
+
+\subsection{Preuve de la nécessité}
+
+\begin{proposition}
+\label{prop:necessite}
+Si $H(R, T) < \infty$, tout document typé de $R$ satisfait (C).
+\end{proposition}
+
+\begin{proof}
+Supposons $H(R, T) \le K$. Soit $u$ un document typé de $R$, $X_1, \dots, X_k$ ses tableaux de premier niveau, $\rho_i$ leurs types d'éléments et $m_i$ leurs longueurs minimales.
+
+\emph{Témoins.} Soit $\alpha_1, \dots, \alpha_q$ les occurrences de types de tableaux non bornés dans $T$, de types d'éléments $\theta_{\alpha_1}, \dots, \theta_{\alpha_q}$. Pour chaque $i$ et chaque $\alpha$ tel que $\sem{\rho_i} \not\subseteq \sem{\theta_\alpha}$, on choisit un témoin $w_{i, \alpha} \in \sem{\rho_i} \setminus \sem{\theta_\alpha}$. Soit $B_i$ la liste de ces témoins, ou un document quelconque de $\rho_i$ s'il n'y en a pas, et $r_i$ sa longueur.
+
+\emph{Document adverse.} Soit $u'$ le document obtenu en remplaçant le contenu de chaque $X_i$ par $N$ copies de $B_i$. On choisit $N$ tel que $N r_i \ge m_i$ pour tout $i$, et tel que la quantité $\ell$ du corollaire~\ref{cor:plage}, calculée avec $L = N r_i$, soit au moins $r_i$, au moins 2, et strictement plus grande que toute borne finie de longueur de tableau figurant dans $T$. Alors $u' \in \sem{R}$, avec le même squelette que $u$.
+
+\emph{Extraction.} Soit $v \in \sem{T}$ à distance au plus $K$ de $u'$, $s$ une suite de longueur au plus $K$ de $u'$ à $v$, et un typage de $v$. Pour chaque $i$, le corollaire~\ref{cor:plage} donne un tableau $P_i$ de $v$ et une plage d'au moins $\ell$ positions consécutives de $X_i$ dont les éléments sont intacts et enfants de $P_i$. Comme $P_i$ a plus d'éléments que toute borne finie de $T$, il est non borné ; soit $\alpha$ l'occurrence qui le type. La plage contient $r_i$ positions consécutives, donc une copie de chaque élément de $B_i$, inchangée (lemme~\ref{lem:intacts}), et ces copies sont des éléments de $P_i$, donc dans $\sem{\theta_\alpha}$. Si l'on avait $\sem{\rho_i} \not\subseteq \sem{\theta_\alpha}$, le témoin $w_{i, \alpha}$ serait dans $\sem{\theta_\alpha}$ : donc $\sem{\rho_i} \subseteq \sem{\theta_\alpha}$. Soit $f_i$ le premier élément de la plage et $\varepsilon_i$ l'emplacement de $P_i$ situé juste avant $f_i$. La condition 1 est établie.
+
+\emph{Conditions 2 et 3.} Soit $i \ne j$. Les éléments $f_i$ et $f_j$ sont conservés et incomparables dans $u'$, où $\lca(f_i, f_j) = \lca(X_i, X_j)$ ; le lemme~\ref{lem:conteneur} s'applique.
+\begin{itemize}
+  \item Si $P_i = P_j$, ce tableau est $\lca(f_i, f_j)$ dans $v$. Donc $\lca(X_i, X_j)$ est un tableau, et $f_i$ précède $f_j$ si $X_i$ précède $X_j$. Les emplacements sont distincts, dans le même tableau et dans le bon ordre.
+  \item Si $P_i$ et $P_j$ sont incomparables, $\lca(\varepsilon_i, \varepsilon_j) = \lca(f_i, f_j)$, avec les mêmes branches ; sa nature et l'ordre sont ceux de $\lca(X_i, X_j)$.
+  \item Si $P_i$ est un ancêtre strict de $P_j$, soit $c$ l'élément de $P_i$ qui contient $P_j$ ; ce n'est pas $f_i$, puisque $f_i$ et $f_j$ sont incomparables. Alors $\lca(f_i, f_j) = P_i$ est un tableau ; donc $\lca(X_i, X_j)$ est un tableau, et $f_i$ est avant $c$ si et seulement si $X_i$ précède $X_j$. L'emplacement $\varepsilon_i$, juste avant $f_i$, est du même côté de $c$ que $f_i$. Le cas symétrique est identique.
+\end{itemize}
+Les conditions 2 et 3 ne portent que sur le squelette, commun à $u$ et à $u'$ : $u$ satisfait (C).
+\end{proof}
+
+% ---------------------------------------------------------------------------
+\section{Suffisance}
+\label{sec:suffisance}
+
+\subsection{Le lemme de transport}
+
+Pour des nœuds $x_1, \dots, x_n$ deux à deux incomparables d'une valeur $u$, on note $|u|^{\circ}$ le nombre de nœuds de $u$ situés hors des sous-arbres des $x_i$.
+
+\begin{lemma}[transport]
+\label{lem:transport}
+Soit $x_1, \dots, x_n$ des nœuds deux à deux incomparables de $u$ et $y_1, \dots, y_n$ des nœuds deux à deux incomparables de $v$, avec $n \ge 1$. On suppose que
+\begin{enumerate}
+  \item pour tout $i$, le sous-arbre de $x_i$ dans $u$ et celui de $y_i$ dans $v$ sont la même valeur ;
+  \item pour tous $i \ne j$, $\lca(x_i, x_j)$ et $\lca(y_i, y_j)$ ont la même nature, et, si ce sont des tableaux, la branche de $x_i$ précède celle de $x_j$ si et seulement si celle de $y_i$ précède celle de $y_j$.
+\end{enumerate}
+Alors $d(u, v) \le |u|^{\circ} + |v|^{\circ} + 6n$.
+\end{lemma}
+
+La borne ne dépend pas de la taille des sous-arbres transportés.
+
+\begin{proof}
+On ramène $u$ et $v$ à une même forme normale sans toucher aux sous-arbres marqués. Soit $w$ une valeur et $z_1, \dots, z_n$ des nœuds marqués incomparables. Un nœud non marqué, hors des sous-arbres marqués, est une \emph{épine} s'il est l'ancêtre d'un nœud marqué, et un nœud \emph{latéral} sinon.
+\begin{enumerate}
+  \item On retire les nœuds latéraux, des feuilles vers la racine (E2).
+  \item On déballe (E4) toute épine qui n'a qu'un enfant, racine comprise. Chaque épine a alors au moins deux enfants, épines ou nœuds marqués.
+  \item On renomme (E3) chaque clé de chaque épine objet en une clé neuve, distincte de toutes les autres. Puis, tant qu'une épine a pour parent une épine de même nature, on l'aplatit dans son parent (E5) ; les clés étant distinctes, c'est toujours permis.
+\end{enumerate}
+Le résultat $N(w)$ est un arbre dont les feuilles sont les sous-arbres marqués et dont les nœuds internes ont au moins deux enfants et alternent entre objet et tableau le long de chaque branche. Les étapes 1 et 2 et les aplatissements suppriment chacun un nœud non marqué distinct, soit au plus $|w|^{\circ}$ opérations. Après l'étape 2, il y a au plus $n - 1$ épines, qui ont au plus $2n - 2$ enfants ; l'étape 3 fait donc au plus $2n$ renommages. Ainsi $d(w, N(w)) \le |w|^{\circ} + 2n$.
+
+\emph{Unicité.} Les nœuds marqués sont conservés : par le lemme~\ref{lem:conteneur}, la nature du plus petit ancêtre commun et l'ordre des branches de chaque paire sont les mêmes dans $w$ et dans $N(w)$. Or un arbre dont les nœuds internes ont au moins deux enfants et alternent entre objet et tableau est déterminé, à l'ordre des enfants d'objets et aux clés près, par la nature du plus petit ancêtre commun de chaque paire de feuilles et par l'ordre des branches dans les tableaux. Soit en effet $G$ le graphe sur les feuilles où deux feuilles sont reliées si leur plus petit ancêtre commun est un tableau. Si la racine est un tableau, $G$ est connexe et les enfants de la racine sont les composantes connexes du complémentaire de $G$ ; si c'est un objet, les enfants de la racine sont les composantes connexes de $G$. On conclut par récurrence, l'ordre des enfants d'un tableau étant donné par l'ordre des branches. C'est l'unicité de l'arbre de décomposition d'un cographe~\cite{journals/dam/CorneilLB81}.
+
+Par les hypothèses 1 et 2, $N(u)$ et $N(v)$ sont donc le même arbre aux clés des épines objets près. Les clés de $N(v)$ pouvant être choisies neuves, au plus $2n$ renommages mènent de l'un à l'autre. Comme chaque opération a un inverse de même coût, $d(u, v) \le (|u|^{\circ} + 2n) + 2n + (|v|^{\circ} + 2n)$.
+\end{proof}
+
+\subsection{Preuve de la suffisance}
+
+\begin{proposition}
+\label{prop:suffisance}
+Si tout document typé de $R$ satisfait (C), alors $H(R, T) < \infty$.
+\end{proposition}
+
+\begin{proof}
+Pour chaque squelette $S$, on fixe un document typé $v_S$ de $T$ et des emplacements $\varepsilon_1, \dots, \varepsilon_k$ donnés par (C). Soit $u$ un document de squelette $S$ et $A_i$ la valeur du tableau $X_i$. Si $k = 0$, la taille de $u$ est celle du squelette et $d(u, v_S) \le |u| + |v_S|$. On suppose $k \ge 1$.
+
+Soit $v'$ la valeur obtenue en insérant dans $v_S$, à chaque emplacement, les tableaux $A_i$ qui lui sont affectés, comme autant d'éléments, dans l'ordre où les $X_i$ apparaissent dans $u$, et $v''$ la valeur obtenue en aplatissant ces $k$ tableaux dans leur parent. Alors $v'' \in \sem{T}$ : on n'a ajouté à des tableaux non bornés de $v_S$ que des éléments de $\sem{\rho_i}$, inclus dans leur type d'éléments par la condition 1.
+
+On applique le lemme~\ref{lem:transport} à $u$, avec les nœuds $X_i$, et à $v'$, avec les nœuds insérés $y_i$. Les sous-arbres sont égaux par construction. Soit $i \ne j$. Si $\varepsilon_i = \varepsilon_j$, $\lca(X_i, X_j)$ n'est pas un objet (condition 2) : c'est un tableau, comme le parent commun de $y_i$ et $y_j$, et l'ordre est le même par construction. Sinon, $\lca(y_i, y_j) = \lca(\varepsilon_i, \varepsilon_j)$, et les conditions 2 et 3 donnent la nature et l'ordre. Comme tous les nœuds de $v_S$ sont hors des sous-arbres marqués de $v'$,
+\[
+  d(u, v'') \;\le\; d(u, v') + k \;\le\; |u|^{\circ} + |v_S| + 7k.
+\]
+La quantité $|u|^{\circ}$ est la taille du squelette, et $v_S$ ne dépend que du squelette ; les squelettes sont en nombre fini (lemme~\ref{lem:squelettes}).
+\end{proof}
+
+\begin{corollary}
+\label{cor:borne}
+Si $H(R, T) < \infty$, alors $H(R, T) \le \max_S \bigl(|S|^{\circ} + |v_S| + 7 k_S\bigr)$, où le maximum porte sur les squelettes $S$ des documents de $R$, $k_S$ est leur nombre de tableaux de premier niveau et $v_S$ un document que (C) associe à $S$.
+\end{corollary}
+
+Cette borne est grossière : pour $\tarr(\tarr(\mathrm{int}))[0, 3]$ et $\tarr(\mathrm{int})$, elle vaut 23 alors que $H = 3$.
+
+% ---------------------------------------------------------------------------
+\section{Décidabilité}
+\label{sec:decidabilite}
+
+Le théorème~\ref{thm:principal} ramène la finitude de $H$ à la condition (C), qui demande l'existence d'un document de $T$ parmi une infinité. Nous montrons qu'une recherche finie suffit.
+
+\paragraph{Scalaires effectifs}
+Les types scalaires sont des ensembles quelconques. Pour calculer, nous supposons qu'ils sont \emph{effectifs} : étant donnés des types scalaires $s_1, \dots, s_p$, on sait décider, pour chaque partie $I \subseteq \{1, \dots, p\}$, si l'ensemble $\bigcap_{i \in I} s_i \setminus \bigcup_{i \notin I} s_i$ est vide, et en exhiber un élément sinon. Les ensembles non vides de cette forme sont les \emph{atomes}. C'est le cas des types scalaires usuels de JSON Schema : \texttt{type}, \texttt{enum}, \texttt{const}, intervalles numériques, chaînes décrites par une expression régulière.
+
+\begin{lemma}
+\label{lem:inclusion}
+Si les types scalaires sont effectifs, on peut décider si $\sem{\rho} \subseteq \sem{\theta}$ pour deux types $\rho$ et $\theta$ de $\Jone$.
+\end{lemma}
+
+\begin{proof}
+Remplaçons chaque scalaire d'un document par son atome, relativement aux types scalaires qui figurent dans $\rho$ et $\theta$ ; cela ne change pas l'appartenance aux sous-types de $\rho$ et de $\theta$. Les atomes étant non vides, l'inclusion vaut pour les documents si et seulement si elle vaut pour les arbres abstraits. Ceux-ci ont des étiquettes dans un ensemble fini : les atomes, une étiquette pour les tableaux, et une étiquette par ensemble de clés de $\rho$ pour les objets, dont les enfants sont rangés dans un ordre fixé des clés ; un document de $\rho$ n'a que des clés de $\rho$. Chaque type de $\Jone$ définit alors un langage régulier d'arbres d'arité quelconque, reconnu par un automate de haies dont les états sont les sous-types de $\rho$ et de $\theta$ : les éléments de $\tarr(\tau)[m, M]$ forment le langage régulier $\tau^m \tau^{\le M - m}$, ou $\tau^m \tau^*$ si $M = \infty$. L'inclusion de tels langages est décidable~\cite[chapitre~8]{tata2007}.
+\end{proof}
+
+Pour un type $\tau$ de $\Jone$, notons $\mathrm{prof}(\tau)$ le nombre maximal de conteneurs emboîtés dans un document de $\tau$ et $\mu(\tau)$ la taille minimale d'un document de $\tau$, toutes deux calculables par récurrence sur $\tau$. Pour le schéma $T$, notons $\mu_T$ le maximum de $\mu$ sur ses sous-types, $b_T$ la plus grande longueur minimale $m$ de ses tableaux, et $c_T$ le plus grand nombre de propriétés requises d'un de ses objets.
+
+\begin{lemma}[élagage]
+\label{lem:elagage}
+Si un squelette à $k \ge 1$ tableaux de premier niveau satisfait (C), il la satisfait avec un document typé de $T$ de taille au plus $B(T, k) = k \cdot \mathrm{prof}(T) \cdot (1 + (b_T + c_T)\,\mu_T)$, dont les clés sont celles de $T$ et dont chaque scalaire est un représentant fixé d'un type scalaire de $T$.
+\end{lemma}
+
+\begin{proof}
+Soit $v$ et $\varepsilon_1, \dots, \varepsilon_k$ donnés par (C). On insère une feuille virtuelle à chaque emplacement ; l'\emph{épine} de $v$ est l'ensemble des nœuds qui ont une feuille virtuelle pour descendant. On construit $v'$ de la racine vers les feuilles, chaque nœud de l'épine gardant son type. Un objet de l'épine garde ses propriétés dont la valeur est dans l'épine ; chaque autre propriété requise reçoit un document de taille minimale de son type, et les autres propriétés optionnelles sont retirées. Un tableau de l'épine, de type $\tarr(\theta)[m, M]$, garde ses éléments qui sont dans l'épine, dans le même ordre ; chacun de ses emplacements est placé juste avant le premier élément gardé qui le suivait, ou à la fin ; on ajoute enfin, après tout le reste, des documents de taille minimale de $\theta$ jusqu'à avoir $m$ éléments.
+
+Le document $v'$ est un document typé de $T$ : un tableau qui gardait $e \le M$ éléments en a $\max(e, m)$, entre $m$ et $M$. Les tableaux qui portent les emplacements gardent leur type, d'où la condition 1. Les nœuds de l'épine gardent leurs liens de parenté et les éléments gardés leur ordre : deux emplacements distincts gardent leur plus petit ancêtre commun et leur ordre, sauf s'ils deviennent égaux. Cela n'arrive que dans un même tableau $P$ ; leur plus petit ancêtre commun dans $v$ était alors le tableau $P$, donc, par la condition 2 dans $v$, celui des $X_i$ correspondants n'est pas un objet, et la condition 3 permet l'égalité. Enfin, un chemin de la racine à une feuille virtuelle traverse au plus $\mathrm{prof}(T)$ conteneurs, donc l'épine a au plus $k \cdot \mathrm{prof}(T)$ nœuds, et chacun ajoute au plus $b_T$ ou $c_T$ documents de taille au plus $\mu_T$.
+\end{proof}
+
+\begin{theorem}
+\label{thm:decidabilite}
+Si les types scalaires sont effectifs, on peut décider, étant donnés deux schémas $R$ et $T$ de $\Jone$, si $H(R, T)$ est fini, et calculer dans ce cas la borne du corollaire~\ref{cor:borne}.
+\end{theorem}
+
+\begin{proof}
+Par le théorème~\ref{thm:principal}, il suffit de tester (C) sur chaque squelette de $R$. Les squelettes s'énumèrent en suivant la syntaxe de $R$ : une branche à chaque union, la présence de chaque propriété optionnelle, une longueur entre $m$ et $M$ pour chaque tableau borné, un trou pour chaque tableau non borné de premier niveau. Un squelette sans trou satisfait (C), puisque $T$ a un document. Pour un squelette à $k \ge 1$ trous, le lemme~\ref{lem:elagage} ramène (C) aux documents typés de $T$ de taille au plus $B(T, k)$, aux scalaires représentants que fournit l'hypothèse d'effectivité, en nombre fini avec tous leurs typages ; pour chacun, les emplacements sont en nombre fini, la condition 1 se décide par le lemme~\ref{lem:inclusion}, et les conditions 2 et 3 se lisent sur le document.
+\end{proof}
+
+\begin{proposition}
+\label{prop:conp}
+Décider si $H(R, T)$ est fini est coNP-difficile, même quand tous les scalaires sont des constantes.
+\end{proposition}
+
+\begin{proof}
+Si $\theta$ n'a pas de tableau non borné, le seul squelette de $\tarr(\rho)$ est un trou de type $\rho$ à la racine, et le seul tableau non borné d'un document de $\tarr(\theta)$ est sa racine : $H(\tarr(\rho), \tarr(\theta))$ est fini si et seulement si $\sem{\rho} \subseteq \sem{\theta}$. Réduisons la validité d'une formule $t_1 \vee \dots \vee t_q$ en forme normale disjonctive sur $x_1, \dots, x_n$, dont on a retiré les termes contradictoires ; s'il n'en reste aucun, la formule n'est pas valide et l'on prend pour $\theta$ un objet à clé requise neuve. Soit $\rho = \tobj\{x_1 : 0^{\,\mathrm{opt}}, \dots, x_n : 0^{\,\mathrm{opt}}\}$, dont les documents codent les valuations par l'ensemble de leurs clés. Pour chaque terme $t_j$, soit $\theta_j$ l'objet fermé dont les propriétés requises sont les variables positives de $t_j$ et les propriétés optionnelles les variables absentes de $t_j$ ; les variables négatives de $t_j$ ne sont pas des clés de $\theta_j$. Un document de $\rho$ est dans $\theta_j$ si et seulement si sa valuation satisfait $t_j$, donc $\sem{\rho} \subseteq \sem{\theta_1 \cup \dots \cup \theta_q}$ si et seulement si la formule est valide.
+\end{proof}
+
+Telle qu'elle est décrite, la procédure du théorème~\ref{thm:decidabilite} est doublement exponentielle dans le pire cas : la borne $B(T, k)$ peut être exponentielle en la taille de $T$, et le nombre de documents de taille au plus $B(T, k)$ exponentiel en $B(T, k)$. Nous ne connaissons pas la complexité exacte du problème.
+
+% ---------------------------------------------------------------------------
+\section{Formalisation en Lean}
+\label{sec:lean}
+
+Le théorème~\ref{thm:principal} est vérifié par Lean~4~\cite{conf/cade/MouraU21}, sans bibliothèque externe. La formalisation compte environ 7\,300 lignes. Elle ne contient aucune preuve admise, et le théorème principal ne dépend que des axiomes standard de Lean : \texttt{propext}, \texttt{Quot.\allowbreak sound} et \texttt{Classical.\allowbreak choice}.
+
+\paragraph{Modèle}
+Une valeur à trous \texttt{JVal}~$\iota$ est un trou, un scalaire, une liste de valeurs ou un objet, représenté par une fonction partielle des clés, des entiers naturels, vers les valeurs ; les clés d'un objet sont donc distinctes par construction. Les cinq opérations sont les constructeurs d'un prédicat \texttt{Op}, appliqués à n'importe quelle profondeur par \texttt{Step}, dans un sens ou dans l'autre. Les schémas \texttt{Ty} et l'appartenance \texttt{Mem} suivent la définition de $\Jone$.
+
+\paragraph{Énoncé}
+Les nœuds suivis par la preuve sont représentés par des trous, que les opérations ne regardent pas. Un \emph{squelette} de $R$ remplace chaque tableau de premier niveau par un trou. Un \emph{receveur} de $T$ est une valeur à trous telle que, quelles que soient les suites d'éléments du bon type versées dans ses trous, le résultat est un document de $T$ ; cette exigence remplace à la fois l'inclusion des types et le caractère non borné du tableau qui porte l'emplacement. La condition demande, pour chaque squelette, un receveur de même forme : mêmes trous, réunis par des conteneurs de même nature et, pour les tableaux, dans le même ordre.
+
+\begin{lstlisting}
+def FiniteDist (R T : Ty) : Prop :=
+  (*$\exists$*) K, (*$\forall$*) u, Mem u R (*$\rightarrow$*)
+    (*$\exists$*) v, Mem v T (*$\wedge$*) Within K u v
+def CondC (R T : Ty) : Prop :=
+  (*$\forall$*) S, Skel R [] S (*$\rightarrow$*)
+    (*$\exists$*) V, SameShape S V (*$\wedge$*) Recv T V
+theorem finitude {R T : Ty}
+    (hR : R.WF) (hT : T.WF) :
+    FiniteDist R T (*$\leftrightarrow$*) CondC R T
+\end{lstlisting}
+
+\paragraph{Correspondance avec la preuve}
+Le lemme~\ref{lem:conteneur} est \texttt{Steps.lca}. Le lemme~\ref{lem:intacts} devient \texttt{Steps.\allowbreak lift\_plug} : chaque élément d'un tableau de premier niveau est un trou, et une opération qui touche un élément \enquote{bouche} ce trou. Le lemme~\ref{lem:separations} est \texttt{sib\_run}, le lemme~\ref{lem:transport} est \texttt{transport}, et le lemme~\ref{lem:squelettes} est \texttt{Skel.enum}. Dans la nécessité, Lean place un trou \emph{à la place} du premier élément de chaque plage, et non à côté ; la plage doit alors dépasser aussi les longueurs minimales figurant dans $T$.
+
+\paragraph{Ce que la formalisation ne couvre pas}
+\begin{itemize}
+  \item L'équivalence de \texttt{CondC} et de la condition (C) n'est pas prouvée directement ; elle découle de la proposition~\ref{prop:necessite}, de la proposition~\ref{prop:suffisance} et du théorème Lean, qui caractérisent la même propriété.
+  \item La décidabilité (section~\ref{sec:decidabilite}) n'est pas formalisée.
+  \item La borne du corollaire~\ref{cor:borne} n'est pas vérifiée : la normalisation formalisée coûte un nombre d'opérations quadratique en la taille du squelette, et non linéaire.
+  \item Lean garantit le théorème tel qu'il est énoncé avec ses définitions ; que celles-ci disent ce que l'on veut reste une affaire de lecture. Les définitions à lire tiennent en quatre fichiers.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Travaux connexes}
+\label{sec:connexes}
+
+\paragraph{Distances d'édition d'arbres}
+La distance de Tai~\cite{journals/jacm/Tai79} admet trois opérations : renommer un nœud, le supprimer en rattachant ses enfants à son parent, en insérer un qui adopte une suite consécutive d'enfants. Elle se calcule en temps polynomial sur les arbres ordonnés~\cite{journals/siamcomp/ZhangS89} ; le cas pondéré est équivalent, à grain fin, aux plus courts chemins entre toutes les paires~\cite{conf/stoc/NoglerPSWXY25}. Sur les arbres non ordonnés, le problème est NP-complet~\cite{journals/ipl/ZhangSS92}, d'où des variantes restreintes, à commencer par la distance contrainte de Zhang~\cite{journals/algorithmica/Zhang96}, qui envoie des sous-arbres disjoints sur des sous-arbres disjoints. Les nombreuses variantes~\cite{journals/tcs/Bille05,phd/Kuboyama07} sont définies par des classes d'appariements qui contraignent la structure de l'appariement : parents, descendants, ou forme des plus petits ancêtres communs. À notre connaissance, aucune ne contraint la \emph{nature} du plus petit ancêtre commun, comme le fait le lemme~\ref{lem:conteneur}. Pour JSON, JEDI~\cite{conf/sigmod/HutterAKCL22} impose la contrainte de Zhang, l'égalité des types des nœuds appariés et l'ordre des tableaux ; ses auteurs montrent que le calcul devient NP-difficile sans la contrainte de Zhang. JEDI n'a ni emballage ni regroupement à coût constant, et ne parle pas de schémas.
+
+\paragraph{Réparation par rapport à un schéma}
+La distance de Tai d'un arbre à un langage régulier d'arbres se calcule efficacement~\cite{journals/tods/BourhisPRS16}, et plusieurs travaux corrigent un document XML par rapport à une DTD ou à une grammaire d'arbres~\cite{journals/ipsjdc/Suzuki06,journals/cj/AmaviBS14}. Entre deux langages, Ko, Han et Salomaa calculent la distance entre les deux arbres les plus proches, pour une distance descendante~\cite{conf/lata/KoHS14} : c'est un minimum, non un pire cas.
+
+\paragraph{Réparabilité bornée}
+La quantité $H$ est celle de Benedikt, Puppis et Riveros pour les mots~\cite{conf/lics/BenediktPR11,journals/jcss/BenediktPR13} et de Bourhis, Puppis, Riveros et Staworko pour les arbres ordonnés~\cite{conf/icdt/PuppisRS12,journals/tods/BourhisPRS16}. Pour les mots, la finitude est coNP-complète quand la cible est donnée par un automate déterministe, et la question du seuil $H \le \theta$ est PSPACE-complète~\cite{journals/jcss/BenediktPR13}. Pour les arbres, la finitude est coNEXPTIME-complète en général et PSPACE-complète pour des DTD non récursives~\cite{journals/tods/BourhisPRS16}. Notre théorème a la même idée directrice : ce qui se répète sans borne dans le départ doit être couvert, tel quel, par ce qui se répète sans borne dans la cible. Nos lemmes~\ref{lem:intacts}, \ref{lem:separations} et~\ref{lem:transport} ont des analogues dans~\cite{journals/tods/BourhisPRS16}. Le fragment non récursif nous dispense de leurs composantes non horizontales.
+
+\paragraph{JSON Schema}
+Les travaux sur JSON Schema portent sur sa sémantique et son expressivité~\cite{conf/www/PezoaRSUV16,conf/pods/BourhisRSV17}, sur l'inclusion de schémas~\cite{conf/issta/HabibSHP21} et sur la génération de témoins~\cite{journals/pvldb/AttoucheBCGSS22}. L'inclusion intervient dans la condition 1 de (C). À notre connaissance, aucun ne définit de distance entre un document et un schéma, ni de réparation minimale ou bornée.
+
+\subsection{Comparaison avec les arbres ordonnés}
+\label{sec:comparaison}
+
+Codons un document JSON par un arbre ordonné à nœuds objet, tableau, clé et scalaire, les propriétés d'un objet étant rangées dans l'ordre de leurs clés. Le tableau~\ref{tab:comparaison} montre que le coût au pire diffère dans les deux sens entre la distance de Tai sur ce codage, sans contrainte sur les arbres intermédiaires comme dans~\cite{journals/tods/BourhisPRS16}, et la distance $d$.
+
+\begin{table*}
+\caption{Coût au pire sous la distance de Tai sur le codage ordonné et sous la distance $d$. $A$, $B$ et $C$ désignent des tableaux non bornés de scalaires.}
+\label{tab:comparaison}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paire de schémas & Tai, codage ordonné & $d$ \\
+\midrule
+$\{\mathtt{a} : A, \mathtt{b} : B\} \to$ tableau & borné (5) & infini \\
+$\{\mathtt{a} : A, \mathtt{b} : B, \mathtt{c} : C\} \to \{\mathtt{x} : \{\mathtt{a} : A, \mathtt{c} : C\}, \mathtt{b} : B\}$ & infini & 1 \\
+renommer une clé en changeant son rang & infini & 1 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Dans la première ligne, la distance de Tai renomme l'objet en tableau et supprime les deux nœuds clés et les deux nœuds tableaux : elle passe par des arbres qui ne sont pas des documents JSON. Dans les deux autres, les éditions de Tai préservent l'ordre des feuilles, alors que les propriétés d'un objet ne sont pas ordonnées. L'exemple~\ref{ex:intro} relève de la deuxième ligne : les clés rangées dans l'ordre sont \texttt{items}, \texttt{tags}, \texttt{user}, et \texttt{tags} sépare les deux propriétés à regrouper. Fermer les langages par permutation des enfants ne suffit pas, l'adversaire choisissant l'ordre. Nous ne savons pas montrer qu'aucun codage ne ramène notre théorème à celui de~\cite{journals/tods/BourhisPRS16} ; les codages naturels n'y parviennent pas.
+
+% ---------------------------------------------------------------------------
+\section{Conclusion et perspectives}
+\label{sec:conclusion}
+
+Nous avons défini une distance d'édition adaptée à JSON et caractérisé, pour les schémas non récursifs, les paires dont la distance au pire est finie ; la preuve est vérifiée par Lean. Plusieurs questions restent ouvertes.
+\begin{itemize}
+  \item \emph{Valeur exacte.} Le corollaire~\ref{cor:borne} ne donne qu'une borne, et la valeur exacte ne se lit pas simplement sur les affectations de (C). D'une part, le pire cas peut être un petit document : pour $R = \tarr(0)$ et $T = \tarr(0)[2, \infty]$, on a $H = 2$, atteint sur le tableau vide, alors que les tableaux d'au moins deux éléments sont déjà dans $T$. D'autre part, une réparation peut gagner à couper un tableau de $R$ entre deux emplacements : un long tableau de $\tarr(0)$ devient un document de $\tobj\{\mathtt{a} : \tarr(\tarr(0)[1, \infty])[2, 2]\}$ en trois opérations, en regroupant un préfixe, puis le reste, puis en emballant le tout.
+  \item \emph{Complexité.} Le problème est décidable et coNP-difficile ; notre procédure est doublement exponentielle dans le pire cas. Sa complexité exacte reste à établir.
+  \item \emph{Récursion.} Les schémas récursifs (\texttt{\$ref}) font apparaître des tableaux non bornés à profondeur non bornée, comme dans~\cite{journals/tods/BourhisPRS16}.
+  \item \emph{Flux.} Un adaptateur qui lit le document jeton par jeton ne peut regrouper des propriétés que si elles se suivent dans le flux ; l'ordre des clés, sans effet sur $d$, change le coût en flux~\cite{conf/icdt/BourhisPR13,journals/mst/BourhisPR15}.
+  \item \emph{Objets ouverts et coûts pondérés.} Les objets ouverts (dictionnaires) et une pondération des opérations, qui distinguerait une valeur inventée d'une valeur supprimée, restent à traiter.
+\end{itemize}
+
+\begin{acks}
+\acompleter{Remerciements.} Les preuves, la formalisation Lean et ce texte ont été élaborés avec l'aide d'un assistant fondé sur un modèle de langage (Claude, Anthropic). \acompleter{Préciser la part de l'auteur et la relecture humaine.}
+\end{acks}
+
+\printbibliography
+
+\end{document}
