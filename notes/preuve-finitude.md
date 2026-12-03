@@ -1,6 +1,6 @@
 # Finitude de la distance entre deux schémas JSON non récursifs
 
-*Note du 3 décembre 2026. Preuve rédigée avec Claude. Elle a été relue par un relecteur indépendant (un agent chargé de la réfuter), qui n'a trouvé ni erreur bloquante ni contre-exemple, puis confrontée à la preuve vérifiée par Lean du dossier `formal/` (section 8), ce qui a conduit aux corrections listées en section 8.5. Elle n'a pas encore été relue par Aurélien.*
+*Note du 3 décembre 2026. Preuve rédigée avec Claude. Elle a été relue par un relecteur indépendant (un agent chargé de la réfuter), qui n'a trouvé ni erreur bloquante ni contre-exemple, puis confrontée à la preuve vérifiée par Lean du dossier `formal/` (section 8), ce qui a conduit aux corrections listées en section 8.5. Elle n'a pas encore été relue par Aurélien. La section 7 (décidabilité) a été ajoutée ensuite, le même jour, et relue par un second relecteur indépendant (un agent), qui n'a trouvé ni énoncé faux ni contre-exemple ; ses remarques sont intégrées. Elle n'est pas formalisée en Lean.*
 
 ## 0. Résultat
 
@@ -13,6 +13,8 @@ $$H(R, T) \;\le\; \max_{S} \big(|S|^\circ + |v_S| + 7k_S\big),$$
 où le maximum porte sur les squelettes $S$ des documents de $R$, en nombre fini (section 4) : $|S|^\circ$ est le nombre de nœuds d'un document de squelette $S$ hors de ses tableaux de premier niveau, $k_S$ le nombre de ces tableaux, et $v_S$ le document de $T$ que la condition (C) associe à $S$.
 
 Le résultat n'utilise pas l'hypothèse que les unions sont discriminées. Le théorème est vérifié par Lean ; la borne explicite ne l'est pas (section 8.3).
+
+La finitude de $H$ est décidable dès que l'on sait calculer sur les types scalaires, et coNP-difficile (section 7).
 
 ## 1. Cadre
 
@@ -188,13 +190,65 @@ Tous les nœuds de $v$ sont hors des sous-arbres marqués de $v'$. Donc $d(u, v'
 
 *Borne uniforme.* $|u|^\circ$ est la taille du squelette, $v$ ne dépend que du squelette, et les squelettes sont en nombre fini. $\square$
 
-## 7. Conséquences et suite
+## 7. Décidabilité et conséquences
+
+Le théorème ramène la finitude de $H$ à la condition (C), mais (C) demande l'existence d'un document $v$ de $T$ parmi une infinité. Cette section montre qu'une recherche finie suffit.
+
+### 7.1 Hypothèse sur les scalaires
+
+Les types scalaires sont des ensembles quelconques de scalaires. Pour calculer, on suppose qu'ils sont **effectifs** : étant donnés des types scalaires $s_1, \dots, s_p$, on sait décider, pour chaque partie $I$ de $\{1, \dots, p\}$, si l'ensemble des scalaires qui sont dans les $s_i$ pour $i \in I$ et hors des $s_i$ pour $i \notin I$ est vide, et en exhiber un élément sinon. Ces ensembles non vides sont les **atomes**. L'hypothèse vaut pour les types scalaires usuels de JSON Schema : `type`, `enum`, `const`, intervalles numériques, et chaînes décrites par une expression régulière.
+
+### 7.2 Inclusion des types
+
+**Lemme 7.1.** Sous l'hypothèse de la section 7.1, on peut décider si $[\![\rho]\!] \subseteq [\![\theta]\!]$ pour deux types $\rho$ et $\theta$ de $\mathcal{J}_1$.
+
+*Preuve.* On prend les atomes des types scalaires qui figurent dans $\rho$ et $\theta$. Deux scalaires d'un même atome appartiennent aux mêmes types scalaires de $\rho$ et de $\theta$ : remplacer chaque scalaire d'un document par son atome ne change pas son appartenance aux sous-types de $\rho$ et de $\theta$. Comme chaque atome est non vide, $[\![\rho]\!] \subseteq [\![\theta]\!]$ si et seulement si l'inclusion vaut entre les ensembles d'arbres abstraits ainsi obtenus. Ces arbres ont des étiquettes dans un ensemble fini : les atomes, une étiquette pour les tableaux, et une étiquette par ensemble de clés de $\rho$ pour les objets, les enfants d'un objet étant rangés dans un ordre fixé des clés. Un document de $\rho$ n'a que des clés de $\rho$, ce qui suffit pour décider l'inclusion. Sur cet alphabet, chaque type de $\mathcal{J}_1$ définit un langage régulier d'arbres d'arité quelconque, reconnu par un automate de haies non déterministe dont les états sont les sous-types de $\rho$ et de $\theta$. La suite des éléments d'un tableau $\mathrm{arr}(\tau)[m, M]$ forme le langage régulier $\tau^m \tau^{\le M - m}$, ou $\tau^m \tau^*$ si $M = \infty$, sur l'alphabet des états ; un objet est une suite fixée d'états, une par clé présente, dans l'ordre des clés ; une union est une réunion. L'inclusion de deux tels langages est décidable (Comon et al., *Tree Automata Techniques and Applications*, chapitre 8, *Automata for Unranked Trees*). Comme les types ne sont pas récursifs, on pourrait aussi la décider par une récurrence directe sur les types. $\square$
+
+### 7.3 Élagage
+
+Notations, pour un type $\tau$ de $\mathcal{J}_1$ :
+
+- $\mathrm{prof}(\tau)$ est le nombre maximal de conteneurs emboîtés dans un document de $\tau$ : $0$ pour un scalaire, $1 + \mathrm{prof}(\tau')$ pour $\mathrm{arr}(\tau')[m, M]$, $1 + \max_i \mathrm{prof}(\tau_i)$ pour un objet, le maximum des deux pour une union ;
+- $\mu(\tau)$ est la taille minimale d'un document de $\tau$ : $1$ pour un scalaire, $1 + m\,\mu(\tau')$ pour $\mathrm{arr}(\tau')[m, M]$, $1$ plus la somme des $\mu$ des propriétés requises pour un objet, le minimum des deux pour une union ;
+- pour $T$, on note $\mu_T$ le maximum de $\mu$ sur les sous-types de $T$, $b_T$ le maximum des longueurs minimales $m$ de ses tableaux, et $c_T$ le nombre maximal de propriétés requises d'un de ses objets.
+
+**Lemme 7.2 (élagage).** Si un squelette à $k \ge 1$ tableaux de premier niveau satisfait (C) avec un document typé $v$ de $T$ et des emplacements $\varepsilon_1, \dots, \varepsilon_k$, il satisfait (C) avec un document typé $v'$ de $T$ de taille au plus
+$$B(T, k) = k \cdot \mathrm{prof}(T) \cdot \bigl(1 + (b_T + c_T)\, \mu_T\bigr),$$
+dont les clés sont celles de $T$ et dont chaque scalaire est un représentant fixé d'un type scalaire de $T$.
+
+*Preuve.* On insère une feuille virtuelle à chaque emplacement. L'**épine** de $v$ est l'ensemble des nœuds qui ont une feuille virtuelle pour descendant ; ce sont des conteneurs, dont la racine. On construit $v'$ de la racine vers les feuilles, chaque nœud de l'épine gardant son type.
+
+- Un objet de l'épine garde ses propriétés dont la valeur est dans l'épine. Chaque autre propriété requise reçoit pour valeur un document de taille minimale de son type, dont les scalaires sont des représentants fixés. Les autres propriétés optionnelles sont retirées.
+- Un tableau de l'épine, de type $\mathrm{arr}(\theta)[m, M]$, garde ses éléments qui sont dans l'épine, dans le même ordre, et perd les autres. Chaque emplacement de ce tableau est placé juste avant le premier élément gardé qui le suivait, ou après le dernier élément gardé s'il n'y en a pas. On ajoute enfin, après tous les éléments et emplacements, des documents de taille minimale de $\theta$ jusqu'à atteindre $m$ éléments.
+
+*$v'$ est un document typé de $T$.* Les objets ont leurs propriétés requises et seulement des clés permises. Un tableau garde $e$ éléments de l'épine, avec $e \le n \le M$ où $n$ est sa longueur dans $v$, et en a $\max(e, m)$ après remplissage : c'est au moins $m$ et au plus $M$. Les autres nœuds sont des documents de leur type ; un document ajouté peut suivre une autre branche d'union que la valeur qu'il remplace, ce qui est sans effet puisqu'il ne porte aucun emplacement.
+
+*(C) reste vraie.* Les tableaux qui portent les emplacements sont dans l'épine et gardent leur type : ils restent non bornés, avec le même type d'éléments, d'où la condition 1. Les nœuds de l'épine gardent leurs relations de parenté, et les éléments gardés d'un tableau gardent leur ordre ; deux emplacements distincts de $v$ ont donc dans $v'$ le même plus petit ancêtre commun, de même nature, et le même ordre, sauf s'ils deviennent égaux. Cela n'arrive que pour deux emplacements d'un même tableau $P$. Leur ppac dans $v$ est alors $P$, un tableau : par la condition 2, satisfaite dans $v$, les tableaux $X_i$ et $X_j$ correspondants n'ont pas un objet pour ppac. C'est donc la condition 3 qui les concerne, et elle permet l'égalité. Les conditions 2 et 3 restent vraies.
+
+*Taille.* Le chemin de la racine à une feuille virtuelle passe par au plus $\mathrm{prof}(T)$ conteneurs : l'épine a au plus $k \cdot \mathrm{prof}(T)$ nœuds. Chacun ajoute au plus $c_T$ documents minimaux s'il est un objet, au plus $b_T$ s'il est un tableau, chacun de taille au plus $\mu_T$. $\square$
+
+### 7.4 Théorème
+
+**Théorème 7.3 (décidabilité).** Sous l'hypothèse de la section 7.1, on peut décider, étant donnés deux schémas $R$ et $T$ de $\mathcal{J}_1$ (donc bien formés : types scalaires non vides, $m \le M$, clés distinctes), si $H(R, T)$ est fini. Dans ce cas, on peut calculer la borne de la section 0.
+
+*Preuve.* D'après le théorème de la section 4, $H(R, T)$ est fini si et seulement si tout squelette de $R$ satisfait (C). Les squelettes de $R$ sont en nombre fini et s'énumèrent en suivant la syntaxe de $R$ : un choix de branche à chaque union, un choix de présence pour chaque propriété optionnelle, une longueur entre $m$ et $M$ pour chaque tableau borné, un trou pour chaque tableau non borné rencontré hors des éléments d'un autre ; les scalaires sont effacés. Un squelette sans tableau de premier niveau satisfait (C), puisque $T$ a un document. Pour un squelette à $k \ge 1$ tableaux, le lemme 7.2 ramène (C) à une recherche parmi les documents typés de $T$ de taille au plus $B(T, k)$, aux clés de $T$ et aux scalaires représentants, que l'hypothèse de la section 7.1 permet de choisir : ces documents, munis de tous leurs typages, sont en nombre fini et s'énumèrent en suivant la syntaxe de $T$. Pour chacun, les emplacements possibles sont en nombre fini ; la condition 1 se décide par le lemme 7.1, et les conditions 2 et 3 se lisent sur le document. Les documents trouvés pour chaque squelette donnent la borne de la section 0. $\square$
+
+Telle qu'elle est décrite, la procédure est doublement exponentielle dans le pire cas. Le nombre de squelettes et la borne $B(T, k)$ peuvent être exponentiels en la taille des schémas, les longueurs étant écrites en base 10 et emboîtées ; le nombre de documents de taille au plus $B(T, k)$ est exponentiel en $B(T, k)$ ; le test d'inclusion du lemme 7.1 est lui-même exponentiel. Elle n'est pas formalisée en Lean.
+
+**Proposition 7.4 (borne inférieure).** Décider si $H(R, T)$ est fini est coNP-difficile, même pour des schémas dont les scalaires sont des constantes.
+
+*Preuve.* Soit $\theta$ un type sans tableau non borné. Pour $R = \mathrm{arr}(\rho)$ et $T = \mathrm{arr}(\theta)$, le seul squelette de $R$ est un trou de type $\rho$ à la racine. Dans un document de $T$, le seul tableau non borné est la racine, de type d'éléments $\theta$. La condition (C) se réduit donc à $[\![\rho]\!] \subseteq [\![\theta]\!]$, et $H(R, T)$ est fini si et seulement si $[\![\rho]\!] \subseteq [\![\theta]\!]$.
+
+On réduit la validité d'une formule en forme normale disjonctive $\varphi = t_1 \vee \dots \vee t_q$ sur les variables $x_1, \dots, x_n$, problème coNP-complet. On supprime d'abord les termes contradictoires, qui contiennent une variable et sa négation, ainsi que les littéraux répétés. S'il ne reste aucun terme, $\varphi$ n'est pas valide, et l'on produit $\rho$ ci-dessous avec $\theta = \mathrm{obj}\{y : 0\}$, où $y$ est une clé requise neuve : aucun document de $\rho$ n'a la clé $y$, donc l'inclusion est fausse. Soit $\rho = \mathrm{obj}\{x_1 : 0^{\,\mathrm{opt}}, \dots, x_n : 0^{\,\mathrm{opt}}\}$ : ses documents sont les objets dont l'ensemble des clés est une partie quelconque de $\{x_1, \dots, x_n\}$, c'est-à-dire une valuation. Pour chaque terme $t_j$, soit $\theta_j$ l'objet fermé dont les propriétés requises sont les variables positives de $t_j$, les propriétés optionnelles les variables qui n'apparaissent pas dans $t_j$, et qui n'a pas les variables négatives. Un document de $\rho$ est dans $\theta_j$ si et seulement si sa valuation satisfait $t_j$. Avec $\theta = \theta_1 \cup \dots \cup \theta_q$, on a $[\![\rho]\!] \subseteq [\![\theta]\!]$ si et seulement si $\varphi$ est valide. La construction est polynomiale. $\square$
+
+L'écart entre cette borne inférieure et la procédure de la section 7.4 reste à combler.
+
+### 7.5 Autres conséquences
 
 - **Borne.** $H(R, T) \le \max (|S|^\circ + |v_S| + 7k_S)$ sur les squelettes. Elle est grossière : pour $\mathrm{arr}(\mathrm{arr}(\mathrm{int}))[0,3] \to \mathrm{arr}(\mathrm{int})$ elle donne 23 alors que $H = 3$.
-- **Décidabilité (à rédiger).** Si un document $v$ satisfait (C) pour un squelette à $k$ tableaux, on peut l'élaguer : ne garder dans chaque tableau que les éléments qui contiennent un emplacement, complétés jusqu'au minimum requis, et remplacer le reste par des documents minimaux. La recherche de $v$ est alors finie, une fois l'inclusion des types de $\mathcal{J}_1$ décidée. Je n'ai rédigé ni la preuve de l'élagage ni celle du test d'inclusion.
-- **Complexité.** Inconnue. Elle contient l'inclusion des types de $\mathcal{J}_1$ (condition 1).
 - **Valeur exacte de $H$.** Le théorème ne la donne pas. Elle est traitée à part, par réduction à l'inclusion de $R$ dans une boule de rayon $K$ autour de $T$ ; ce travail n'est pas encore versé au dépôt.
-- **Vérification empirique.** Avant la preuve, l'énoncé a été testé par force brute, avec des scripts de travail non versés au dépôt : 34 paires de schémas choisies à la main et 450 paires tirées au hasard ; 407 accords, aucun désaccord, 10 cas indécis et 67 abandons. Conditions des tirages : schémas de profondeur au plus 2, tableaux d'au plus 6 éléments, distance plafonnée à 6, 40 secondes par paire ; 30 des 450 paires contiennent une union.
+- **Vérification empirique.** Avant la preuve, l'énoncé a été testé par force brute, avec des scripts de travail non versés au dépôt : 34 paires de schémas choisies à la main et 450 paires tirées au hasard ; 407 accords, aucun désaccord, 10 cas indécis et 67 abandons. Conditions des tirages : schémas de profondeur au plus 2, tableaux d'au plus 6 éléments, distance plafonnée à 6, 40 secondes par paire ; 30 des 450 paires contiennent une union. Le test de (C) y cherchait des documents réduits de $T$, mais par une construction voisine et non identique à celle du lemme 7.2, et n'éprouvait l'inclusion des types que sur des tableaux de longueur bornée.
+- **Test direct de l'élagage.** Le relecteur de la section 7 a construit l'élagage du lemme 7.2 sur environ 2,25 millions de cas : types de $\mathcal{J}_1$ tirés au hasard, de profondeur au plus 3, avec unions et propriétés optionnelles, longueurs minimales 0 à 2 ; documents typés d'au plus 10 ou 11 nœuds, tableaux non bornés d'au plus 3 éléments ; 2 ou 3 emplacements, tirés pour 15 % des combinaisons. Chaque document élagué est valide, de taille au plus $B(T, k)$ (au plus 83 % de la borne), ses emplacements restent dans des tableaux non bornés de même type, et chaque relation exigée par (C) entre deux emplacements est conservée : aucune exception. La réduction de la proposition 7.4 a été éprouvée sur 230 formules à trois variables, et le test d'inclusion sur 400 paires de types, sans désaccord. Ces scripts ne sont pas versés au dépôt.
 
 ## 8. Formalisation en Lean
 
@@ -235,6 +289,7 @@ Deux conséquences concrètes y sont prouvées : la distance de « tableau de sc
 
 ### 8.3 Ce que Lean ne garantit pas
 
+- **La décidabilité.** La section 7 n'est pas formalisée.
 - **La borne explicite.** La normalisation de Lean coûte au plus $4|s|^2$ opérations (`Sh.nbnd`), et non $|w|^\circ + 2n$. Lean prouve la finitude, pas la borne linéaire des sections 0 et 7, qui ne repose que sur la preuve papier.
 - **Les définitions.** Lean garantit le théorème tel qu'il est énoncé avec ses définitions. Qu'elles disent ce que l'on veut se vérifie par lecture : `formal/README.md` donne l'ordre de lecture.
 - **Les hypothèses.** Le théorème suppose $R$ et $T$ bien formés (types scalaires non vides, bornes cohérentes, clés d'objet distinctes). La nécessité n'utilise pas l'hypothèse sur $T$ ; la décomposition d'un document en squelette rempli utilise celle sur $R$.
