@@ -5,7 +5,7 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Lemme du conteneur commun.
+Lemme du conteneur commun (lemme 1 de `notes/preuve-finitude.md`).
 
 Les nœuds suivis sont les trous. Une opération ne crée ni ne supprime aucun trou (`Step.occ`),
 et elle conserve, pour toute paire de trous, la nature de leur plus petit ancêtre commun et l'ordre

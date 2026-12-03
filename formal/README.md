@@ -2,7 +2,9 @@
 
 Machine-checked companion to the result on the edit distance between two
 non-recursive JSON schemas: the distance from `R` to `T` is finite if and only
-if condition (C) holds.
+if condition (C) holds. The paper proof, in French, is
+[`notes/preuve-finitude.md`](../notes/preuve-finitude.md); its section 8 maps
+each step to the Lean lemmas and lists where the two formulations differ.
 
 ## Status
 
@@ -46,8 +48,9 @@ theorem finitude {R T : Ty} (hR : R.WF) (hT : T.WF) : FiniteDist R T ↔ CondC R
 What Lean guarantees is the theorem as stated with these definitions. Whether
 the definitions say what is intended has to be checked by reading them (see the
 reading guide). The formal condition `CondC` is a reformulation, with holes, of
-condition (C) of the informal proof; the equivalence of the two formulations is
-not formalised.
+condition (C) of the paper proof. Their equivalence is not proved directly; it
+follows from the two theorems, which characterise the same property, provided
+the paper proof is right.
 
 ### How sufficiency is assembled
 

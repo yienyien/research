@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 /-
 Schémas du fragment J₁, appartenance d'un document à un schéma, finitude de la distance.
-Présentation informelle : `notes/etat-de-l-art-distances-edition-arbres.md`, section 9.3.
+Définitions informelles : `notes/preuve-finitude.md`, section 1.4.
 -/
 import Finitude.Basic
 

@@ -6,7 +6,8 @@ SPDX-License-Identifier: Apache-2.0
 -/
 /-
 Suffisance : si chaque squelette de `R` a un receveur de `T` de même forme, la distance de `R` à
-`T` est finie. Plan de la preuve : `formal/README.md`, « How sufficiency is assembled ».
+`T` est finie. Preuve informelle : `notes/preuve-finitude.md`, section 6 ; plan de la preuve Lean : `formal/README.md`,
+« How sufficiency is assembled ».
 -/
 import Finitude.Cover
 import Finitude.Enum

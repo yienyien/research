@@ -602,7 +602,7 @@ theorem sibs_window {ι : Type} {C : JVal ι} (g : Nat → ι) (a₀ ℓ : Nat) 
   exact SiblingsAux.sibs_win g m a₀ (fun b h1 h2 => hlin b h1 (by omega))
     (fun b h1 h2 => hsib b h1 (by omega))
 
-theorem clean_window (bad : List Nat) (ℓ L : Nat) (hℓ : 1 ≤ ℓ) (hL : (bad.length + 1) * ℓ ≤ L) :
+theorem clean_window (bad : List Nat) (ℓ L : Nat) (_hℓ : 1 ≤ ℓ) (hL : (bad.length + 1) * ℓ ≤ L) :
     ∃ a₀, a₀ + ℓ ≤ L ∧ ∀ a, a₀ ≤ a → a < a₀ + ℓ → a ∉ bad := by
   obtain ⟨c, hc, hcl⟩ := SiblingsAux.pigeon (bad.length + 1) (bad.map (· / ℓ)) (by simp)
   refine ⟨c * ℓ, ?_, fun a h1 h2 ha => hcl ?_⟩

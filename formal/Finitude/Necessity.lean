@@ -6,7 +6,8 @@ SPDX-License-Identifier: Apache-2.0
 -/
 /-
 Nécessité : si la distance de `R` à `T` est finie, chaque squelette de `R` a un receveur de `T`
-de même forme. Plan de la preuve : `formal/README.md`, « How necessity is assembled ».
+de même forme. Preuve informelle : `notes/preuve-finitude.md`, section 5 ; plan de la preuve Lean : `formal/README.md`,
+« How necessity is assembled ».
 -/
 import Finitude.LiftPlug
 import Finitude.BindRel
@@ -228,7 +229,7 @@ end NecessityAux
 
 open NecessityAux in
 /-- **Nécessité.** -/
-theorem necessity {R T : Ty} (hR : R.WF) (hT : T.WF) : FiniteDist R T → CondC R T := by
+theorem necessity {R T : Ty} (hR : R.WF) (_hT : T.WF) : FiniteDist R T → CondC R T := by
   rintro ⟨K, hK⟩ S hS
   -- Constantes
   obtain ⟨b, hb⟩ := Ty.bounds T

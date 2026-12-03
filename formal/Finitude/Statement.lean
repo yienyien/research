@@ -15,7 +15,8 @@ la place d'une suite d'éléments de longueur quelconque :
 La condition demande, pour chaque squelette de `R`, un receveur de `T` qui a les mêmes trous,
 réunis par des conteneurs de même nature et dans le même ordre.
 
-Le théorème lui-même est énoncé dans `Finitude.Main`.
+Le théorème lui-même est énoncé dans `Finitude.Main`. Comparaison avec la condition (C) de la preuve
+informelle : `notes/preuve-finitude.md`, section 8.2.
 -/
 import Finitude.Schema
 import Finitude.Container
@@ -57,7 +58,9 @@ inductive PStep where
 abbrev Path := List PStep
 
 /-- Un trou de squelette : sa position, le type des éléments de la suite qu'il représente et la
-longueur minimale de cette suite. La position rend distincts les trous d'un même squelette. -/
+longueur minimale de cette suite. La position rend distincts les trous d'un même squelette.
+La longueur minimale ne sert que dans les preuves : `Recv` ne la regarde pas, et un receveur doit
+accepter toute suite, même plus courte. -/
 structure Hole where
   path : Path
   ty : Ty

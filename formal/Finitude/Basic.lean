@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 /-
 Modèle d'édition JSON : valeurs, opérations élémentaires, suites d'opérations.
-Présentation informelle : `notes/etat-de-l-art-distances-edition-arbres.md`, section 9.1.
+Définitions informelles : `notes/preuve-finitude.md`, section 1.
 -/
 
 namespace Finitude
