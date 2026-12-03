@@ -7,7 +7,7 @@ SPDX-License-Identifier: Apache-2.0
 /-
 Énoncé du théorème de finitude.
 
-L'énoncé reformule la condition (C) de `preuve_finitude_json.md` avec des trous. Un trou tient
+L'énoncé exprime la condition de finitude (`CondC`) avec des trous. Un trou tient
 la place d'une suite d'éléments de longueur quelconque :
 * dans un squelette de `R`, chaque tableau non borné de premier niveau est remplacé par un trou ;
 * dans un document receveur de `T`, un trou est posé à un emplacement, parmi les éléments

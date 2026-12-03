@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 /-
 Modèle d'édition JSON : valeurs, opérations élémentaires, suites d'opérations.
-Référence informelle : notes `modele_edition_json.md` et `preuve_finitude_json.md`.
+Présentation informelle : `notes/etat-de-l-art-distances-edition-arbres.md`, section 9.1.
 -/
 
 namespace Finitude

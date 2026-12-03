@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 /-
 Schémas du fragment J₁, appartenance d'un document à un schéma, finitude de la distance.
-Référence informelle : `probleme_minmax_json.md`, sections 1 et 2.
+Présentation informelle : `notes/etat-de-l-art-distances-edition-arbres.md`, section 9.3.
 -/
 import Finitude.Basic
 

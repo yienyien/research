@@ -6,7 +6,7 @@ SPDX-License-Identifier: Apache-2.0
 -/
 /-
 Nécessité : si la distance de `R` à `T` est finie, chaque squelette de `R` a un receveur de `T`
-de même forme. Preuve informelle : `preuve_finitude_json.md`, section 5. Non formalisée.
+de même forme. Plan de la preuve : `formal/README.md`, « How necessity is assembled ».
 -/
 import Finitude.LiftPlug
 import Finitude.BindRel
