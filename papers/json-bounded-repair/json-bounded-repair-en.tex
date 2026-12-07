@@ -1,0 +1,648 @@
+% Bounded Repairability of JSON Schemas (English version).
+% Translation of json-bounded-repair-fr.tex: the two files must say the same thing.
+% Layout: acmart, sigconf (two columns), following the presentation of JEDI
+% (SIGMOD 2022): running example in Figure 1, one counter per statement type.
+\documentclass[sigconf,screen,nonacm,natbib=false,acmthm=false]{acmart}
+\usepackage{csquotes}
+\usepackage{notation}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage{listings}
+\usepackage{subcaption}
+\RequirePackage[datamodel=acmdatamodel,style=acmnumeric]{biblatex}
+\addbibresource{references.bib}
+
+\theoremstyle{acmplain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{acmdefinition}
+\newtheorem{definition}{Definition}
+\newtheorem{example}{Example}
+\newtheorem{remark}{Remark}
+
+\lstdefinelanguage{lean}{
+  morekeywords={theorem,def,inductive,structure,abbrev,where,fun,Prop,Type},
+  sensitive=true,
+  morecomment=[l]{--},
+}
+\lstdefinestyle{json}{
+  language={},
+  basicstyle=\ttfamily\scriptsize,
+  xleftmargin=0pt,
+}
+\lstset{
+  language=lean,
+  basicstyle=\ttfamily\footnotesize,
+  columns=fullflexible,
+  keepspaces=true,
+  xleftmargin=1em,
+  escapeinside={(*}{*)},
+}
+
+% Placeholders shown in the draft.
+\newcommand{\tocomplete}[1]{\textcolor{red}{[#1]}}
+
+\begin{document}
+
+\title{Bounded Repairability of JSON Schemas}
+
+\author{Aurélien Moreau}
+\affiliation{\institution{Independent researcher}\country{France}}
+\email{aurelien.moreau@gmail.com}
+
+\begin{abstract}
+Repairing an invalid document means changing it as little as possible so that it satisfies a constraint. We study this question for JSON, in the worst case over a whole schema. Given a restriction schema $R$, which documents are guaranteed to satisfy, and a target schema $T$, $R$ is bounded repairable into $T$ if there is a bound $K$ such that every document of $R$ can be turned into a document of $T$ by at most $K$ edit operations. This problem has been solved for regular word languages and for regular languages of ordered trees under the classical edit distance. These results do not apply to JSON, whose objects are unordered and whose repairs must remain JSON documents.
+
+We propose an edit distance tailored to JSON, with five unit-cost operations that include wrapping, grouping and flattening, and show that it preserves the kind and the order of the lowest common ancestor of two preserved nodes. For non-recursive schemas with closed objects, optional properties, bounded and unbounded arrays, and unions, we characterise bounded repairability: every top-level unbounded array of a document of $R$ must be assignable to a slot of an unbounded array of a document of $T$, respecting the inclusion of item types as well as the kind and the order of common containers. The proof relies on a potential argument and on a transport lemma whose bound does not depend on the transported content; it is fully verified in Lean~4. We derive that bounded repairability is decidable, and show that it is coNP-hard. Finally, we show that this result does not follow from the case of ordered trees through the natural encodings.
+\end{abstract}
+
+\ccsdesc[500]{Theory of computation~Formal languages and automata theory}
+\ccsdesc[500]{Theory of computation~Incomplete, inconsistent, and uncertain databases}
+\ccsdesc[300]{Theory of computation~Data exchange}
+\ccsdesc[300]{Information systems~Semi-structured data}
+\ccsdesc[100]{Theory of computation~Logic and verification}
+
+\keywords{JSON, JSON Schema, document repair, bounded repairability, edit distance, tree languages, Lean}
+
+\maketitle
+
+% ---------------------------------------------------------------------------
+\section{Introduction}
+\label{sec:intro}
+
+JSON~\cite{rfc8259} is the exchange format of most programming interfaces, and JSON Schema~\cite{jsonschema2020} the usual language to describe the documents an interface accepts. Two communicating components do not always share the same schema: a service evolves and changes the shape of its responses; a tool expects arguments that the caller, sometimes a language model, produces in another shape. An adapter is then needed, which turns every document of a restriction schema $R$, the one the caller satisfies, into a document of the target schema $T$.
+
+\begin{figure}
+\centering
+\begin{subfigure}[b]{0.46\columnwidth}
+\begin{lstlisting}[style=json]
+{
+  "user": "ada",
+  "tags": ["x", "y"],
+  "items": [3, 1, 4]
+}
+\end{lstlisting}
+\caption{}
+\label{fig:example-a}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.46\columnwidth}
+\begin{lstlisting}[style=json]
+{
+  "data": {
+    "user": "ada",
+    "items": [3, 1, 4]
+  },
+  "tags": ["x", "y"]
+}
+\end{lstlisting}
+\caption{}
+\label{fig:example-b}
+\end{subfigure}
+\Description{Two JSON documents. On the left, an object with properties user, tags and items. On the right, an object whose property data groups user and items, next to tags.}
+\caption{The same response in two shapes: (a) the one the service produces, (b) the one the consumer expects.}
+\label{fig:example}
+\end{figure}
+
+\begin{example}
+\label{ex:intro}
+A service produces the documents of Figure~\ref{fig:example-a}; the program that consumes them expects those of Figure~\ref{fig:example-b}. A single operation suffices: group \texttt{user} and \texttt{items} under a new key \texttt{data}, whatever the length of the arrays. If the consumer instead expected a single array gathering the elements of \texttt{tags} and those of \texttt{items}, no bound would hold: the elements of one of the two arrays would have to be deleted and recreated (Corollary~\ref{cor:merge}).
+\end{example}
+
+How much must an adapter change a document in the worst case? If changes are counted with an edit distance $d$, the natural quantity is
+\[
+  H(R, T) \;=\; \sup_{u \in \sem{R}} \; \min_{v \in \sem{T}} d(u, v).
+\]
+When $H(R, T)$ is finite, $R$ is \emph{bounded repairable} into $T$: a constant number of edits suffices, whatever the size of the data, and the adaptation is local. When it is infinite, some documents must be reorganised or lose part of their content in proportion to their size. In this paper, we study the following problem: given two schemas $R$ and $T$, is $R$ bounded repairable into $T$?
+
+\paragraph{Bounded repairability}
+For regular word languages, Benedikt, Puppis and Riveros introduced and solved this question~\cite{conf/lics/BenediktPR11,conf/icalp/BenediktPR11,journals/jcss/BenediktPR13}. Puppis, Riveros and Staworko, then Bourhis and these three authors, solved it for regular languages of ordered trees and Tai's tree edit distance~\cite{journals/jacm/Tai79}: finiteness is characterised by a coverage relation between synopsis trees, and it is coNEXPTIME-complete for tree automata~\cite{conf/icdt/PuppisRS12,journals/tods/BourhisPRS16}. The streaming version was studied next~\cite{conf/icdt/BourhisPR13,journals/mst/BourhisPR15}.
+
+\paragraph{Why JSON needs another distance}
+JSON documents are trees, but the tree edit distance fits them poorly, for three reasons.
+\begin{itemize}
+  \item The properties of an object are unordered. On an ordered-tree encoding, grouping under a new key two properties separated by a third one costs a number of edits that grows with the size of the values involved, whereas it is a single reorganisation.
+  \item A sequence of tree edits may go through trees that are not JSON documents. On a natural encoding, merging into one array the arrays of scalars carried by two properties then costs a constant number of edits, whereas no sequence of JSON documents achieves it at bounded cost (Corollary~\ref{cor:merge}).
+  \item The usual reorganisations of a JSON document, wrapping a value into an object or an array, grouping properties under a key, flattening a sub-object, are elementary operations for a programmer; they should cost one unit.
+\end{itemize}
+Section~\ref{sec:comparison} shows that the worst-case costs diverge in both directions between the tree distance on a natural encoding and the distance we propose: the result of~\cite{journals/tods/BourhisPRS16} does not apply as such.
+
+\paragraph{Contributions}
+The main contributions of this paper are the following.
+\begin{itemize}
+  \item An edit distance $d$ on JSON values, with five unit-cost operations, each with its inverse, that only goes through JSON documents (Section~\ref{sec:prelim}). We show that, for two nodes that are kept, it preserves the kind (object or array) of their lowest common ancestor and the order of their branches (Lemma~\ref{lem:container}). Merging two arrays of scalars, converting an array of scalars into an object, or reversing it, are therefore not bounded edits.
+  \item A characterisation of the finiteness of $H(R, T)$ for a non-recursive fragment of JSON Schema with closed objects, optional properties, bounded and unbounded arrays, and unions (Theorem~\ref{thm:main}). The condition assigns every top-level unbounded array of a document of $R$ to a \emph{slot}, that is, a position between two elements of an unbounded array of a document of $T$. The more natural statement that assigns every array to a whole array is false as soon as there are unions (Remark~\ref{rem:slots}).
+  \item A proof in two parts: necessity relies on a potential argument that bounds the number of neighbouring elements separated by a sequence of edits (Section~\ref{sec:necessity}); sufficiency relies on a transport lemma whose bound does not depend on the size of the transported content, based on the uniqueness of an alternating normal form (Section~\ref{sec:sufficiency}).
+  \item The decidability of bounded repairability, as soon as one can compute with scalar types, by pruning the documents of the target; the problem is coNP-hard (Section~\ref{sec:decidability}).
+  \item A complete formalisation of the characterisation theorem and of its proof in Lean~4~\cite{conf/cade/MouraU21}, with no admitted proof (Section~\ref{sec:lean}).
+\end{itemize}
+
+\paragraph{Outline}
+Section~\ref{sec:prelim} defines values, the distance and schemas. Section~\ref{sec:container} proves the common-container lemma. Section~\ref{sec:statement} states the theorem. Sections~\ref{sec:necessity} and~\ref{sec:sufficiency} prove it, and Section~\ref{sec:decidability} derives decidability. Section~\ref{sec:lean} describes the formalisation. Section~\ref{sec:related} discusses related work, and Section~\ref{sec:conclusion} concludes.
+
+% ---------------------------------------------------------------------------
+\section{Preliminaries}
+\label{sec:prelim}
+
+\subsection{JSON values}
+
+\begin{definition}
+A JSON \emph{value} is a \emph{scalar} (\texttt{null}, a Boolean, a number or a string), an \emph{array} $[v_1, \dots, v_n]$, an ordered sequence of values, or an \emph{object} $\{k_1 : v_1, \dots, k_n : v_n\}$, an unordered set of \emph{properties} whose \emph{keys} $k_i$ are distinct strings ($n \ge 0$). A \emph{leaf} is a scalar, \texttt{[]} or \texttt{\{\}}. The \emph{size} $|v|$ is the number of values nested in $v$, $v$ included; keys do not count.
+\end{definition}
+
+\begin{example}
+The document of Figure~\ref{fig:example-a} is an object with three properties, with keys \texttt{user}, \texttt{tags} and \texttt{items}. The first has a string as value, the other two arrays of scalars. Its size is 9.
+\end{example}
+
+A value is seen as a tree whose \emph{nodes} are its subvalues. A \emph{container} is an object node or an array node; the children of an array are ordered, those of an object are not.
+
+\subsection{Operations and distance}
+
+\begin{definition}
+\label{def:operations}
+The \emph{operations} are the five transformations of Table~\ref{tab:operations} and their inverses. Each applies to a subvalue, at any depth, and must produce a JSON value: the keys of an object remain distinct. The \emph{distance} $d(u, v)$ is the minimal number of operations of a sequence leading from $u$ to $v$.
+\end{definition}
+
+\begin{table*}
+\caption{The operations. In E5, $P$ and $Q$ are sets of properties and $\bar u, \bar v, \bar w$ sequences of values.}
+\label{tab:operations}
+\begin{tabular}{@{}lll@{}}
+\toprule
+& Operation & Inverse \\
+\midrule
+E1 & change a scalar into another one & itself \\
+E2 & add a leaf: a property $k : f$ to an object without key $k$, & remove a leaf \\
+   & \quad or an element $f$ at some position of an array & \\
+E3 & rename a key $k$ into a key $k'$ absent from the object & itself \\
+E4 & wrap: $v \mapsto \{k : v\}$ or $v \mapsto [v]$ & unwrap \\
+E5 & group: $\{P \uplus Q\} \mapsto \{P \uplus \{k : \{Q\}\}\}$, $k$ absent from $P$; & flatten \\
+   & \quad $[\bar u, \bar v, \bar w] \mapsto [\bar u, [\bar v], \bar w]$ & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+Flattening a property $k : \{Q\}$ in an object $\{P \uplus \{k : \{Q\}\}\}$ is allowed only if the keys of $Q$ are absent from $P$. Replacing, moving or copying a subtree, and reordering an array, are not operations: the first would make every pair of schemas repairable in one operation, the others cost the size of what is moved.
+
+\begin{proposition}
+\label{prop:distance}
+$d$ is a metric on JSON values, and $\bigl|\,|u| - |v|\,\bigr| \le d(u, v) \le |u| + |v|$.
+\end{proposition}
+
+\begin{proof}
+Every operation has an inverse of the same cost, hence symmetry; sequences concatenate, hence the triangle inequality. An operation changes the size by at most 1, hence the lower bound. For the upper bound, reduce $u$ to a leaf by $|u| - 1$ leaf removals, change this leaf into the root of $v$ by at most two operations (for instance, a scalar becomes \texttt{[]} by wrapping it and then removing it), and build $v$ by $|v| - 1$ additions.
+\end{proof}
+
+\subsection{Schemas}
+
+\begin{definition}
+The fragment $\Jone$ is generated by
+\[
+  \tau \;::=\; s \;\mid\; \tobj\{k_1 : \tau_1^{\,r_1}, \dots, k_n : \tau_n^{\,r_n}\} \;\mid\; \tarr(\tau)[m, M] \;\mid\; \tau_1 \cup \tau_2,
+\]
+where $s$ is a non-empty set of scalars, the keys $k_i$ are distinct, $r_i$ is \enquote{required} or \enquote{optional}, and $0 \le m \le M \le \infty$. The set $\sem{\tau}$ of valid documents is defined as usual: an object of $\sem{\tobj\{\dots\}}$ has all the required keys and no key other than the $k_i$ (closed object), and an array of $\sem{\tarr(\tau)[m, M]}$ has between $m$ and $M$ elements, all in $\sem{\tau}$. The array is \emph{unbounded} if $M = \infty$.
+\end{definition}
+
+\begin{example}
+\label{ex:schemas}
+We write $\mathrm{str}$ and $\mathrm{int}$ for the types of strings and integers, and omit the bounds $[0, \infty]$ and the mention \enquote{required}. The documents of Figure~\ref{fig:example} are described by
+\[
+\begin{aligned}
+  R = \tobj\{&\mathtt{user} : \mathrm{str},\ \mathtt{tags} : \tarr(\mathrm{str}),\\
+             &\mathtt{items} : \tarr(\mathrm{int})\},\\
+  T = \tobj\{&\mathtt{data} : \tobj\{\mathtt{user} : \mathrm{str},\ \mathtt{items} : \tarr(\mathrm{int})\},\\
+             &\mathtt{tags} : \tarr(\mathrm{str})\}.
+\end{aligned}
+\]
+\end{example}
+
+Without recursive references, the fragment corresponds to the following keywords of JSON Schema~\cite{jsonschema2020,conf/www/PezoaRSUV16}:
+\begin{itemize}
+  \item scalars: \texttt{type}, \texttt{enum};
+  \item objects: \texttt{properties}, \texttt{required};
+  \item closed objects: \texttt{additional}\-\texttt{Properties} set to \texttt{false};
+  \item arrays: \texttt{items}, \texttt{minItems}, \texttt{maxItems};
+  \item unions: \texttt{anyOf}.
+\end{itemize}
+Every type of the fragment has at least one document.
+
+\begin{definition}
+For two schemas $R$ and $T$ of $\Jone$,
+\[
+  H(R, T) = \sup_{u \in \sem{R}} \min_{v \in \sem{T}} d(u, v).
+\]
+\end{definition}
+
+\begin{example}
+\label{ex:values}
+For the schemas of Example~\ref{ex:schemas}, $H(R, T) = 1$. Three other values:
+\begin{itemize}
+  \item $H(\tarr(\mathrm{int}),\ \tobj\{\mathtt{items} : \tarr(\mathrm{int}),\ \mathtt{count} : \mathrm{int}\}) = 2$: wrap the array, then add \texttt{count}. The value of \texttt{count} is invented; the distance does not tell an invented value from a correct one.
+  \item $H(\tarr(\tarr(\mathrm{int}))[0, 3],\ \tarr(\mathrm{int})) = 3$: flatten each inner array.
+  \item $H(\tobj\{\mathtt{a} : \tarr(\mathrm{int}),\ \mathtt{b} : \tarr(\mathrm{int})\},\ \tarr(\mathrm{int})) = \infty$ (Corollary~\ref{cor:merge}).
+\end{itemize}
+\end{example}
+
+% ---------------------------------------------------------------------------
+\section{The common-container lemma}
+\label{sec:container}
+
+For two nodes $x$ and $y$ neither of which is an ancestor of the other, we write $\lca(x, y)$ for their lowest common ancestor. It is a container, and $x$ and $y$ lie in two distinct \emph{branches} of it, that is, under two of its children. Each operation creates at most one node (add, wrap, group), deletes at most one (remove, unwrap, flatten), or leaves the structure unchanged (change a scalar, rename a key). A node of $u$ is \emph{preserved} by a sequence of operations from $u$ to $v$ if none of them deletes it; it is then a node of $v$.
+
+\begin{lemma}
+\label{lem:ancestors}
+Let $x$ and $y$ be two nodes preserved by a sequence from $u$ to $v$. Then $x$ is an ancestor of $y$ in $u$ if and only if it is in $v$.
+\end{lemma}
+
+\begin{proof}
+An operation adds or removes a leaf, inserts or deletes a container while attaching its children to its parent, or leaves the structure unchanged. In every case, the ancestor relation between the other nodes is unchanged.
+\end{proof}
+
+\begin{lemma}[common container]
+\label{lem:container}
+Let $x$ and $y$ be two nodes preserved by a sequence from $u$ to $v$, incomparable in $u$. Then they are incomparable in $v$, $\lca(x, y)$ has the same kind (object or array) in $u$ and in $v$, and, if it is an array, the branch of $x$ precedes that of $y$ in $u$ if and only if it does in $v$.
+\end{lemma}
+
+\begin{proof}
+Incomparability follows from Lemma~\ref{lem:ancestors}. For the rest, it suffices to consider one operation. E1 and E3 leave the structure unchanged. E2 only adds or removes a leaf, without changing the relative order of the other children. E4 inserts or deletes a container with a single child, which is the lowest common ancestor of no pair of incomparable nodes. E5 inserts an object under an object or an array under an array, or does the converse: if $\lca(x, y)$ changes, it goes from a container to a container of the same kind, and the order of branches is preserved because a grouped segment is contiguous and a flattened array is inserted in its place.
+\end{proof}
+
+\begin{corollary}
+\label{cor:merge}
+Let $\sigma_1$, $\sigma_2$ and $\sigma$ be scalar types. Then $H(\tobj\{\mathtt{a} : \tarr(\sigma_1),\ \mathtt{b} : \tarr(\sigma_2)\},\ \tarr(\sigma)) = \infty$.
+\end{corollary}
+
+\begin{proof}
+Let $u = \{\mathtt{a} : [x_1, \dots, x_n],\ \mathtt{b} : [y_1, \dots, y_n]\}$, where the $x_i$ are scalars of $\sigma_1$ and the $y_j$ of $\sigma_2$, and consider a sequence of fewer than $n$ operations from $u$ to a document $v$ of $\tarr(\sigma)$. Each operation deletes at most one node: some $x_i$ and some $y_j$ are preserved. In $u$, their lowest common ancestor is the root object. In $v$, they are two distinct scalars, hence two elements of the root array, whose lowest common ancestor is this array. Lemma~\ref{lem:container} forbids this. Hence $d(u, \sem{\tarr(\sigma)}) \ge n$ for every $n$.
+\end{proof}
+
+The assumption on $\sigma$ matters: if the elements of the target may be objects, $\{\mathtt{a} : A, \mathtt{b} : B\}$ can become $[\{\mathtt{c} : A, \mathtt{d} : B\}]$ in three operations. The same argument shows that converting an array of $n$ scalars into an object of $n$ scalars takes at least $n - 1$ operations: two preserved elements would have lowest common ancestors of different kinds. Reversing an array of $n$ distinct scalars also takes at least $n - 1$: two elements that are preserved and never changed would keep their values and their order.
+
+% ---------------------------------------------------------------------------
+\section{Statement}
+\label{sec:statement}
+
+\subsection{Typings, top-level arrays, slots}
+
+If $v \in \sem{t}$, a \emph{typing} of $v$ maps each node to the subtype of $t$ that validates it, a branch being chosen at each union. For a fixed typing, an array of $v$ is \emph{unbounded} if its type has the form $\tarr(\theta)[m, \infty]$; $\theta$ is its \emph{item type}.
+
+\begin{definition}
+The \emph{top-level arrays} of a typed document $u$ of $R$ are its unbounded arrays that do not lie inside an element of another unbounded array.
+\end{definition}
+
+Top-level arrays are pairwise incomparable, and their number is bounded by a constant that depends only on $R$, since $R$ is not recursive.
+
+\begin{definition}
+Let $v$ be a typed document of $T$. A \emph{slot} of $v$ is a pair $(P, i)$ where $P$ is an unbounded array of $v$ with $c$ elements and $0 \le i \le c$: the position just before the $(i+1)$-th element, or after the last one. Its \emph{type} is the item type of $P$. For several slots, consider the tree obtained by inserting a virtual leaf at each of them; the lowest common ancestor and the order of two distinct slots are those of their virtual leaves.
+\end{definition}
+
+Two distinct slots of the same array $P$ thus have $P$ as lowest common ancestor.
+
+\subsection{The condition and the theorem}
+
+\begin{definition}[condition (C)]
+\label{def:C}
+A typed document $u$ of $R$, with top-level arrays $X_1, \dots, X_k$ of item types $\rho_1, \dots, \rho_k$, \emph{satisfies (C)} if there are a typed document $v$ of $T$ and slots $\varepsilon_1, \dots, \varepsilon_k$ of $v$ such that:
+\begin{enumerate}
+  \item for every $i$, $\sem{\rho_i} \subseteq \sem{\theta_i}$, where $\theta_i$ is the type of $\varepsilon_i$;
+  \item for all $i \ne j$, if $\lca(X_i, X_j)$ is an object, then $\varepsilon_i \ne \varepsilon_j$ and $\lca(\varepsilon_i, \varepsilon_j)$ is an object;
+  \item for all $i \ne j$, if $\lca(X_i, X_j)$ is an array in which $X_i$ precedes $X_j$, then $\varepsilon_i = \varepsilon_j$, or $\lca(\varepsilon_i, \varepsilon_j)$ is an array in which $\varepsilon_i$ precedes $\varepsilon_j$.
+\end{enumerate}
+\end{definition}
+
+The condition depends on $u$ only through its \emph{skeleton}: $u$ without the content of its top-level arrays and without the values of its scalars, together with the union branches chosen by the typing and the types $\rho_i$.
+
+\begin{lemma}
+\label{lem:skeletons}
+The skeletons of the typed documents of $R$ are finitely many.
+\end{lemma}
+
+\begin{proof}
+Bounded arrays have bounded length, the content of the top-level unbounded arrays is erased, so are scalars, and there is no recursion.
+\end{proof}
+
+\begin{theorem}
+\label{thm:main}
+Let $R$ and $T$ be two schemas of $\Jone$. Then $H(R, T) < \infty$ if and only if every typed document of $R$ satisfies (C).
+\end{theorem}
+
+\begin{example}
+For the schemas of Example~\ref{ex:schemas}, a document of $R$ has two top-level arrays, \texttt{tags} and \texttt{items}, whose lowest common ancestor is the root object. The document $\{\mathtt{data} : \{\mathtt{user} : \texttt{""},\ \mathtt{items} : []\},\ \mathtt{tags} : []\}$ of $T$ offers a slot in each of its two arrays, of types $\mathrm{str}$ and $\mathrm{int}$, whose lowest common ancestor is also an object: condition (C) holds, and $H(R, T)$ is finite.
+\end{example}
+
+Section~\ref{sec:necessity} proves the direct implication, Section~\ref{sec:sufficiency} the converse. The theorem makes no assumption on unions: they need not be discriminated.
+
+\begin{remark}
+\label{rem:typing}
+The proof of necessity establishes (C) for every typing of every document, and that of sufficiency uses only one typing per document. Requiring (C) for a single typing of each document of $R$ is therefore equivalent.
+\end{remark}
+
+\begin{remark}
+\label{rem:slots}
+A more natural statement would assign each $X_i$ to a whole array of $v$. It is false as soon as there are unions. For $R = \tarr(\tarr(0) \cup \tarr(1))[2, 2]$ and $T = \tarr(0 \cup \tarr(1))$, it predicts $H = \infty$, whereas $H(R, T) = 2$: the document $[[0, 0, 0], [1, 1, 1]]$ is repaired into $[0, 0, 0, [1, 1, 1]]$ by wrapping the second array and then flattening the first. The root array of the target carries both the transported elements of the first array and the subarray that carries those of the second (Figure~\ref{fig:slots}).
+\end{remark}
+
+\begin{figure}
+\centering
+\begin{tikzpicture}[
+    level distance=10mm, sibling distance=12mm,
+    every node/.style={font=\small},
+    hole/.style={draw, minimum size=5mm, inner sep=1pt},
+  ]
+  \node at (0, 0.8) {skeleton of $u$};
+  \node {$[\;]$}
+    child {node[hole] {$X_1$}}
+    child {node[hole] {$X_2$}};
+  \begin{scope}[xshift=40mm]
+    \node at (0, 0.8) {document $v$, slots};
+    \node {$[\;]$}
+      child {node[hole] {$\varepsilon_1$}}
+      child {node {$[\;]$} child {node[hole] {$\varepsilon_2$}}};
+  \end{scope}
+\end{tikzpicture}
+\Description{Two trees. On the left, a root array whose two children are the holes $X_1$ and $X_2$. On the right, a root array whose first child is the slot $\varepsilon_1$ and whose second child is an array containing the slot $\varepsilon_2$.}
+\caption{Condition (C) on the example of Remark~\ref{rem:slots}, for the typing where $X_1$ is an array of $0$ and $X_2$ an array of $1$. The document $v = [[\;]]$ of $T$ has two slots: $\varepsilon_1$ in the root array, of type $0 \cup \tarr(1)$, and $\varepsilon_2$ in the inner array, of type $1$. Their lowest common ancestor is an array in which $\varepsilon_1$ precedes $\varepsilon_2$, as for $X_1$ and $X_2$.}
+\label{fig:slots}
+\end{figure}
+
+% ---------------------------------------------------------------------------
+\section{Necessity}
+\label{sec:necessity}
+
+In this section, $s = (o_1, \dots, o_K)$ is a sequence of operations from $u$ to $v$, and $X$ an array of $u$ with elements $e_1, \dots, e_L$.
+
+\subsection{Intact elements and separations}
+
+\begin{definition}
+The element $e_j$ is \emph{intact} if it is preserved by $s$ and no operation of $s$ modifies its subtree: no node is created, deleted or changed in it, no key is renamed in it.
+\end{definition}
+
+Wrapping $e_j$, placing it in a grouped segment or deleting one of its ancestors does not modify its subtree.
+
+\begin{lemma}
+\label{lem:intact}
+At most $K$ elements of $X$ are not intact, and the subtree of an intact element is the same in $u$ and in $v$.
+\end{lemma}
+
+\begin{proof}
+An operation creates, deletes or changes at most one node, or renames a key of an object. The subtree of an element is modified only if this node or this object lies in it, the element itself included. Since the subtrees of the elements of $X$ are disjoint, an operation makes at most one element non-intact.
+\end{proof}
+
+Let $I$ be the set of intact elements, ordered as in $X$, and call \emph{neighbours} two consecutive elements of $I$. An element of $I$ is preserved by every prefix of $s$: Lemma~\ref{lem:container} therefore applies to every prefix.
+
+\begin{lemma}
+\label{lem:separations}
+At most $2K$ pairs of neighbours have different parents in $v$.
+\end{lemma}
+
+\begin{proof}
+\emph{Intervals.} After any prefix of $s$ and for every node $y$, the elements of $I$ below $y$ form an interval of $I$. Otherwise there are $a < b < c$ in $I$ with $a$ and $c$ below $y$ and $b$ outside the subtree of $y$. Then $\lca(a, b) = \lca(c, b)$ is a strict ancestor of $y$, in which $a$ and $c$ occupy the same branch. It is an array by Lemma~\ref{lem:container}, since $\lca(a, b) = X$ in $u$; again by this lemma, this branch precedes that of $b$, since $a < b$, and follows it, since $b < c$: a contradiction.
+
+\emph{Potential.} Let $\Phi$ be the number of pairs of neighbours with different parents. Initially $\Phi = 0$. We show that an operation increases $\Phi$ by at most 2.
+\begin{itemize}
+  \item E1, E2 and E3 change the parent of no existing node.
+  \item Wrapping only changes the parent of the wrapped node, and unwrapping only that of the single child: at most two pairs are affected.
+  \item Grouping a segment of an array $P$ under a new array $N$. A pair whose two elements change parent had parent $P$ and has parent $N$. If only one element $e$ of a pair changes parent, it is a child of $P$ taken in the segment; if the other, $e'$, is not a child of $P$, their parents differed and still differ. Otherwise $e'$ is a child of $P$ outside the segment, hence not below $N$: since the elements of $I$ below $N$ form an interval, $e$ is one of its endpoints, and there are at most two such pairs.
+  \item Grouping or flattening in an object. An object has at most one child in $I$, since two elements of $I$ have an array as lowest common ancestor. The moved element had a parent different from those of its neighbours, and still has.
+  \item Flattening an array $N$ into an array $P$. A pair with only one element among the children of $N$ had different parents: $\Phi$ does not increase.\qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}
+\label{cor:run}
+There are a node $P$ of $v$ and at least $\ell = \lceil (L - 1 - 4K) / (4K + 1) \rceil + 1$ consecutive positions of $X$ whose elements are intact and children of $P$ in $v$. If $\ell \ge 2$, $P$ is an array and these elements appear in it in the same order as in $X$.
+\end{corollary}
+
+\begin{proof}
+Among the $L - 1$ pairs of consecutive positions, at most $2K$ contain a non-intact element (Lemma~\ref{lem:intact}), and at most $2K$ consist of neighbours with different parents (Lemma~\ref{lem:separations}). The others fall into at most $4K + 1$ runs of consecutive positions; the longest one works. Two intact elements that are children of $P$ have $P$ as lowest common ancestor, which is an array by Lemma~\ref{lem:container}; this lemma also gives the order.
+\end{proof}
+
+\subsection{Proof of necessity}
+
+\begin{proposition}
+\label{prop:necessity}
+If $H(R, T) < \infty$, every typed document of $R$ satisfies (C).
+\end{proposition}
+
+\begin{proof}
+Assume $H(R, T) \le K$. Let $u$ be a typed document of $R$, $X_1, \dots, X_k$ its top-level arrays, $\rho_i$ their item types and $m_i$ their minimal lengths.
+
+\emph{Witnesses.} Let $\alpha_1, \dots, \alpha_q$ be the occurrences of unbounded array types in $T$, with item types $\theta_{\alpha_1}, \dots, \theta_{\alpha_q}$. For every $i$ and every $\alpha$ such that $\sem{\rho_i} \not\subseteq \sem{\theta_\alpha}$, choose a witness $w_{i, \alpha} \in \sem{\rho_i} \setminus \sem{\theta_\alpha}$. Let $B_i$ be the list of these witnesses, or any document of $\rho_i$ if there is none, and $r_i$ its length.
+
+\emph{Adversarial document.} Let $u'$ be the document obtained by replacing the content of each $X_i$ with $N$ copies of $B_i$. Choose $N$ such that $N r_i \ge m_i$ for every $i$, and such that the quantity $\ell$ of Corollary~\ref{cor:run}, computed with $L = N r_i$, is at least $r_i$, at least 2, and strictly larger than every finite array-length bound occurring in $T$. Then $u' \in \sem{R}$, with the same skeleton as $u$.
+
+\emph{Extraction.} Let $v \in \sem{T}$ be at distance at most $K$ from $u'$, $s$ a sequence of length at most $K$ from $u'$ to $v$, and fix a typing of $v$. For each $i$, Corollary~\ref{cor:run} gives an array $P_i$ of $v$ and a run of at least $\ell$ consecutive positions of $X_i$ whose elements are intact and children of $P_i$. Since $P_i$ has more elements than any finite bound of $T$, it is unbounded; let $\alpha$ be the occurrence that types it. The run contains $r_i$ consecutive positions, hence one copy of each element of $B_i$, unchanged (Lemma~\ref{lem:intact}), and these copies are elements of $P_i$, hence in $\sem{\theta_\alpha}$. If we had $\sem{\rho_i} \not\subseteq \sem{\theta_\alpha}$, the witness $w_{i, \alpha}$ would be in $\sem{\theta_\alpha}$: hence $\sem{\rho_i} \subseteq \sem{\theta_\alpha}$. Let $f_i$ be the first element of the run and $\varepsilon_i$ the slot of $P_i$ just before $f_i$. Condition 1 holds.
+
+\emph{Conditions 2 and 3.} Let $i \ne j$. The elements $f_i$ and $f_j$ are preserved and incomparable in $u'$, where $\lca(f_i, f_j) = \lca(X_i, X_j)$; Lemma~\ref{lem:container} applies.
+\begin{itemize}
+  \item If $P_i = P_j$, this array is $\lca(f_i, f_j)$ in $v$. Hence $\lca(X_i, X_j)$ is an array, and $f_i$ precedes $f_j$ if $X_i$ precedes $X_j$. The slots are distinct, in the same array, and in the right order.
+  \item If $P_i$ and $P_j$ are incomparable, $\lca(\varepsilon_i, \varepsilon_j) = \lca(f_i, f_j)$, with the same branches; its kind and the order are those of $\lca(X_i, X_j)$.
+  \item If $P_i$ is a strict ancestor of $P_j$, let $c$ be the element of $P_i$ that contains $P_j$; it is not $f_i$, since $f_i$ and $f_j$ are incomparable. Then $\lca(f_i, f_j) = P_i$ is an array; hence $\lca(X_i, X_j)$ is an array, and $f_i$ comes before $c$ if and only if $X_i$ precedes $X_j$. The slot $\varepsilon_i$, just before $f_i$, lies on the same side of $c$ as $f_i$. The symmetric case is identical.
+\end{itemize}
+Conditions 2 and 3 only depend on the skeleton, which $u$ and $u'$ share: $u$ satisfies (C).
+\end{proof}
+
+% ---------------------------------------------------------------------------
+\section{Sufficiency}
+\label{sec:sufficiency}
+
+\subsection{The transport lemma}
+
+For pairwise incomparable nodes $x_1, \dots, x_n$ of a value $u$, we write $|u|^{\circ}$ for the number of nodes of $u$ outside the subtrees of the $x_i$.
+
+\begin{lemma}[transport]
+\label{lem:transport}
+Let $x_1, \dots, x_n$ be pairwise incomparable nodes of $u$ and $y_1, \dots, y_n$ pairwise incomparable nodes of $v$, with $n \ge 1$. Assume that
+\begin{enumerate}
+  \item for every $i$, the subtree of $x_i$ in $u$ and that of $y_i$ in $v$ are the same value;
+  \item for all $i \ne j$, $\lca(x_i, x_j)$ and $\lca(y_i, y_j)$ have the same kind, and, if they are arrays, the branch of $x_i$ precedes that of $x_j$ if and only if the branch of $y_i$ precedes that of $y_j$.
+\end{enumerate}
+Then $d(u, v) \le |u|^{\circ} + |v|^{\circ} + 6n$.
+\end{lemma}
+
+The bound does not depend on the size of the transported subtrees.
+
+\begin{proof}
+We bring $u$ and $v$ to the same normal form without touching the marked subtrees. Let $w$ be a value and $z_1, \dots, z_n$ incomparable marked nodes. An unmarked node outside the marked subtrees is a \emph{spine} node if it is an ancestor of a marked node, and a \emph{lateral} node otherwise.
+\begin{enumerate}
+  \item Remove the lateral nodes, from the leaves up (E2).
+  \item Unwrap (E4) every spine node that has a single child, the root included. Every spine node then has at least two children, which are spine nodes or marked nodes.
+  \item Rename (E3) every key of every object spine node into a fresh key, distinct from all others. Then, as long as a spine node has a parent spine node of the same kind, flatten it into its parent (E5); since keys are distinct, this is always allowed.
+\end{enumerate}
+The result $N(w)$ is a tree whose leaves are the marked subtrees and whose internal nodes have at least two children and alternate between object and array along every branch. Steps 1 and 2 and the flattenings each delete a distinct unmarked node, hence at most $|w|^{\circ}$ operations. After step 2, there are at most $n - 1$ spine nodes, with at most $2n - 2$ children in total; step 3 therefore performs at most $2n$ renamings. Thus $d(w, N(w)) \le |w|^{\circ} + 2n$.
+
+\emph{Uniqueness.} The marked nodes are preserved: by Lemma~\ref{lem:container}, the kind of the lowest common ancestor and the order of branches of every pair are the same in $w$ and in $N(w)$. Now a tree whose internal nodes have at least two children and alternate between object and array is determined, up to the order of object children and to keys, by the kind of the lowest common ancestor of every pair of leaves and by the order of branches in arrays. Indeed, let $G$ be the graph on leaves where two leaves are adjacent if their lowest common ancestor is an array. If the root is an array, $G$ is connected and the children of the root are the connected components of the complement of $G$; if it is an object, the children of the root are the connected components of $G$. We conclude by induction, the order of the children of an array being given by the order of branches. This is the uniqueness of the decomposition tree of a cograph~\cite{journals/dam/CorneilLB81}.
+
+By assumptions 1 and 2, $N(u)$ and $N(v)$ are therefore the same tree up to the keys of object spine nodes. Since the keys of $N(v)$ can be chosen fresh, at most $2n$ renamings lead from one to the other. As every operation has an inverse of the same cost, $d(u, v) \le (|u|^{\circ} + 2n) + 2n + (|v|^{\circ} + 2n)$.
+\end{proof}
+
+\subsection{Proof of sufficiency}
+
+\begin{proposition}
+\label{prop:sufficiency}
+If every typed document of $R$ satisfies (C), then $H(R, T) < \infty$.
+\end{proposition}
+
+\begin{proof}
+For every skeleton $S$, fix a typed document $v_S$ of $T$ and slots $\varepsilon_1, \dots, \varepsilon_k$ given by (C). Let $u$ be a document with skeleton $S$ and $A_i$ the value of the array $X_i$. If $k = 0$, the size of $u$ is that of the skeleton and $d(u, v_S) \le |u| + |v_S|$. Assume $k \ge 1$.
+
+Let $v'$ be the value obtained by inserting into $v_S$, at each slot, the arrays $A_i$ assigned to it, as as many elements, in the order in which the $X_i$ appear in $u$, and $v''$ the value obtained by flattening these $k$ arrays into their parent. Then $v'' \in \sem{T}$: we only added to unbounded arrays of $v_S$ elements of $\sem{\rho_i}$, which is included in their item type by condition 1.
+
+Apply Lemma~\ref{lem:transport} to $u$, with the nodes $X_i$, and to $v'$, with the inserted nodes $y_i$. The subtrees are equal by construction. Let $i \ne j$. If $\varepsilon_i = \varepsilon_j$, $\lca(X_i, X_j)$ is not an object (condition 2): it is an array, like the common parent of $y_i$ and $y_j$, and the order is the same by construction. Otherwise, $\lca(y_i, y_j) = \lca(\varepsilon_i, \varepsilon_j)$, and conditions 2 and 3 give the kind and the order. Since all the nodes of $v_S$ are outside the marked subtrees of $v'$,
+\[
+  d(u, v'') \;\le\; d(u, v') + k \;\le\; |u|^{\circ} + |v_S| + 7k.
+\]
+The quantity $|u|^{\circ}$ is the size of the skeleton, and $v_S$ depends only on the skeleton; skeletons are finitely many (Lemma~\ref{lem:skeletons}).
+\end{proof}
+
+\begin{corollary}
+\label{cor:bound}
+If $H(R, T) < \infty$, then $H(R, T) \le \max_S \bigl(|S|^{\circ} + |v_S| + 7 k_S\bigr)$, where the maximum ranges over the skeletons $S$ of the documents of $R$, $k_S$ is their number of top-level arrays and $v_S$ a document that (C) associates with $S$.
+\end{corollary}
+
+This bound is coarse: for $\tarr(\tarr(\mathrm{int}))[0, 3]$ and $\tarr(\mathrm{int})$, it is 23 whereas $H = 3$.
+
+% ---------------------------------------------------------------------------
+\section{Decidability}
+\label{sec:decidability}
+
+Theorem~\ref{thm:main} reduces the finiteness of $H$ to condition (C), which asks for a document of $T$ among infinitely many. We show that a finite search suffices.
+
+\paragraph{Effective scalars}
+Scalar types are arbitrary sets. To compute, we assume that they are \emph{effective}: given scalar types $s_1, \dots, s_p$, one can decide, for every subset $I \subseteq \{1, \dots, p\}$, whether the set $\bigcap_{i \in I} s_i \setminus \bigcup_{i \notin I} s_i$ is empty, and exhibit an element otherwise. The non-empty sets of this form are the \emph{atoms}. This holds for the usual scalar types of JSON Schema: \texttt{type}, \texttt{enum}, \texttt{const}, numeric intervals, strings described by a regular expression.
+
+\begin{lemma}
+\label{lem:inclusion}
+If scalar types are effective, one can decide whether $\sem{\rho} \subseteq \sem{\theta}$ for two types $\rho$ and $\theta$ of $\Jone$.
+\end{lemma}
+
+\begin{proof}
+Replace every scalar of a document with its atom, relative to the scalar types that occur in $\rho$ and $\theta$; this does not change membership in the subtypes of $\rho$ and $\theta$. Since atoms are non-empty, inclusion holds for documents if and only if it holds for the abstract trees. Their labels range over a finite set: the atoms, one label for arrays, and one label per set of keys of $\rho$ for objects, whose children are ordered by a fixed order on keys; a document of $\rho$ has only keys of $\rho$. Every type of $\Jone$ then defines a regular language of unranked trees, recognised by a hedge automaton whose states are the subtypes of $\rho$ and $\theta$: the elements of $\tarr(\tau)[m, M]$ form the regular language $\tau^m \tau^{\le M - m}$, or $\tau^m \tau^*$ if $M = \infty$. Inclusion of such languages is decidable~\cite[Chapter~8]{tata2007}.
+\end{proof}
+
+For a type $\tau$ of $\Jone$, let $\mathrm{depth}(\tau)$ be the maximal number of nested containers in a document of $\tau$ and $\mu(\tau)$ the minimal size of a document of $\tau$, both computable by induction on $\tau$. For the schema $T$, let $\mu_T$ be the maximum of $\mu$ over its subtypes, $b_T$ the largest minimal length $m$ of its arrays, and $c_T$ the largest number of required properties of one of its objects.
+
+\begin{lemma}[pruning]
+\label{lem:pruning}
+If a skeleton with $k \ge 1$ top-level arrays satisfies (C), it satisfies it with a typed document of $T$ of size at most $B(T, k) = k \cdot \mathrm{depth}(T) \cdot (1 + (b_T + c_T)\,\mu_T)$, whose keys are those of $T$ and whose scalars are fixed representatives of the scalar types of $T$.
+\end{lemma}
+
+\begin{proof}
+Let $v$ and $\varepsilon_1, \dots, \varepsilon_k$ be given by (C). Insert a virtual leaf at each slot; the \emph{spine} of $v$ is the set of nodes that have a virtual leaf as a descendant. Build $v'$ from the root down, every spine node keeping its type. A spine object keeps its properties whose value is in the spine; every other required property receives a minimal-size document of its type, and the other optional properties are removed. A spine array of type $\tarr(\theta)[m, M]$ keeps its elements that are in the spine, in the same order; each of its slots is placed just before the first kept element that followed it, or at the end; finally, after everything else, minimal-size documents of $\theta$ are appended until there are $m$ elements.
+
+The document $v'$ is a typed document of $T$: an array that kept $e \le M$ elements has $\max(e, m)$ of them, between $m$ and $M$. The arrays that carry the slots keep their type, hence condition 1. Spine nodes keep their parent links and kept elements their order: two distinct slots keep their lowest common ancestor and their order, unless they become equal. This happens only within one array $P$; their lowest common ancestor in $v$ was then the array $P$, so, by condition 2 in $v$, that of the corresponding $X_i$ is not an object, and condition 3 allows equality. Finally, a path from the root to a virtual leaf goes through at most $\mathrm{depth}(T)$ containers, so the spine has at most $k \cdot \mathrm{depth}(T)$ nodes, and each adds at most $b_T$ or $c_T$ documents of size at most $\mu_T$.
+\end{proof}
+
+\begin{theorem}
+\label{thm:decidability}
+If scalar types are effective, one can decide, given two schemas $R$ and $T$ of $\Jone$, whether $H(R, T)$ is finite, and in that case compute the bound of Corollary~\ref{cor:bound}.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:main}, it suffices to test (C) on every skeleton of $R$. Skeletons are enumerated by following the syntax of $R$: a branch at each union, the presence of each optional property, a length between $m$ and $M$ for each bounded array, a hole for each top-level unbounded array. A skeleton without holes satisfies (C), since $T$ has a document. For a skeleton with $k \ge 1$ holes, Lemma~\ref{lem:pruning} reduces (C) to the typed documents of $T$ of size at most $B(T, k)$, with the representative scalars provided by the effectiveness assumption, finitely many together with all their typings; for each of them, slots are finitely many, condition 1 is decided by Lemma~\ref{lem:inclusion}, and conditions 2 and 3 are read off the document.
+\end{proof}
+
+\begin{proposition}
+\label{prop:conp}
+Deciding whether $H(R, T)$ is finite is coNP-hard, even when all scalars are constants.
+\end{proposition}
+
+\begin{proof}
+If $\theta$ has no unbounded array, the only skeleton of $\tarr(\rho)$ is a hole of type $\rho$ at the root, and the only unbounded array of a document of $\tarr(\theta)$ is its root: $H(\tarr(\rho), \tarr(\theta))$ is finite if and only if $\sem{\rho} \subseteq \sem{\theta}$. We reduce the validity of a formula $t_1 \vee \dots \vee t_q$ in disjunctive normal form over $x_1, \dots, x_n$, from which contradictory terms have been removed; if none is left, the formula is not valid and we take for $\theta$ an object with a fresh required key. Let $\rho = \tobj\{x_1 : 0^{\,\mathrm{opt}}, \dots, x_n : 0^{\,\mathrm{opt}}\}$, whose documents encode valuations by their set of keys. For each term $t_j$, let $\theta_j$ be the closed object whose required properties are the positive variables of $t_j$ and whose optional properties are the variables that do not occur in $t_j$; the negative variables of $t_j$ are not keys of $\theta_j$. A document of $\rho$ is in $\theta_j$ if and only if its valuation satisfies $t_j$, so $\sem{\rho} \subseteq \sem{\theta_1 \cup \dots \cup \theta_q}$ if and only if the formula is valid.
+\end{proof}
+
+As described, the procedure of Theorem~\ref{thm:decidability} is doubly exponential in the worst case: the bound $B(T, k)$ may be exponential in the size of $T$, and the number of documents of size at most $B(T, k)$ exponential in $B(T, k)$. We do not know the exact complexity of the problem.
+
+% ---------------------------------------------------------------------------
+\section{Formalisation in Lean}
+\label{sec:lean}
+
+Theorem~\ref{thm:main} is verified in Lean~4~\cite{conf/cade/MouraU21}, without any external library. The formalisation has about 7\,300 lines. It contains no admitted proof, and the main theorem depends only on the standard axioms of Lean: \texttt{propext}, \texttt{Quot.\allowbreak sound} and \texttt{Classical.\allowbreak choice}.
+
+\paragraph{Model}
+A value with holes \texttt{JVal}~$\iota$ is a hole, a scalar, a list of values or an object, represented as a partial function from keys, which are natural numbers, to values; the keys of an object are therefore distinct by construction. The five operations are the constructors of a predicate \texttt{Op}, applied at any depth by \texttt{Step}, in either direction. Schemas \texttt{Ty} and membership \texttt{Mem} follow the definition of $\Jone$.
+
+\paragraph{Statement}
+The nodes tracked by the proof are represented by holes, which operations do not inspect. A \emph{skeleton} of $R$ replaces every top-level array with a hole. A \emph{receiver} of $T$ is a value with holes such that, whatever sequences of elements of the right type are poured into its holes, the result is a document of $T$; this requirement replaces both the inclusion of types and the unboundedness of the array that carries the slot. The condition asks, for every skeleton, for a receiver of the same shape: the same holes, joined by containers of the same kind and, for arrays, in the same order.
+
+\begin{lstlisting}
+def FiniteDist (R T : Ty) : Prop :=
+  (*$\exists$*) K, (*$\forall$*) u, Mem u R (*$\rightarrow$*)
+    (*$\exists$*) v, Mem v T (*$\wedge$*) Within K u v
+def CondC (R T : Ty) : Prop :=
+  (*$\forall$*) S, Skel R [] S (*$\rightarrow$*)
+    (*$\exists$*) V, SameShape S V (*$\wedge$*) Recv T V
+theorem finitude {R T : Ty}
+    (hR : R.WF) (hT : T.WF) :
+    FiniteDist R T (*$\leftrightarrow$*) CondC R T
+\end{lstlisting}
+
+\paragraph{Correspondence with the proof}
+Lemma~\ref{lem:container} is \texttt{Steps.lca}. Lemma~\ref{lem:intact} becomes \texttt{Steps.\allowbreak lift\_plug}: every element of a top-level array is a hole, and an operation that touches an element \enquote{plugs} that hole. Lemma~\ref{lem:separations} is \texttt{sib\_run}, Lemma~\ref{lem:transport} is \texttt{transport}, and Lemma~\ref{lem:skeletons} is \texttt{Skel.enum}. In the necessity proof, Lean puts a hole \emph{in place of} the first element of each run, not next to it; the run must then also exceed the minimal lengths occurring in $T$.
+
+\paragraph{What the formalisation does not cover}
+\begin{itemize}
+  \item The equivalence of \texttt{CondC} and condition (C) is not proved directly; it follows from Proposition~\ref{prop:necessity}, Proposition~\ref{prop:sufficiency} and the Lean theorem, which characterise the same property.
+  \item Decidability (Section~\ref{sec:decidability}) is not formalised.
+  \item The bound of Corollary~\ref{cor:bound} is not verified: the formalised normalisation costs a number of operations quadratic, not linear, in the size of the skeleton.
+  \item Lean guarantees the theorem as stated with its definitions; whether these say what is intended remains a matter of reading. The definitions to read fit in four files.
+\end{itemize}
+
+% ---------------------------------------------------------------------------
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Tree edit distances}
+Tai's distance~\cite{journals/jacm/Tai79} has three operations: relabel a node, delete it while attaching its children to its parent, insert one that adopts a consecutive sequence of children. It is computable in polynomial time on ordered trees~\cite{journals/siamcomp/ZhangS89}; the weighted case is fine-grained equivalent to all-pairs shortest paths~\cite{conf/stoc/NoglerPSWXY25}. On unordered trees the problem is NP-complete~\cite{journals/ipl/ZhangSS92}, hence restricted variants, starting with Zhang's constrained distance~\cite{journals/algorithmica/Zhang96}, which maps disjoint subtrees to disjoint subtrees. The many variants~\cite{journals/tcs/Bille05,phd/Kuboyama07} are defined by classes of mappings that constrain the structure of the mapping: parents, descendants, or the shape of lowest common ancestors. To our knowledge, none constrains the \emph{kind} of the lowest common ancestor, as Lemma~\ref{lem:container} does. For JSON, JEDI~\cite{conf/sigmod/HutterAKCL22} imposes Zhang's constraint, equality of the types of mapped nodes and the order of arrays; its authors show that the computation becomes NP-hard without Zhang's constraint. JEDI has neither wrapping nor grouping at constant cost, and does not deal with schemas.
+
+\paragraph{Repair with respect to a schema}
+Tai's distance from a tree to a regular tree language can be computed efficiently~\cite{journals/tods/BourhisPRS16}, and several works correct an XML document with respect to a DTD or a tree grammar~\cite{journals/ipsjdc/Suzuki06,journals/cj/AmaviBS14}. Between two languages, Ko, Han and Salomaa compute the distance between the two closest trees, for a top-down distance~\cite{conf/lata/KoHS14}: it is a minimum, not a worst case.
+
+\paragraph{Bounded repairability}
+The quantity $H$ is that of Benedikt, Puppis and Riveros for words~\cite{conf/lics/BenediktPR11,journals/jcss/BenediktPR13} and of Bourhis, Puppis, Riveros and Staworko for ordered trees~\cite{conf/icdt/PuppisRS12,journals/tods/BourhisPRS16}. For words, finiteness is coNP-complete when the target is given by a deterministic automaton, and the threshold question $H \le \theta$ is PSPACE-complete~\cite{journals/jcss/BenediktPR13}. For trees, finiteness is coNEXPTIME-complete in general and PSPACE-complete for non-recursive DTDs~\cite{journals/tods/BourhisPRS16}. Our theorem follows the same guiding idea: what repeats without bound in the source must be covered, as is, by what repeats without bound in the target. Our Lemmas~\ref{lem:intact}, \ref{lem:separations} and~\ref{lem:transport} have counterparts in~\cite{journals/tods/BourhisPRS16}. The non-recursive fragment spares us their non-horizontal components.
+
+\paragraph{JSON Schema}
+Work on JSON Schema addresses its semantics and expressiveness~\cite{conf/www/PezoaRSUV16,conf/pods/BourhisRSV17}, schema inclusion~\cite{conf/issta/HabibSHP21} and witness generation~\cite{journals/pvldb/AttoucheBCGSS22}. Inclusion appears in condition 1 of (C). To our knowledge, none defines a distance between a document and a schema, nor a minimal or bounded repair.
+
+\subsection{Comparison with ordered trees}
+\label{sec:comparison}
+
+Encode a JSON document as an ordered tree with object, array, key and scalar nodes, the properties of an object being ordered by their keys. Table~\ref{tab:comparison} shows that the worst-case cost differs in both directions between Tai's distance on this encoding, with no constraint on intermediate trees as in~\cite{journals/tods/BourhisPRS16}, and the distance $d$.
+
+\begin{table*}
+\caption{Worst-case cost under Tai's distance on the ordered encoding and under the distance $d$. $A$, $B$ and $C$ denote unbounded arrays of scalars.}
+\label{tab:comparison}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Pair of schemas & Tai, ordered encoding & $d$ \\
+\midrule
+$\{\mathtt{a} : A, \mathtt{b} : B\} \to$ array & bounded (5) & infinite \\
+$\{\mathtt{a} : A, \mathtt{b} : B, \mathtt{c} : C\} \to \{\mathtt{x} : \{\mathtt{a} : A, \mathtt{c} : C\}, \mathtt{b} : B\}$ & infinite & 1 \\
+renaming a key so that its rank changes & infinite & 1 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+In the first row, Tai's distance relabels the object into an array and deletes the two key nodes and the two array nodes: it goes through trees that are not JSON documents. In the other two, Tai's edits preserve the order of leaves, whereas the properties of an object are unordered. Example~\ref{ex:intro} falls under the second row: the keys in order are \texttt{items}, \texttt{tags}, \texttt{user}, and \texttt{tags} separates the two properties to be grouped. Closing languages under permutation of children does not suffice, since the adversary chooses the order. We cannot show that no encoding reduces our theorem to that of~\cite{journals/tods/BourhisPRS16}; the natural encodings do not.
+
+% ---------------------------------------------------------------------------
+\section{Conclusion and future work}
+\label{sec:conclusion}
+
+We defined an edit distance suited to JSON and characterised, for non-recursive schemas, the pairs whose worst-case distance is finite; the proof is verified in Lean, and the question is decidable. Several questions remain open.
+\begin{itemize}
+  \item \emph{Exact value.} Corollary~\ref{cor:bound} only gives a bound, and the exact value cannot simply be read off the assignments of (C). On the one hand, the worst case may be a small document: for $R = \tarr(0)$ and $T = \tarr(0)[2, \infty]$, $H = 2$, reached on the empty array, whereas arrays with at least two elements are already in $T$. On the other hand, a repair may gain by splitting an array of $R$ between two slots: a long array of $\tarr(0)$ becomes a document of $\tobj\{\mathtt{a} : \tarr(\tarr(0)[1, \infty])[2, 2]\}$ in three operations, by grouping a prefix, then the rest, then wrapping the whole.
+  \item \emph{Complexity.} The problem is decidable and coNP-hard; our procedure is doubly exponential in the worst case. Its exact complexity remains to be established.
+  \item \emph{Recursion.} Recursive schemas (\texttt{\$ref}) give rise to unbounded arrays at unbounded depth, as in~\cite{journals/tods/BourhisPRS16}.
+  \item \emph{Streaming.} An adapter that reads the document token by token can group properties only if they are adjacent in the stream; the order of keys, which has no effect on $d$, changes the streaming cost~\cite{conf/icdt/BourhisPR13,journals/mst/BourhisPR15}.
+  \item \emph{Open objects and weighted costs.} Open objects (dictionaries) and weighted operations, which would distinguish an invented value from a deleted one, remain to be treated.
+\end{itemize}
+
+\begin{acks}
+\tocomplete{Acknowledgements.} The proofs, the Lean formalisation and this text were developed with the help of an assistant based on a language model (Claude, Anthropic). \tocomplete{State the author's part and the human review.}
+\end{acks}
+
+\printbibliography
+
+\end{document}

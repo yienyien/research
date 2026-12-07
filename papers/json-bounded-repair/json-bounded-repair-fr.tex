@@ -1,7 +1,7 @@
 % Réparabilité bornée des schémas JSON (version française).
 % Format : acmart, sigconf (deux colonnes), sur le modèle de présentation de JEDI
 % (SIGMOD 2022) : exemple courant en figure 1, numérotation simple des énoncés.
-% La version anglaise sera json-bounded-repair-en.tex.
+% La version anglaise est json-bounded-repair-en.tex : les deux fichiers doivent dire la même chose.
 \documentclass[sigconf,screen,nonacm,natbib=false,acmthm=false,language=french]{acmart}
 \usepackage{csquotes}
 \usepackage{notation}
@@ -51,6 +51,7 @@
 
 \author{Aurélien Moreau}
 \affiliation{\institution{Chercheur indépendant}\country{France}}
+\email{aurelien.moreau@gmail.com}
 % acmart écrit ce pavé en anglais : il est donné ici en français.
 \authorsaddresses{Coordonnées de l'auteur : Aurélien Moreau, chercheur indépendant, France, \href{mailto:aurelien.moreau@gmail.com}{aurelien.moreau@gmail.com}.}
 
@@ -222,7 +223,8 @@ On note $\mathrm{str}$ et $\mathrm{int}$ les types des chaînes et des entiers, 
 Sans référence récursive, le fragment correspond aux mots-clés suivants de JSON Schema~\cite{jsonschema2020,conf/www/PezoaRSUV16} :
 \begin{itemize}
   \item scalaires : \texttt{type}, \texttt{enum} ;
-  \item objets : \texttt{properties}, \texttt{required}, et \texttt{additional}\-\texttt{Properties} fixé à \texttt{false} ;
+  \item objets : \texttt{properties}, \texttt{required} ;
+  \item objets fermés : \texttt{additional}\-\texttt{Properties} fixé à \texttt{false} ;
   \item tableaux : \texttt{items}, \texttt{minItems}, \texttt{maxItems} ;
   \item unions : \texttt{anyOf}.
 \end{itemize}
@@ -631,7 +633,7 @@ Dans la première ligne, la distance de Tai renomme l'objet en tableau et suppri
 \section{Conclusion et perspectives}
 \label{sec:conclusion}
 
-Nous avons défini une distance d'édition adaptée à JSON et caractérisé, pour les schémas non récursifs, les paires dont la distance au pire est finie ; la preuve est vérifiée par Lean. Plusieurs questions restent ouvertes.
+Nous avons défini une distance d'édition adaptée à JSON et caractérisé, pour les schémas non récursifs, les paires dont la distance au pire est finie ; la preuve est vérifiée par Lean, et la question est décidable. Plusieurs questions restent ouvertes.
 \begin{itemize}
   \item \emph{Valeur exacte.} Le corollaire~\ref{cor:borne} ne donne qu'une borne, et la valeur exacte ne se lit pas simplement sur les affectations de (C). D'une part, le pire cas peut être un petit document : pour $R = \tarr(0)$ et $T = \tarr(0)[2, \infty]$, on a $H = 2$, atteint sur le tableau vide, alors que les tableaux d'au moins deux éléments sont déjà dans $T$. D'autre part, une réparation peut gagner à couper un tableau de $R$ entre deux emplacements : un long tableau de $\tarr(0)$ devient un document de $\tobj\{\mathtt{a} : \tarr(\tarr(0)[1, \infty])[2, 2]\}$ en trois opérations, en regroupant un préfixe, puis le reste, puis en emballant le tout.
   \item \emph{Complexité.} Le problème est décidable et coNP-difficile ; notre procédure est doublement exponentielle dans le pire cas. Sa complexité exacte reste à établir.
