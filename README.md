@@ -4,15 +4,20 @@
 under [Apache 2.0](LICENSE-APACHE), tooling under [MIT](LICENSE-MIT) (details
 [below](#license)).
 
-LaTeX sources of my PhD thesis and of the papers that build on it.
+LaTeX sources of my PhD thesis and of the papers that build on it, with the
+Lean proofs of their results.
 
 - **Thesis** (in French): *Mise en œuvre automatique de processus métier dans le
   domaine des architectures orientées services* — Université Paris VI (Pierre et
   Marie Curie), defended on 9 April 2009. The toolchain and layout were
   modernised in 2026; the 2009 content is kept.
-- **Papers**: follow-up work, starting with the formal framework on tree and
-  hedge transducers (thesis chapter 5). Each paper is written in French, then
-  translated into English; both versions live side by side.
+- **Papers**: follow-up work on adapting data between schemas, the subject of
+  thesis chapter 5. The first one, *Bounded Repairability of JSON Schemas*
+  (`papers/json-bounded-repair/`), characterises when every document of a
+  JSON schema can be repaired into a document of another schema with a bounded
+  number of edits; its main theorem is machine-checked in Lean (`formal/`).
+  Each paper is written in French, then translated into English; both versions
+  live side by side.
 
 PDFs are attached to the [releases](https://github.com/yienyien/research/releases):
 the thesis as defended is in
@@ -29,6 +34,7 @@ papers/<name>/ one folder per paper: <name>-fr.tex, <name>-en.tex, figures/
 notes/         working notes in French (Markdown), e.g. the state of the art
                on tree edit distances
 formal/        Lean 4 proofs of results stated in the papers and notes
+docs/          style-guide.md: the writing rules used to proofread the thesis
 scripts/       build.sh (build documents), check-log.sh (fail on unresolved
                references, citations, files or duplicate labels)
 ```
@@ -51,8 +57,9 @@ scripts/build.sh thesis/thesis.tex    # one document -> thesis/build/thesis.pdf
 the shared `.latexmkrc`, then fails if references, citations or files are
 missing or if biber reports a warning. A document folder may hold a
 `latexmkrc` that overrides the shared settings: `papers/json-bounded-repair/`
-uses pdflatex and BibTeX, as arXiv does. To rebuild continuously while editing,
-after one `build.sh` run:
+uses pdflatex and BibTeX, as arXiv does. The Lean proofs build separately with
+`cd formal && lake build` (see `formal/README.md`). To rebuild continuously
+while editing, after one `build.sh` run:
 
 ```sh
 cd thesis && latexmk -r ../.latexmkrc -pvc thesis.tex
@@ -77,10 +84,10 @@ Pushing a tag builds and publishes the PDFs of one document:
 © 2009–2026 Aurélien Moreau.
 
 - [CC BY 4.0](LICENSE): the thesis, the papers, their figures, the notes
-  (`notes/`) and the bibliography (`common/references.bib`), **except** four
-  figures reproduced from other works, which remain the property of their
-  authors and are credited in their caption ("d'après …"): `coma`, `lsd`,
-  `xsltgen` and `controlflow_yawl`.
+  (`notes/`), the style guide (`docs/`) and the bibliography
+  (`common/references.bib`), **except** four figures reproduced from other
+  works, which remain the property of their authors and are credited in their
+  caption ("d'après …"): `coma`, `lsd`, `xsltgen` and `controlflow_yawl`.
 - `papers/json-bounded-repair/lmcs.cls` is the LaTeX class of the journal
   *Logical Methods in Computer Science*, by its authors (Jürgen Koslowski,
   Stefan Milius and the LMCS layout editors), copied unchanged from

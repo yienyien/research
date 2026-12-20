@@ -49,8 +49,6 @@
   escapeinside={(*}{*)},
 }
 
-% Notes de travail visibles dans le brouillon.
-\newcommand{\acompleter}[1]{\textcolor{red}{[#1]}}
 
 \begin{document}
 
@@ -637,9 +635,6 @@ Nous avons défini une distance d'édition adaptée à JSON et caractérisé, po
   \item \emph{Flux.} Un adaptateur qui lit le document jeton par jeton ne peut regrouper des propriétés que si elles se suivent dans le flux ; l'ordre des clés, sans effet sur $d$, change le coût en flux~\cite{conf/icdt/BourhisPR13,journals/mst/BourhisPR15}.
   \item \emph{Objets ouverts et coûts pondérés.} Les objets ouverts (dictionnaires) et une pondération des opérations, qui distinguerait une valeur inventée d'une valeur supprimée, restent à traiter.
 \end{itemize}
-
-\section*{Remerciements}
-\acompleter{Remerciements.} Les preuves, la formalisation Lean et ce texte ont été élaborés avec l'aide d'un assistant fondé sur un modèle de langage (Claude, Anthropic). \acompleter{Préciser la part de l'auteur et la relecture humaine.}
 
 \bibliographystyle{alphaurl}
 \bibliography{references}

@@ -36,8 +36,6 @@
   escapeinside={(*}{*)},
 }
 
-% Placeholders shown in the draft.
-\newcommand{\tocomplete}[1]{\textcolor{red}{[#1]}}
 
 \begin{document}
 
@@ -624,9 +622,6 @@ We defined an edit distance suited to JSON and characterised, for non-recursive 
   \item \emph{Streaming.} An adapter that reads the document token by token can group properties only if they are adjacent in the stream; the order of keys, which has no effect on $d$, changes the streaming cost~\cite{conf/icdt/BourhisPR13,journals/mst/BourhisPR15}.
   \item \emph{Open objects and weighted costs.} Open objects (dictionaries) and weighted operations, which would distinguish an invented value from a deleted one, remain to be treated.
 \end{itemize}
-
-\section*{Acknowledgement}
-\tocomplete{Acknowledgements.} The proofs, the Lean formalisation and this text were developed with the help of an assistant based on a language model (Claude, Anthropic). \tocomplete{State the author's part and the human review.}
 
 \bibliographystyle{alphaurl}
 \bibliography{references}
