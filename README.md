@@ -1,4 +1,19 @@
-# research
+# Trees, Forests and the Formal Lumberjack
+
+```text
+                                  .-~~~-.
+                                 /_______\    ____
+                                 | o   o |   |    \
+                                 |  \_/  |   |____/
+                                  \#####/      ||
+                               .--'#####'--.   ||            data
+                               / |+|+|+|+| \___||          /      \
+   user       tags     items     |+|+|+|+|     ||       user      items      tags
+    |         /  \     / | \     |_______|     ''        |        / | \      /  \
+  "ada"    "x"   "y"  3  1  4     |  |  |              "ada"     3  1  4  "x"   "y"
+                                 _|  |  |_
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+```
 
 © 2009–2026 Aurélien Moreau — content under [CC BY 4.0](LICENSE), Lean proofs
 under [Apache 2.0](LICENSE-APACHE), tooling under [MIT](LICENSE-MIT) (details
