@@ -16,8 +16,8 @@ Lean proofs of their results.
   (`papers/json-bounded-repair/`), characterises when every document of a
   JSON schema can be repaired into a document of another schema with a bounded
   number of edits; its main theorem is machine-checked in Lean (`formal/`).
-  Each paper is written in French, then translated into English; both versions
-  live side by side.
+  It is a preprint, not yet peer reviewed. Each paper is written in French,
+  then translated into English; both versions live side by side.
 
 PDFs are attached to the [releases](https://github.com/yienyien/research/releases):
 the thesis as defended is in

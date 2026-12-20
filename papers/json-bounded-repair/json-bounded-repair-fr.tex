@@ -1,8 +1,11 @@
 % Réparabilité bornée des schémas JSON (version française).
-% La version anglaise, soumise à LMCS, est json-bounded-repair-en.tex : les deux
-% fichiers doivent dire la même chose. Même classe (lmcs.cls) et même numérotation
-% que la version anglaise ; les énoncés gardent ici des noms français.
+% La version anglaise est json-bounded-repair-en.tex : les deux fichiers doivent
+% dire la même chose. Même classe et même numérotation que la version anglaise ;
+% les énoncés gardent ici des noms français.
 \documentclass{lmcs}
+% La classe imprime en bas de la première page un pied de page qui nomme une
+% revue ; cette prépublication n'est encore soumise nulle part, il est donc retiré.
+\makeatletter\let\endfront@text\relax\makeatother
 \usepackage[french]{babel}
 \usepackage{iftex}
 \ifPDFTeX\usepackage[T1]{fontenc}\fi
@@ -52,9 +55,10 @@
 
 \begin{document}
 
-\title{Réparabilité bornée des schémas JSON}
+\title[Réparabilité bornée des schémas JSON]{Réparabilité bornée des schémas JSON\rsuper*}
+\titlecomment{{\lsuper*}Prépublication, non encore évaluée par les pairs}
 
-\author{Aurélien Moreau}
+\author[A.~Moreau]{Aurélien Moreau}
 \address{Chercheur indépendant, France}
 \email{aurelien.moreau@gmail.com}
 
@@ -70,7 +74,7 @@ Réparer un document invalide, c'est le modifier aussi peu que possible pour qu'
 
 JSON~\cite{rfc8259} est le format d'échange de la plupart des interfaces de programmation. Le langage usuel pour décrire les documents qu'une interface accepte est JSON Schema~\cite{jsonschema2020}. Deux composants qui communiquent n'ont pas toujours le même schéma : un service évolue et change la forme de ses réponses ; un outil attend des arguments que l'appelant, parfois un modèle de langage, produit sous une autre forme. Il faut alors un adaptateur, qui transforme tout document d'un schéma de restriction $R$, celui que l'appelant respecte, en un document du schéma cible $T$.
 
-\begin{figure}
+\begin{figure}[t]
 \centering
 \begin{subfigure}[b]{0.46\columnwidth}
 \begin{lstlisting}[style=json]
@@ -635,6 +639,11 @@ Nous avons défini une distance d'édition adaptée à JSON et caractérisé, po
   \item \emph{Flux.} Un adaptateur qui lit le document jeton par jeton ne peut regrouper des propriétés que si elles se suivent dans le flux ; l'ordre des clés, sans effet sur $d$, change le coût en flux~\cite{conf/icdt/BourhisPR13,journals/mst/BourhisPR15}.
   \item \emph{Objets ouverts et coûts pondérés.} Les objets ouverts (dictionnaires) et une pondération des opérations, qui distinguerait une valeur inventée d'une valeur supprimée, restent à traiter.
 \end{itemize}
+
+% ---------------------------------------------------------------------------
+\section*{Usage de l'IA générative}
+
+Ce travail a été dirigé par l'auteur et rédigé par un système d'IA. L'auteur a choisi le problème, validé le modèle d'édition et décidé de chaque étape de l'étude. Les énoncés et leurs preuves, la formalisation en Lean, la recherche bibliographique et le texte de cet article ont été produits par Claude (Anthropic), modèles Claude Opus~5.5 et Claude Fable~5.2, utilisés avec Claude Code.
 
 \bibliographystyle{alphaurl}
 \bibliography{references}

@@ -1,9 +1,11 @@
-% Bounded Repairability of JSON Schemas (English version, submitted to LMCS).
+% Bounded Repairability of JSON Schemas (English version).
 % Translation of json-bounded-repair-fr.tex: the two files must say the same thing.
-% Class: lmcs.cls, the class of Logical Methods in Computer Science, copied from
-% https://lmcs.episciences.org/public/lmcs.cls (replace it by the latest version
-% before submitting). It must compile with pdflatex, which arXiv uses.
+% The origin of the class is given in the License section of README.md. The
+% paper must compile with pdflatex, which arXiv uses.
 \documentclass{lmcs}
+% The class prints a first-page footer that names a journal; this preprint is
+% not submitted anywhere yet, so the footer is removed.
+\makeatletter\let\endfront@text\relax\makeatother
 \usepackage{iftex}
 \ifPDFTeX\usepackage[T1]{fontenc}\fi
 \usepackage{csquotes}
@@ -39,9 +41,10 @@
 
 \begin{document}
 
-\title{Bounded Repairability of JSON Schemas}
+\title[Bounded Repairability of JSON Schemas]{Bounded Repairability of JSON Schemas\rsuper*}
+\titlecomment{{\lsuper*}Preprint, not yet peer reviewed}
 
-\author{Aurélien Moreau}
+\author[A.~Moreau]{Aurélien Moreau}
 \address{Independent researcher, France}
 \email{aurelien.moreau@gmail.com}
 
@@ -57,7 +60,7 @@ Repairing an invalid document means changing it as little as possible so that it
 
 JSON~\cite{rfc8259} is the exchange format of most programming interfaces. The usual language to describe the documents an interface accepts is JSON Schema~\cite{jsonschema2020}. Two communicating components do not always share the same schema: a service evolves and changes the shape of its responses; a tool expects arguments that the caller, sometimes a language model, produces in another shape. An adapter is then needed, which turns every document of a restriction schema $R$, the one the caller satisfies, into a document of the target schema $T$.
 
-\begin{figure}
+\begin{figure}[t]
 \centering
 \begin{subfigure}[b]{0.46\columnwidth}
 \begin{lstlisting}[style=json]
@@ -622,6 +625,11 @@ We defined an edit distance suited to JSON and characterised, for non-recursive 
   \item \emph{Streaming.} An adapter that reads the document token by token can group properties only if they are adjacent in the stream; the order of keys, which has no effect on $d$, changes the streaming cost~\cite{conf/icdt/BourhisPR13,journals/mst/BourhisPR15}.
   \item \emph{Open objects and weighted costs.} Open objects (dictionaries) and weighted operations, which would distinguish an invented value from a deleted one, remain to be treated.
 \end{itemize}
+
+% ---------------------------------------------------------------------------
+\section*{Use of generative AI}
+
+This work was directed by the author and written by an AI system. The author chose the problem, approved the edit model and decided each step of the study. The statements and their proofs, the Lean formalisation, the bibliographic search and the text of this paper were produced by Claude (Anthropic), models Claude Opus~5.5 and Claude Fable~5.2, used through Claude Code.
 
 \bibliographystyle{alphaurl}
 \bibliography{references}
