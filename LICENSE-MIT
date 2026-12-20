@@ -1,5 +1,5 @@
 This license applies to the reusable tooling only: .latexmkrc, scripts/,
-.github/, common/notation.sty and papers/template/. The rest of the
+.github/, CLAUDE.md, common/notation.sty and papers/template/. The rest of the
 repository is under other licenses: see the License section of README.md.
 
 MIT License

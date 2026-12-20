@@ -96,4 +96,4 @@ Pushing a tag builds and publishes the PDFs of one document:
   attribution notice is `formal/NOTICE`; the license requires derivative works
   to carry it.
 - [MIT](LICENSE-MIT): the reusable tooling — `.latexmkrc`, `scripts/`,
-  `.github/`, `common/notation.sty` and `papers/template/`.
+  `.github/`, `CLAUDE.md`, `common/notation.sty` and `papers/template/`.
