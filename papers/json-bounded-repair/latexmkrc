@@ -1,0 +1,4 @@
+# Overrides the shared .latexmkrc for this paper: LMCS papers go through arXiv,
+# which compiles with pdflatex, so the local build uses pdflatex too.
+$pdf_mode = 1;
+$pdflatex = 'pdflatex -interaction=nonstopmode -halt-on-error -file-line-error %O %S';

@@ -1,26 +1,34 @@
 % Réparabilité bornée des schémas JSON (version française).
-% Format : acmart, sigconf (deux colonnes), sur le modèle de présentation de JEDI
-% (SIGMOD 2022) : exemple courant en figure 1, numérotation simple des énoncés.
-% La version anglaise est json-bounded-repair-en.tex : les deux fichiers doivent dire la même chose.
-\documentclass[sigconf,screen,nonacm,natbib=false,acmthm=false,language=french]{acmart}
+% La version anglaise, soumise à LMCS, est json-bounded-repair-en.tex : les deux
+% fichiers doivent dire la même chose. Même classe (lmcs.cls) et même numérotation
+% que la version anglaise ; les énoncés gardent ici des noms français.
+\documentclass{lmcs}
+\usepackage[french]{babel}
+\usepackage{iftex}
+\ifPDFTeX\usepackage[T1]{fontenc}\fi
 \usepackage{csquotes}
 \usepackage{notation}
 \usepackage{booktabs}
-\usepackage{tikz}
 \usepackage{listings}
 \usepackage{subcaption}
-\RequirePackage[datamodel=acmdatamodel,style=acmnumeric]{biblatex}
-\addbibresource{references.bib}
 
-\theoremstyle{acmplain}
-\newtheorem{theorem}{Théorème}
-\newtheorem{lemma}{Lemme}
-\newtheorem{corollary}{Corollaire}
-\newtheorem{proposition}{Proposition}
-\theoremstyle{acmdefinition}
-\newtheorem{definition}{Définition}
-\newtheorem{example}{Exemple}
-\newtheorem{remark}{Remarque}
+\keywords{JSON, JSON Schema, réparation de documents, réparabilité bornée, distance d'édition, langages d'arbres, Lean}
+\ACMCCS{Theory of computation $\to$ Formal languages and automata theory;
+  Theory of computation $\to$ Incomplete, inconsistent, and uncertain databases;
+  Theory of computation $\to$ Logic and verification}
+
+% Énoncés en français, numérotés comme ceux de la classe (un seul compteur par section).
+\theoremstyle{plain}
+\newtheorem{theorem}[thm]{Théorème}
+\newtheorem{lemma}[thm]{Lemme}
+\newtheorem{corollary}[thm]{Corollaire}
+\newtheorem{proposition}[thm]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[thm]{Définition}
+\newtheorem{example}[thm]{Exemple}
+\newtheorem{remark}[thm]{Remarque}
+\renewcommand{\keywordsname}{Mots-clés}
+\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
 
 \lstdefinelanguage{lean}{
   morekeywords={theorem,def,inductive,structure,abbrev,where,fun,Prop,Type},
@@ -43,31 +51,18 @@
 
 % Notes de travail visibles dans le brouillon.
 \newcommand{\acompleter}[1]{\textcolor{red}{[#1]}}
-\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}
 
 \begin{document}
 
 \title{Réparabilité bornée des schémas JSON}
 
 \author{Aurélien Moreau}
-\affiliation{\institution{Chercheur indépendant}\country{France}}
+\address{Chercheur indépendant, France}
 \email{aurelien.moreau@gmail.com}
-% acmart écrit ce pavé en anglais : il est donné ici en français.
-\authorsaddresses{Coordonnées de l'auteur : Aurélien Moreau, chercheur indépendant, France, \href{mailto:aurelien.moreau@gmail.com}{aurelien.moreau@gmail.com}.}
 
 \begin{abstract}
-Réparer un document invalide, c'est le modifier aussi peu que possible pour qu'il satisfasse une contrainte. Nous étudions cette question pour JSON, au pire cas sur tout un schéma. Étant donnés un schéma de restriction $R$, que les documents sont garantis de respecter, et un schéma cible $T$, on dit que $R$ est réparable à coût borné vers $T$ s'il existe une borne $K$ telle que tout document de $R$ se transforme en un document de $T$ par au plus $K$ opérations d'édition. Ce problème est résolu pour les langages réguliers de mots et d'arbres ordonnés munis de la distance d'édition classique. Ces résultats ne s'appliquent pas à JSON, dont les objets ne sont pas ordonnés et dont les réparations doivent rester des documents JSON.
-
-Nous proposons une distance d'édition propre à JSON, à cinq opérations de coût unitaire dont l'emballage, le regroupement et l'aplatissement, et montrons qu'elle conserve la nature et l'ordre du plus petit ancêtre commun de deux nœuds conservés. Pour les schémas non récursifs avec objets fermés, propriétés optionnelles, tableaux bornés ou non et unions, nous caractérisons la réparabilité bornée : chaque tableau non borné de premier niveau d'un document de $R$ doit pouvoir être affecté à un emplacement d'un tableau non borné d'un document de $T$, en respectant l'inclusion des types d'éléments ainsi que la nature et l'ordre des conteneurs communs. La preuve repose sur un argument de potentiel et sur un lemme de transport dont la borne ne dépend pas du contenu transporté ; elle est entièrement vérifiée en Lean~4. Nous en déduisons que la réparabilité bornée est décidable, et montrons qu'elle est coNP-difficile. Nous montrons enfin que ce résultat ne se déduit pas du cas des arbres ordonnés par les codages naturels.
+Réparer un document invalide, c'est le modifier aussi peu que possible pour qu'il satisfasse une contrainte. Nous étudions cette question pour JSON, au pire cas sur tout un schéma : un schéma de restriction est réparable à coût borné vers un schéma cible si un nombre fixe d'éditions transforme n'importe lequel de ses documents en un document de la cible. Les résultats connus pour les langages de mots et d'arbres ordonnés ne s'appliquent pas à JSON, dont les objets ne sont pas ordonnés et dont les réparations doivent rester des documents JSON. Nous proposons une distance d'édition propre à JSON, à cinq opérations de coût unitaire dont l'emballage, le regroupement et l'aplatissement, et montrons qu'elle conserve la nature et l'ordre des ancêtres communs. Pour les schémas non récursifs avec objets fermés, propriétés optionnelles, tableaux bornés ou non et unions, nous caractérisons la réparabilité bornée, montrons qu'elle est décidable et coNP-difficile, et que cette caractérisation ne se déduit pas du cas des arbres ordonnés. La caractérisation et sa preuve sont vérifiées en Lean 4.
 \end{abstract}
-
-\ccsdesc[500]{Theory of computation~Formal languages and automata theory}
-\ccsdesc[500]{Theory of computation~Incomplete, inconsistent, and uncertain databases}
-\ccsdesc[300]{Theory of computation~Data exchange}
-\ccsdesc[300]{Information systems~Semi-structured data}
-\ccsdesc[100]{Theory of computation~Logic and verification}
-
-\keywords{JSON, JSON Schema, réparation de documents, réparabilité bornée, distance d'édition, langages d'arbres, Lean}
 
 \maketitle
 
@@ -75,7 +70,7 @@ Nous proposons une distance d'édition propre à JSON, à cinq opérations de co
 \section{Introduction}
 \label{sec:intro}
 
-JSON~\cite{rfc8259} est le format d'échange de la plupart des interfaces de programmation, et JSON Schema~\cite{jsonschema2020} le langage usuel pour décrire les documents qu'une interface accepte. Deux composants qui communiquent n'ont pas toujours le même schéma : un service évolue et change la forme de ses réponses ; un outil attend des arguments que l'appelant, parfois un modèle de langage, produit sous une autre forme. Il faut alors un adaptateur, qui transforme tout document d'un schéma de restriction $R$, celui que l'appelant respecte, en un document du schéma cible $T$.
+JSON~\cite{rfc8259} est le format d'échange de la plupart des interfaces de programmation. Le langage usuel pour décrire les documents qu'une interface accepte est JSON Schema~\cite{jsonschema2020}. Deux composants qui communiquent n'ont pas toujours le même schéma : un service évolue et change la forme de ses réponses ; un outil attend des arguments que l'appelant, parfois un modèle de langage, produit sous une autre forme. Il faut alors un adaptateur, qui transforme tout document d'un schéma de restriction $R$, celui que l'appelant respecte, en un document du schéma cible $T$.
 
 \begin{figure}
 \centering
@@ -104,7 +99,6 @@ JSON~\cite{rfc8259} est le format d'échange de la plupart des interfaces de pro
 \caption{}
 \label{fig:exemple-b}
 \end{subfigure}
-\Description{Deux documents JSON. À gauche, un objet aux propriétés user, tags et items. À droite, un objet dont la propriété data regroupe user et items, à côté de tags.}
 \caption{Une même réponse sous deux formes : (a) celle que produit le service, (b) celle qu'attend le consommateur.}
 \label{fig:exemple}
 \end{figure}
@@ -139,7 +133,7 @@ Les principales contributions de cet article sont les suivantes.
   \item Une caractérisation de la finitude de $H(R, T)$ pour un fragment non récursif de JSON Schema, avec objets fermés, propriétés optionnelles, tableaux bornés ou non et unions (théorème~\ref{thm:principal}). La condition affecte chaque tableau non borné de premier niveau d'un document de $R$ à un \emph{emplacement}, c'est-à-dire une position entre deux éléments d'un tableau non borné d'un document de $T$. L'énoncé plus naturel qui affecte chaque tableau à un tableau entier est faux dès qu'il y a des unions (remarque~\ref{rem:emplacements}).
   \item Une preuve en deux parties : la nécessité repose sur un argument de potentiel qui borne le nombre d'éléments voisins séparés par une suite d'éditions (section~\ref{sec:necessite}) ; la suffisance, sur un lemme de transport dont la borne ne dépend pas de la taille du contenu transporté, fondé sur l'unicité d'une forme normale alternée (section~\ref{sec:suffisance}).
   \item La décidabilité de la réparabilité bornée, dès que l'on sait calculer sur les types scalaires, par élagage des documents de la cible ; le problème est coNP-difficile (section~\ref{sec:decidabilite}).
-  \item Une formalisation complète du théorème de caractérisation et de sa preuve en Lean~4~\cite{conf/cade/MouraU21}, sans preuve admise (section~\ref{sec:lean}).
+  \item Une formalisation complète, en Lean~4~\cite{conf/cade/MouraU21} et sans preuve admise, du théorème de caractérisation et de sa preuve (section~\ref{sec:lean}).
 \end{itemize}
 
 \paragraph{Plan}
@@ -168,7 +162,7 @@ Une valeur est vue comme un arbre dont les \emph{nœuds} sont ses sous-valeurs. 
 Les \emph{opérations} sont les cinq transformations du tableau~\ref{tab:operations} et leurs inverses. Chacune s'applique à une sous-valeur, à n'importe quelle profondeur, et doit produire une valeur JSON : les clés d'un objet restent distinctes. La \emph{distance} $d(u, v)$ est le nombre minimal d'opérations d'une suite qui mène de $u$ à $v$.
 \end{definition}
 
-\begin{table*}
+\begin{table}
 \caption{Les opérations. Dans E5, $P$ et $Q$ sont des ensembles de propriétés et $\bar u, \bar v, \bar w$ des suites de valeurs.}
 \label{tab:operations}
 \begin{tabular}{@{}lll@{}}
@@ -184,7 +178,7 @@ E5 & regrouper : $\{P \uplus Q\} \mapsto \{P \uplus \{k : \{Q\}\}\}$, $k$ absent
    & \quad $[\bar u, \bar v, \bar w] \mapsto [\bar u, [\bar v], \bar w]$ & \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 Aplatir une propriété $k : \{Q\}$ dans un objet $\{P \uplus \{k : \{Q\}\}\}$ n'est permis que si les clés de $Q$ sont absentes de $P$. Remplacer, déplacer ou copier un sous-arbre, et réordonner un tableau, ne sont pas des opérations : la première rendrait toute paire de schémas réparable en une opération, les autres coûtent la taille de ce qui est déplacé.
 
@@ -273,7 +267,10 @@ L'incomparabilité vient du lemme~\ref{lem:ancetres}. Pour le reste, il suffit d
 
 \begin{corollary}
 \label{cor:fusion}
-Soit $\sigma_1$, $\sigma_2$ et $\sigma$ des types scalaires. Alors $H(\tobj\{\mathtt{a} : \tarr(\sigma_1),\ \mathtt{b} : \tarr(\sigma_2)\},\ \tarr(\sigma)) = \infty$.
+Soit $\sigma_1$, $\sigma_2$ et $\sigma$ des types scalaires. Alors
+\[
+  H(\tobj\{\mathtt{a} : \tarr(\sigma_1),\ \mathtt{b} : \tarr(\sigma_2)\},\ \tarr(\sigma)) = \infty.
+\]
 \end{corollary}
 
 \begin{proof}
@@ -364,7 +361,6 @@ Un énoncé plus naturel affecterait chaque $X_i$ à un tableau entier de $v$. I
       child {node {$[\;]$} child {node[trou] {$\varepsilon_2$}}};
   \end{scope}
 \end{tikzpicture}
-\Description{Deux arbres. À gauche, un tableau racine dont les deux enfants sont les trous $X_1$ et $X_2$. À droite, un tableau racine dont le premier enfant est l'emplacement $\varepsilon_1$ et le second un tableau qui contient l'emplacement $\varepsilon_2$.}
 \caption{La condition (C) sur l'exemple de la remarque~\ref{rem:emplacements}, pour le typage où $X_1$ est un tableau de $0$ et $X_2$ un tableau de $1$. Le document $v = [[\;]]$ de $T$ a deux emplacements : $\varepsilon_1$ dans le tableau racine, de type $0 \cup \tarr(1)$, et $\varepsilon_2$ dans le tableau intérieur, de type $1$. Leur plus petit ancêtre commun est un tableau où $\varepsilon_1$ précède $\varepsilon_2$, comme pour $X_1$ et $X_2$.}
 \label{fig:emplacements}
 \end{figure}
@@ -613,7 +609,7 @@ Les travaux sur JSON Schema portent sur sa sémantique et son expressivité~\cit
 
 Codons un document JSON par un arbre ordonné à nœuds objet, tableau, clé et scalaire, les propriétés d'un objet étant rangées dans l'ordre de leurs clés. Le tableau~\ref{tab:comparaison} montre que le coût au pire diffère dans les deux sens entre la distance de Tai sur ce codage, sans contrainte sur les arbres intermédiaires comme dans~\cite{journals/tods/BourhisPRS16}, et la distance $d$.
 
-\begin{table*}
+\begin{table}
 \caption{Coût au pire sous la distance de Tai sur le codage ordonné et sous la distance $d$. $A$, $B$ et $C$ désignent des tableaux non bornés de scalaires.}
 \label{tab:comparaison}
 \begin{tabular}{@{}lll@{}}
@@ -625,7 +621,7 @@ $\{\mathtt{a} : A, \mathtt{b} : B, \mathtt{c} : C\} \to \{\mathtt{x} : \{\mathtt
 renommer une clé en changeant son rang & infini & 1 \\
 \bottomrule
 \end{tabular}
-\end{table*}
+\end{table}
 
 Dans la première ligne, la distance de Tai renomme l'objet en tableau et supprime les deux nœuds clés et les deux nœuds tableaux : elle passe par des arbres qui ne sont pas des documents JSON. Dans les deux autres, les éditions de Tai préservent l'ordre des feuilles, alors que les propriétés d'un objet ne sont pas ordonnées. L'exemple~\ref{ex:intro} relève de la deuxième ligne : les clés rangées dans l'ordre sont \texttt{items}, \texttt{tags}, \texttt{user}, et \texttt{tags} sépare les deux propriétés à regrouper. Fermer les langages par permutation des enfants ne suffit pas, l'adversaire choisissant l'ordre. Nous ne savons pas montrer qu'aucun codage ne ramène notre théorème à celui de~\cite{journals/tods/BourhisPRS16} ; les codages naturels n'y parviennent pas.
 
@@ -642,10 +638,10 @@ Nous avons défini une distance d'édition adaptée à JSON et caractérisé, po
   \item \emph{Objets ouverts et coûts pondérés.} Les objets ouverts (dictionnaires) et une pondération des opérations, qui distinguerait une valeur inventée d'une valeur supprimée, restent à traiter.
 \end{itemize}
 
-\begin{acks}
+\section*{Remerciements}
 \acompleter{Remerciements.} Les preuves, la formalisation Lean et ce texte ont été élaborés avec l'aide d'un assistant fondé sur un modèle de langage (Claude, Anthropic). \acompleter{Préciser la part de l'auteur et la relecture humaine.}
-\end{acks}
 
-\printbibliography
+\bibliographystyle{alphaurl}
+\bibliography{references}
 
 \end{document}

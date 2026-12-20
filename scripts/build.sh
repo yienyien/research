@@ -47,7 +47,11 @@ build() {
   convert_figures "$dir" || return 1
   # LaTeX cannot create directories: mirror the source tree in build/ for \include.
   (cd "$dir" && find . -path ./build -prune -o -type d -print | sed 's#^\.#build#' | xargs mkdir -p) || return 1
-  latexmk -r "$root/.latexmkrc" -cd "$doc" || return 1
+  # A document folder may hold a latexmkrc that overrides the shared one
+  # (for instance pdflatex for a paper that arXiv must compile).
+  local rc=(-r "$root/.latexmkrc")
+  [[ -f "$dir/latexmkrc" ]] && rc+=(-r "$dir/latexmkrc")
+  latexmk "${rc[@]}" -cd "$doc" || return 1
   "$root/scripts/check-log.sh" "$dir/build/$name" || return 1
 }
 

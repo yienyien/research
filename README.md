@@ -49,7 +49,9 @@ scripts/build.sh thesis/thesis.tex    # one document -> thesis/build/thesis.pdf
 
 `build.sh` converts the SVG and DOT figures that changed, runs `latexmk` with
 the shared `.latexmkrc`, then fails if references, citations or files are
-missing or if biber reports a warning. To rebuild continuously while editing,
+missing or if biber reports a warning. A document folder may hold a
+`latexmkrc` that overrides the shared settings: `papers/json-bounded-repair/`
+uses pdflatex and BibTeX, as arXiv does. To rebuild continuously while editing,
 after one `build.sh` run:
 
 ```sh
@@ -79,6 +81,10 @@ Pushing a tag builds and publishes the PDFs of one document:
   figures reproduced from other works, which remain the property of their
   authors and are credited in their caption ("d'après …"): `coma`, `lsd`,
   `xsltgen` and `controlflow_yawl`.
+- `papers/json-bounded-repair/lmcs.cls` is the LaTeX class of the journal
+  *Logical Methods in Computer Science*, by its authors (Jürgen Koslowski,
+  Stefan Milius and the LMCS layout editors), copied unchanged from
+  <https://lmcs.episciences.org/public/lmcs.cls>.
 - [Apache 2.0](LICENSE-APACHE): the Lean formalisation in `formal/`. Its
   attribution notice is `formal/NOTICE`; the license requires derivative works
   to carry it.
