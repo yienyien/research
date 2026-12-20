@@ -5,9 +5,9 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Suffisance : si chaque squelette de `R` a un receveur de `T` de même forme, la distance de `R` à
-`T` est finie. Preuve informelle : `notes/preuve-finitude.md`, section 6 ; plan de la preuve Lean : `formal/README.md`,
-« How sufficiency is assembled ».
+Sufficiency: if every skeleton of `R` has a receiver of `T` of the same shape, the distance from `R`
+to `T` is finite. Informal proof: `notes/preuve-finitude.md` (in French), section 6; plan of the
+Lean proof: `formal/README.md`, "How sufficiency is assembled".
 -/
 import Finitude.Cover
 import Finitude.Enum
@@ -30,11 +30,11 @@ theorem list_bound {α : Type} (g : α → Nat) (L : List α) : ∃ B, ∀ a, a 
 theorem Sh.nbnd_eq_of_size {ι : Type} {s e : Sh ι} (h : s.size = e.size) : s.nbnd = e.nbnd := by
   simp [Sh.nbnd, h]
 
-/-- **Suffisance.** -/
+/-- **Sufficiency.** -/
 theorem sufficiency {R T : Ty} (hR : R.WF) (hT : T.WF) : CondC R T → FiniteDist R T := by
   intro hC
   obtain ⟨L, hL⟩ := Skel.enum hR []
-  -- À chaque forme effacée correspond une borne valable pour tous les squelettes de cette forme.
+  -- Each erased shape has a bound valid for all the skeletons of that shape.
   have key : ∀ e : Sh Hole, ∃ c : Nat, ∀ (S : JVal Hole) (s : Sh Hole) (τ : Hole → List Doc),
       Skel R [] S → Rep s S → s.holes.Nodup → s.eraseSc = e → (∀ i x, x ∈ τ i → Mem x i.ty) →
       ∃ v, Mem v T ∧ Within c (bind (asArr τ) S) v := by

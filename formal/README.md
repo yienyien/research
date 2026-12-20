@@ -100,7 +100,7 @@ To check that the formal statement says what is intended, read, in order:
 `Basic.lean` (values, `Op`, `Step`, `Steps`, `Within`), `Schema.lean`
 (`Ty`, `Mem`, `FiniteDist`), `Lca.lean` (`Occ`, `Lca`), and `Statement.lean`
 (`fill`, `Skel`, `Recv`, `SameShape`, `CondC`, `finitude`). The comments in the
-Lean sources are in French.
+Lean sources are in English; the paper proof they cite is in French.
 
 ## License
 

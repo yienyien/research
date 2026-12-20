@@ -5,9 +5,9 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Lemme de transport : deux valeurs finies à trous qui ont les mêmes trous, réunis par des conteneurs
-de même nature et dans le même ordre, sont reliées par une suite d'opérations dont la longueur ne
-dépend pas de ce que l'on mettra dans les trous.
+Transport lemma: two finite values with holes that have the same holes, joined by containers of the
+same kind and in the same order, are connected by a sequence of operations whose length does not
+depend on what will be put into the holes.
 -/
 import Finitude.Container
 import Finitude.Realize
@@ -18,14 +18,14 @@ namespace Finitude
 
 variable {ι : Type}
 
-/-- **Lemme de transport.** Pour une valeur finie `V` fixée, il existe une constante `C` telle que
-toute valeur finie `S`, sans trou répété et de même forme que `V`, est à distance au plus
-`2 * s.size + s.nbnd + C` de `V`. La borne ne dépend de `S` que par sa taille. -/
+/-- **Transport lemma.** For a fixed finite value `V`, there is a constant `C` such that every
+finite value `S`, without repeated holes and of the same shape as `V`, is at distance at most
+`2 * s.size + s.nbnd + C` from `V`. The bound depends on `S` only through its size. -/
 theorem transport {s' : Sh ι} {V : JVal ι} (hV : Rep s' V) :
     ∃ C, ∀ {s : Sh ι} {S : JVal ι}, Rep s S → s.holes.Nodup → SameShape S V →
       Within (2 * s.size + s.nbnd + C) S V := by
   by_cases hh' : s'.holes = []
-  · -- aucun trou : on efface tout, puis on reconstruit
+  · -- no hole: erase everything, then rebuild
     refine ⟨2 * s'.size, ?_⟩
     intro s S hS _ hsh
     have hh : s.holes = [] := by
@@ -38,7 +38,7 @@ theorem transport {s' : Sh ι} {V : JVal ι} (hV : Rep s' V) :
     have e1 := hS.erase hh
     have e2 := (hV.erase hh').symm
     exact (e1.trans e2).mono (by omega)
-  · -- au moins un trou : formes normales, unicité, renommage
+  · -- at least one hole: normal forms, uniqueness, renaming
     obtain ⟨n', V₁, hn', hholes', hrep', hw'⟩ := hV.norm hh'
     refine ⟨s'.nbnd + 2 * n'.props, ?_⟩
     intro s S hS hlin hsh
@@ -53,7 +53,7 @@ theorem transport {s' : Sh ι} {V : JVal ι} (hV : Rep s' V) :
     obtain ⟨n, S₁, hn, hholes, hrep, hw⟩ := hS.norm hh
     obtain ⟨a, _, sa⟩ := hw
     obtain ⟨b, _, sb⟩ := hw'
-    -- les formes normales ont les mêmes trous et les mêmes relations
+    -- the normal forms have the same holes and the same relations
     have ho : ∀ i, i ∈ n.holes ↔ i ∈ n'.holes := by
       intro i
       rw [← hrep.occ i, ← hrep'.occ i, ← sa.occ i, ← sb.occ i]

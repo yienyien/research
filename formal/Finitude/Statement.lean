@@ -5,69 +5,68 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Énoncé du théorème de finitude.
+Statement of the finiteness theorem.
 
-L'énoncé exprime la condition de finitude (`CondC`) avec des trous. Un trou tient
-la place d'une suite d'éléments de longueur quelconque :
-* dans un squelette de `R`, chaque tableau non borné de premier niveau est remplacé par un trou ;
-* dans un document receveur de `T`, un trou est posé à un emplacement, parmi les éléments
-  d'un tableau.
-La condition demande, pour chaque squelette de `R`, un receveur de `T` qui a les mêmes trous,
-réunis par des conteneurs de même nature et dans le même ordre.
+The statement expresses the finiteness condition (`CondC`) with holes. A hole stands for a
+sequence of elements of any length:
+* in a skeleton of `R`, every top-level unbounded array is replaced by a hole;
+* in a receiver document of `T`, a hole sits at a slot, among the elements of an array.
+The condition asks, for every skeleton of `R`, for a receiver of `T` with the same holes, joined
+by containers of the same kind and in the same order.
 
-Le théorème lui-même est énoncé dans `Finitude.Main`. Comparaison avec la condition (C) de la preuve
-informelle : `notes/preuve-finitude.md`, section 8.2.
+The theorem itself is stated in `Finitude.Main`. Comparison with condition (C) of the informal
+proof: `notes/preuve-finitude.md` (in French), section 8.2.
 -/
 import Finitude.Schema
 import Finitude.Container
 
 namespace Finitude
 
-/-! ### Remplissage des trous -/
+/-! ### Filling the holes -/
 
 variable {ι κ : Type}
 
 mutual
-/-- `fill σ v` : la valeur `v` où chaque trou `i` reçoit la suite d'éléments `σ i`.
-Un trou placé parmi les éléments d'un tableau y déverse sa suite ; ailleurs, il vaut le tableau
-de sa suite. -/
+/-- `fill σ v`: the value `v` where each hole `i` receives the sequence of elements `σ i`.
+A hole placed among the elements of an array pours its sequence there; elsewhere, it stands for the
+array of its sequence. -/
 def fill (σ : ι → List (JVal κ)) : JVal ι → JVal κ
   | .var i => .arr (σ i)
   | .sc c => .sc c
   | .arr xs => .arr (fillL σ xs)
   | .obj f => .obj (fun k => fillO σ (f k))
-/-- Remplissage des éléments d'un tableau. -/
+/-- Filling the elements of an array. -/
 def fillL (σ : ι → List (JVal κ)) : List (JVal ι) → List (JVal κ)
   | [] => []
   | .var i :: xs => σ i ++ fillL σ xs
   | x :: xs => fill σ x :: fillL σ xs
-/-- Remplissage de la valeur d'une propriété. -/
+/-- Filling the value of a property. -/
 def fillO (σ : ι → List (JVal κ)) : Option (JVal ι) → Option (JVal κ)
   | none => none
   | some v => some (fill σ v)
 end
 
-/-! ### Squelettes d'un schéma -/
+/-! ### Skeletons of a schema -/
 
-/-- Étape d'un chemin : une clé d'objet ou une position dans un tableau. -/
+/-- Step of a path: an object key or a position in an array. -/
 inductive PStep where
   | key (k : Key)
   | idx (n : Nat)
 
-/-- Chemin depuis la racine. -/
+/-- Path from the root. -/
 abbrev Path := List PStep
 
-/-- Un trou de squelette : sa position, le type des éléments de la suite qu'il représente et la
-longueur minimale de cette suite. La position rend distincts les trous d'un même squelette.
-La longueur minimale ne sert que dans les preuves : `Recv` ne la regarde pas, et un receveur doit
-accepter toute suite, même plus courte. -/
+/-- A skeleton hole: its position, the type of the elements of the sequence it stands for, and
+the minimal length of that sequence. The position makes the holes of one skeleton distinct.
+The minimal length is used only in the proofs: `Recv` ignores it, and a receiver must accept any
+sequence, even a shorter one. -/
 structure Hole where
   path : Path
   ty : Ty
   min : Nat
 
-/-- `Skel t p S` : `S` est un squelette du schéma `t`, placé au chemin `p`. C'est un document de `t`
-dont chaque tableau non borné de premier niveau est remplacé par un trou. -/
+/-- `Skel t p S`: `S` is a skeleton of schema `t`, placed at path `p`. It is a document of `t`
+in which every top-level unbounded array is replaced by a hole. -/
 inductive Skel : Ty → Path → JVal Hole → Prop
   | sc {s : Scalar → Prop} {c : Scalar} {p : Path} : s c → Skel (.sc s) p (.sc c)
   | hole {t : Ty} {m : Nat} {p : Path} : Skel (.arr t m none) p (.var ⟨p, t, m⟩)
@@ -85,12 +84,12 @@ inductive Skel : Ty → Path → JVal Hole → Prop
 
 /-! ### Condition (C) -/
 
-/-- `Recv T V` : `V` est un receveur de `T`. Quelles que soient les suites versées dans ses trous,
-pourvu que leurs éléments aient le type annoncé par le trou, le résultat est un document de `T`. -/
+/-- `Recv T V`: `V` is a receiver of `T`. Whatever sequences are poured into its holes, provided
+their elements have the type announced by the hole, the result is a document of `T`. -/
 def Recv (T : Ty) (V : JVal Hole) : Prop :=
   ∀ σ : Hole → List Doc, (∀ i x, x ∈ σ i → Mem x i.ty) → Mem (fill σ V) T
 
-/-- **Condition (C).** Chaque squelette de `R` a un receveur de `T` de même forme. -/
+/-- **Condition (C).** Every skeleton of `R` has a receiver of `T` of the same shape. -/
 def CondC (R T : Ty) : Prop :=
   ∀ S, Skel R [] S → ∃ V, SameShape S V ∧ Recv T V
 

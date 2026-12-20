@@ -5,9 +5,9 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Du document final au receveur : si chaque tableau de premier niveau a gardé une longue plage
-d'éléments dans un même tableau du document final, on obtient un receveur en remettant un trou à la
-place du premier élément de chaque plage.
+From the final document to the receiver: if every top-level array kept a long run of elements in
+one same array of the final document, a receiver is obtained by putting a hole back in place of the
+first element of each run.
 -/
 import Finitude.NecDefs
 import Finitude.Container
@@ -16,19 +16,19 @@ import Finitude.Receiver
 namespace Finitude
 namespace RecvWindowsAux
 
-/-- Le trou `h` est le premier élément de la plage d'un tableau choisi. -/
+/-- Hole `h` is the first element of the run of a chosen array. -/
 def Sp (sel : Hole → Prop) (a : Hole → Nat) (h : EH) : Prop := sel h.1 ∧ h.2 = a h.1
 
-/-- La plage de `ℓ` éléments consécutifs du tableau `i`. -/
+/-- The run of `ℓ` consecutive elements of array `i`. -/
 def win (a : Hole → Nat) (ℓ : Nat) (i : Hole) : List EH :=
   (List.range ℓ).map (fun d => ((i, a i + d) : EH))
 
-/-- Invariant d'une sous-valeur : aucun trou n'y est lié à lui-même, et si le trou choisi `(i, a i)`
-y apparaît, la plage de `i` est dans un même tableau de cette sous-valeur. -/
+/-- Invariant of a subvalue: no hole in it is related to itself, and if the chosen hole `(i, a i)`
+occurs in it, the run of `i` lies in one same array of this subvalue. -/
 def J (sel : Hole → Prop) (a : Hole → Nat) (ℓ : Nat) (C : JVal EH) : Prop :=
   (∀ h r, ¬ Lca h h r C) ∧ ∀ i, sel i → Occ ((i, a i) : EH) C → Sibs (win a ℓ i) C
 
-/-! ### Listes -/
+/-! ### Lists -/
 
 theorem pair_sub {α : Type} {p q : α} (hne : p ≠ q) :
     ∀ {xs : List α}, p ∈ xs → q ∈ xs → List.Sublist [p, q] xs ∨ List.Sublist [q, p] xs
@@ -61,7 +61,7 @@ theorem zero_mem_win {a : Hole → Nat} {ℓ : Nat} (hℓ : 0 < ℓ) (i : Hole) 
   simp only [win, List.mem_map, List.mem_range]
   exact ⟨0, hℓ, by simp⟩
 
-/-! ### L'invariant `J` -/
+/-! ### The invariant `J` -/
 
 section J
 variable {sel : Hole → Prop} {a : Hole → Nat} {ℓ : Nat}
@@ -127,7 +127,7 @@ theorem J.obj_val {f : Key → Option (JVal EH)} (hj : J sel a ℓ (.obj f)) (h�
 
 end J
 
-/-! ### Documents sans trou -/
+/-! ### Documents without holes -/
 
 theorem lift_ne_var (d : Doc) (i : Hole) : (lift d : JVal Hole) ≠ .var i := by
   cases d with
@@ -168,7 +168,7 @@ theorem fill_lift (σ : Hole → List Doc) (d : Doc) : fill σ (lift d : JVal Ho
   fill_bindE σ d
 
 
-/-! ### Le remplissage de la valeur finale -/
+/-! ### Filling the final value -/
 
 section Fill
 variable {sel : Hole → Prop} {a : Hole → Nat} {ρ : EH → Doc} (σ : Hole → List Doc)
@@ -266,7 +266,7 @@ theorem nodup_rngv (i : Hole) (k n : Nat) :
     exact hde (by omega)) List.nodup_range
 
 
-/-! ### Le cas des tableaux -/
+/-! ### The case of arrays -/
 
 theorem subTy_trans {x y z : Ty} (h1 : SubTy x y) (h2 : SubTy y z) : SubTy x z := by
   revert h1

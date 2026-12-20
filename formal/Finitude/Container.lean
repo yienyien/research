@@ -5,11 +5,11 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Lemme du conteneur commun : preuve.
+Common-container lemma: proof.
 
-`Step.occ`  : une opération ne crée ni ne supprime aucun trou.
-`Step.lca`  : une opération conserve la relation `Lca` entre deux trous.
-`Steps.lca` : il en va de même d'une suite d'opérations.
+`Step.occ`  : an operation neither creates nor deletes any hole.
+`Step.lca`  : an operation preserves the relation `Lca` between two holes.
+`Steps.lca` : so does a sequence of operations.
 -/
 import Finitude.Lca
 
@@ -17,7 +17,7 @@ namespace Finitude
 
 variable {ι : Type}
 
-/-! ### Remplacement d'un enfant -/
+/-! ### Replacing a child -/
 
 theorem Occ.arr_replace {i : ι} {l₁ l₂ : List (JVal ι)} {x y : JVal ι} (hi : Occ i x → Occ i y) :
     Occ i (.arr (l₁ ++ x :: l₂)) → Occ i (.arr (l₁ ++ y :: l₂)) := by
@@ -85,7 +85,7 @@ theorem Lca.obj_replace {i j : ι} {r : Rel} {f : Key → Option (JVal ι)} {k :
       exact .inObj atk (hl h')
     · exact .inObj (same k₁ z e₁ h₁) h'
 
-/-! ### Une opération à la racine conserve les trous -/
+/-! ### An operation at the root preserves holes -/
 
 theorem Op.occ {u v : JVal ι} (h : Op u v) (i : ι) : Occ i u ↔ Occ i v := by
   cases h with
@@ -200,7 +200,7 @@ theorem Op.occ {u v : JVal ι} (h : Op u v) (i : ι) : Occ i u ↔ Occ i v := by
           · simp [group, e, hq₁] at h₁
           · simp [group, e, hq₁] at h₁; exact .obj h₁ ho
 
-/-! ### Une opération à la racine conserve la relation entre deux trous -/
+/-! ### An operation at the root preserves the relation between two holes -/
 
 theorem Op.lca_mp {u v : JVal ι} (h : Op u v) (i j : ι) (r : Rel) : Lca i j r u → Lca i j r v := by
   cases h with
@@ -421,9 +421,9 @@ theorem Op.lca_mpr {u v : JVal ι} (h : Op u v) (i j : ι) (r : Rel) : Lca i j r
           exact .inObj fa hl'
       · exact .inObj (outer k₁ z e₁ h₁).2 hl
 
-/-! ### Le lemme, pour une opération puis pour une suite -/
+/-! ### The lemma, for one operation and then for a sequence -/
 
-/-- Une opération ne crée ni ne supprime aucun trou. -/
+/-- An operation neither creates nor deletes any hole. -/
 theorem Step.occ {u v : JVal ι} (h : Step u v) (i : ι) : Occ i u ↔ Occ i v := by
   induction h with
   | op h => exact h.occ i
@@ -444,18 +444,18 @@ theorem Step.lca_mp {u v : JVal ι} (h : Step u v) (i j : ι) (r : Rel) :
   | inArr s ih => exact Lca.arr_replace (s.occ i).mp (s.occ j).mp ih
   | inObj hk s ih => exact Lca.obj_replace hk (s.occ i).mp (s.occ j).mp ih
 
-/-- **Lemme du conteneur commun, pour une opération.** La nature du plus petit ancêtre commun de
-deux trous, et l'ordre de leurs branches quand c'est un tableau, sont les mêmes avant et après. -/
+/-- **Common-container lemma, for one operation.** The kind of the lowest common ancestor of
+two holes, and the order of their branches when it is an array, are the same before and after. -/
 theorem Step.lca {u v : JVal ι} (h : Step u v) (i j : ι) (r : Rel) : Lca i j r u ↔ Lca i j r v :=
   ⟨h.lca_mp i j r, h.symm.lca_mp i j r⟩
 
-/-- Une suite d'opérations ne crée ni ne supprime aucun trou. -/
+/-- A sequence of operations neither creates nor deletes any hole. -/
 theorem Steps.occ {n : Nat} {u v : JVal ι} (h : Steps n u v) (i : ι) : Occ i u ↔ Occ i v := by
   induction h with
   | refl u => exact Iff.rfl
   | cons s _ ih => exact (s.occ i).trans ih
 
-/-- **Lemme du conteneur commun, pour une suite d'opérations.** -/
+/-- **Common-container lemma, for a sequence of operations.** -/
 theorem Steps.lca {n : Nat} {u v : JVal ι} (h : Steps n u v) (i j : ι) (r : Rel) :
     Lca i j r u ↔ Lca i j r v := by
   induction h with

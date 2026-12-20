@@ -5,8 +5,8 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Mise sous forme normale : on retire ce qui ne contient aucun trou, on déballe les conteneurs à un
-seul enfant, on aplatit un tableau dans un tableau et un objet dans un objet.
+Normalisation: remove what contains no hole, unwrap containers with a single child, flatten an
+array into an array and an object into an object.
 -/
 import Finitude.Shape
 import Finitude.Within
@@ -16,13 +16,14 @@ namespace Finitude
 
 variable {ι : Type}
 
-/-- Borne sur le nombre d'opérations de la mise sous forme normale. -/
+/-- Bound on the number of operations of the normalisation. -/
 def Sh.nbnd (s : Sh ι) : Nat := 4 * s.size * s.size
 
 theorem Sh.size_pos (s : Sh ι) : 1 ≤ s.size := by
   cases s <;> simp only [Sh.size] <;> omega
 
-/-- Changer la fonction d'un objet sans toucher aux clés des enfants préserve la réalisation. -/
+/-- Changing the function of an object without touching the keys of its children preserves the
+realisation. -/
 theorem RepK.congrN : ∀ (cs : List (Sh ι)) (ks : List Key) (f g : Key → Option (JVal ι)),
     RepK cs ks f → (∀ k, k ∈ ks → g k = f k) → RepK cs ks g
   | [], _, _, _, h, _ => by cases h; exact .nil
@@ -43,7 +44,7 @@ theorem Step.rmO {f : Key → Option (JVal ι)} {k : Key} {x : JVal ι} (hx : Le
   exact .inv op
 
 mutual
-/-- Une valeur sans trou se ramène à une feuille. -/
+/-- A value without holes reduces to a leaf. -/
 theorem leafify : ∀ (s : Sh ι) (v : JVal ι), Rep s v → s.holes = [] →
     ∃ x, Leaf x ∧ Within (2 * s.size - 2) v x
   | .var i, _, _, hh => by simp [Sh.holes] at hh
@@ -114,7 +115,7 @@ theorem eraseOK : ∀ (cs : List (Sh ι)) (ks : List Key) (f : Key → Option (J
       simp only [Sh.sizeL]; omega
 end
 
-/-- Une valeur finie sans trou se ramène au tableau vide. -/
+/-- A finite value without holes reduces to the empty array. -/
 theorem Rep.erase {s : Sh ι} {v : JVal ι} (h : Rep s v) (hh : s.holes = []) :
     Within (2 * s.size) v (.arr []) := by
   obtain ⟨x, hx, w⟩ := leafify s v h hh
@@ -124,9 +125,9 @@ theorem Rep.erase {s : Sh ι} {v : JVal ι} (h : Rep s v) (hh : s.holes = []) :
   have hp := Sh.size_pos s
   exact Within.mono (by omega) this
 
-/-! ### Outils pour la mise sous forme normale -/
+/-! ### Tools for the normalisation -/
 
-/-- Somme des bornes des enfants. -/
+/-- Sum of the bounds of the children. -/
 def Sh.nbndL : List (Sh ι) → Nat
   | [] => 0
   | c :: cs => c.nbnd + Sh.nbndL cs
@@ -178,8 +179,8 @@ theorem Sh.nbndL_le (l : List (Sh ι)) : Sh.nbndL l ≤ 4 * (Sh.sizeL l * Sh.siz
     simp only [Sh.nbndL, Sh.sizeL, Sh.nbnd, e]
     omega
 
-/-- Le coût d'un conteneur : ses enfants, plus un coût linéaire, plus un déballage, tient dans
-la borne du conteneur. -/
+/-- The cost of a container: its children, plus a linear cost, plus one unwrapping, fits within
+the bound of the container. -/
 theorem Sh.nbnd_bound (cs : List (Sh ι)) :
     Sh.nbndL cs + 3 * Sh.sizeL cs + 1 ≤ 4 * (1 + Sh.sizeL cs) * (1 + Sh.sizeL cs) := by
   have h := Sh.nbndL_le cs
@@ -217,7 +218,7 @@ theorem RepL.length : ∀ (ds : List (Sh ι)) (vs : List (JVal ι)), RepL ds vs 
     cases h with
     | cons hr ht => simp [RepL.length ds _ ht]
 
-/-- L'objet dont les propriétés sont données par une liste de clés et une liste de valeurs. -/
+/-- The object whose properties are given by a list of keys and a list of values. -/
 def buildO : List Key → List (JVal ι) → (Key → Option (JVal ι))
   | k :: ks, v :: vs => upd (buildO ks vs) k (some v)
   | _, _ => emptyObj
@@ -261,7 +262,7 @@ theorem exists_fresh : ∀ l : List Nat, ∃ N, ∀ j, j ∈ l → j < N
     · have := hN j e; omega
 
 mutual
-/-- Version interne de `Rep.norm`, avec en plus la taille de la forme obtenue. -/
+/-- Internal version of `Rep.norm`, which also gives the size of the resulting shape. -/
 theorem normAux : ∀ (s : Sh ι) (v : JVal ι), Rep s v → s.holes ≠ [] →
     ∃ (n : Sh ι) (v' : JVal ι), Nrm n ∧ n.holes = s.holes ∧ Rep n v' ∧ n.size ≤ s.size ∧
       Within s.nbnd v v'
@@ -405,7 +406,7 @@ theorem normOK : ∀ (cs : List (Sh ι)) (ks kp : List Key) (f : Key → Option 
       have hkp : k ∉ kp := fun e => hn0.2.2 k e k (by simp) rfl
       have hks : k ∉ ks' := hn0.2.1.1
       by_cases hc : c.holes = []
-      · -- enfant sans trou : on le supprime
+      · -- child without holes: delete it
         have er := Rep.erase hr hc
         have w1 := er.inObj hfk
         have w2 := Within.step (Step.rmO (f := f) (k := k) (Leaf.arr (ι := ι)))
@@ -437,7 +438,7 @@ theorem normOK : ∀ (cs : List (Sh ι)) (ks kp : List Key) (f : Key → Option 
       · obtain ⟨n, x', hnn, hnh, hrn, hsn, hw0⟩ := normAux c x hr hc
         have w1 := hw0.inObj hfk
         by_cases ha : n.isObj = true
-        · -- le résultat est un objet : on l'aplatit dans le parent
+        · -- the result is an object: flatten it into the parent
           cases n with
           | var i => simp [Sh.isObj] at ha
           | sc c' => simp [Sh.isObj] at ha
@@ -537,7 +538,7 @@ theorem normOK : ∀ (cs : List (Sh ι)) (ks kp : List Key) (f : Key → Option 
                 · have := (w1.trans (w2.trans (Within.step s3))).trans hw
                   refine Within.mono ?_ this
                   simp only [Sh.nbndL, Sh.sizeL]; omega
-        · -- le résultat n'est pas un objet : il reste à la clé `k`
+        · -- the result is not an object: it stays at key `k`
           have ha' : n.isObj = false := by simpa using ha
           have ht' : RepK cs ks' (upd f k (some x')) := RepK.congrN cs ks' f _ ht (fun j hj => by
             have : j ≠ k := fun e => hks (e ▸ hj)
@@ -570,8 +571,8 @@ theorem normOK : ∀ (cs : List (Sh ι)) (ks kp : List Key) (f : Key → Option 
             simp only [Sh.nbndL, Sh.sizeL]; omega
 end
 
-/-- Une valeur finie qui contient au moins un trou se ramène à une forme normale ayant les mêmes
-trous, dans le même ordre. -/
+/-- A finite value that contains at least one hole reduces to a normal form with the same holes,
+in the same order. -/
 theorem Rep.norm {s : Sh ι} {v : JVal ι} (h : Rep s v) (hh : s.holes ≠ []) :
     ∃ (n : Sh ι) (v' : JVal ι), Nrm n ∧ n.holes = s.holes ∧ Rep n v' ∧ Within s.nbnd v v' := by
   obtain ⟨n, v', hn, hh', hr, _, hw⟩ := normAux s v h hh

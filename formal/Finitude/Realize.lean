@@ -5,8 +5,8 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Réalisations d'une forme : lecture des trous et des relations, indifférence à l'ordre des enfants
-d'un objet, passage d'une réalisation à une autre par renommage de clés.
+Realisations of a shape: reading holes and relations, indifference to the order of the children
+of an object, going from one realisation to another by renaming keys.
 -/
 import Finitude.Shape
 import Finitude.Within
@@ -15,7 +15,7 @@ namespace Finitude
 
 variable {ι : Type}
 
-/-! ### Tailles -/
+/-! ### Sizes -/
 
 theorem Sh.size_le_sizeL {c : Sh ι} {cs : List (Sh ι)} (h : c ∈ cs) : c.size ≤ Sh.sizeL cs := by
   induction cs with
@@ -33,7 +33,7 @@ theorem Sh.children_lt {cs : List (Sh ι)} {n : Nat} (h : 1 + Sh.sizeL cs < n + 
   have := Sh.size_le_sizeL hc
   omega
 
-/-! ### Lecture des réalisations -/
+/-! ### Reading realisations -/
 
 theorem RepL.exists_iff {P : JVal ι → Prop} {Q : Sh ι → Prop} :
     ∀ {cs : List (Sh ι)} {xs : List (JVal ι)}, RepL cs xs →
@@ -225,9 +225,9 @@ theorem RepK.sub2_fwd : ∀ {cs : List (Sh ι)} {ks : List Key} {f : Key → Opt
         obtain ⟨k, hk, y, hy, hry⟩ := RepK.mem_fwd hrest (List.singleton_sublist.mp hr')
         exact ⟨k0, k, x0, y, fun e => hnd'.1 (e ▸ hk), hk0, hy, hr, hry⟩
 
-/-! ### Trous -/
+/-! ### Holes -/
 
-/-- Les clés d'un objet qui portent une valeur sont celles de la liste. -/
+/-- The keys of an object that carry a value are those of the list. -/
 theorem key_mem {ks : List Key} {f : Key → Option (JVal ι)} (hnone : ∀ k, k ∉ ks → f k = none)
     {k : Key} {x : JVal ι} (h : f k = some x) : k ∈ ks := by
   refine Classical.byContradiction fun hc => ?_
@@ -301,11 +301,11 @@ theorem Rep.occ_aux (n : Nat) : ∀ (s : Sh ι) (v : JVal ι), s.size < n → Re
         rw [Occ.obj_iff, key_exists_iff hnone, this]
         exact Sh.mem_holesL.symm
 
-/-- Les trous d'une valeur sont ceux de sa forme. -/
+/-- The holes of a value are those of its shape. -/
 theorem Rep.occ {s : Sh ι} {v : JVal ι} (h : Rep s v) (i : ι) : Occ i v ↔ i ∈ s.holes :=
   Rep.occ_aux (s.size + 1) s v (Nat.lt_succ_self _) h i
 
-/-! ### Relations entre trous -/
+/-! ### Relations between holes -/
 
 theorem Rep.lca_aux (n : Nat) : ∀ (s : Sh ι) (v : JVal ι), s.size < n → Rep s v →
     ∀ i j r, (Lca i j r v ↔ LcaS i j r s) := by
@@ -371,12 +371,12 @@ theorem Rep.lca_aux (n : Nat) : ∀ (s : Sh ι) (v : JVal ι), s.size < n → Re
             obtain ⟨k, hk, x, hfk, hrx⟩ := RepK.mem_fwd hK hm
             exact .inObj hfk ((hPQ _ hm _ hrx).mpr hl)
 
-/-- Les relations entre trous d'une valeur sont celles de sa forme. -/
+/-- The relations between holes of a value are those of its shape. -/
 theorem Rep.lca {s : Sh ι} {v : JVal ι} (h : Rep s v) (i j : ι) (r : Rel) :
     Lca i j r v ↔ LcaS i j r s :=
   Rep.lca_aux (s.size + 1) s v (Nat.lt_succ_self _) h i j r
 
-/-! ### Ordre des enfants -/
+/-! ### Order of children -/
 
 theorem PEqL.rep : ∀ {cs ds : List (Sh ι)}, PEqL cs ds →
     (∀ c ∈ cs, ∀ d, PEq c d → ∀ x, Rep c x → Rep d x) → ∀ {xs : List (JVal ι)},
@@ -397,7 +397,7 @@ theorem PEqL.rep : ∀ {cs ds : List (Sh ι)}, PEqL cs ds →
         exact .cons (hih c List.mem_cons_self d hcd x hx)
           (ih hrest (fun e he => hih e (List.mem_cons_of_mem _ he)) hxs)
 
-/-- Insérer un enfant au milieu d'une réalisation de `ds₁ ++ ds₂`. -/
+/-- Inserting a child in the middle of a realisation of `ds₁ ++ ds₂`. -/
 theorem RepK.insert {d : Sh ι} {x : JVal ι} {k : Key} {f : Key → Option (JVal ι)}
     (hk : f k = some x) (hd : Rep d x) :
     ∀ {ds₁ ds₂ : List (Sh ι)} {ks : List Key}, RepK (ds₁ ++ ds₂) ks f →
@@ -463,13 +463,13 @@ theorem Rep.peq_aux (n : Nat) : ∀ (s s' : Sh ι) (v : JVal ι), s.size < n →
         exact .obj ks' (hperm.nodup_iff.mpr hnd) hK'
           (fun k hk => hnone k (fun hm => hk (hperm.mem_iff.mpr hm)))
 
-/-- Deux formes égales à l'ordre près des enfants des objets ont les mêmes réalisations. -/
+/-- Two shapes equal up to the order of the children of objects have the same realisations. -/
 theorem Rep.peq {s s' : Sh ι} {v : JVal ι} (h : PEq s s') (hr : Rep s v) : Rep s' v :=
   Rep.peq_aux (s.size + 1) s s' v (Nat.lt_succ_self _) h hr
 
-/-! ### Changement de clés -/
+/-! ### Changing keys -/
 
-/-- Relation entre deux listes, position par position. -/
+/-- Relation between two lists, position by position. -/
 inductive Pairs {α β : Type} (R : α → β → Prop) : List α → List β → Prop
   | nil : Pairs R [] []
   | cons {a : α} {b : β} {as : List α} {bs : List β} :
@@ -513,7 +513,7 @@ theorem Pairs.tri {α β γ : Type} {R : α → β → Prop} {S : β → γ → 
       cases h3 with
       | cons ht ht' => exact .cons ⟨_, hr, hs, ht⟩ (ih hs' ht')
 
-/-- Renommer en une fois une liste de clés vers une liste de clés absentes. -/
+/-- Renaming at once a list of keys into a list of absent keys. -/
 theorem bulk_rename : ∀ (A B : List Key) (g : Key → Option (JVal ι)),
     A.length = B.length → A.Nodup → B.Nodup → (∀ a ∈ A, g a ≠ none) → (∀ b ∈ B, g b = none) →
     ∃ g', Steps A.length (.obj g) (.obj g') ∧ (∀ k, k ∉ A → k ∉ B → g' k = g k) ∧
@@ -541,7 +541,7 @@ theorem bulk_rename : ∀ (A B : List Key) (g : Key → Option (JVal ι)),
       have hab : a ≠ b := fun e => by rw [e, hgb'] at hx; cases hx
       have hop : Step (.obj g) (.obj (upd (upd g a none) b (some x))) :=
         .op (.ren hx hgb')
-      -- propriétés de la clé a' ∈ A
+      -- properties of key a' ∈ A
       have hA_ne_a : ∀ a' ∈ A, a' ≠ a := fun a' ha' e => hA'.1 (e ▸ ha')
       have hA_ne_b : ∀ a' ∈ A, a' ≠ b := fun a' ha' e => by
         have := hga a' (List.mem_cons_of_mem _ ha')
@@ -581,7 +581,7 @@ theorem bulk_rename : ∀ (A B : List Key) (g : Key → Option (JVal ι)),
           simp [upd, this]
         · exact p3 a'' ha'' (fun h => hb'' (List.mem_cons_of_mem _ h))
 
-/-- `n` clés consécutives à partir de `F`. -/
+/-- `n` consecutive keys starting from `F`. -/
 def fresh : Nat → Nat → List Nat
   | _, 0 => []
   | F, n + 1 => F :: fresh (F + 1) n
@@ -637,7 +637,7 @@ theorem RepK.congr : ∀ {cs : List (Sh ι)} {ks : List Key} {f h : Key → Opti
       rw [← hfh k List.mem_cons_self]
       exact hk
 
-/-- Étape 1 : transformer chaque valeur en place, sans toucher aux clés. -/
+/-- Step 1: transform each value in place, without touching the keys. -/
 theorem rekey_values : ∀ (cs : List (Sh ι)),
     (∀ c ∈ cs, ∀ x y, Rep c x → Rep c y → Within (2 * c.props) x y) →
     ∀ (ks ks' : List Key) (f f' : Key → Option (JVal ι)), RepK cs ks f → RepK cs ks' f' →
@@ -680,7 +680,7 @@ theorem rekey_values : ∀ (cs : List (Sh ι)),
           · rw [hgk]; simp
           · exact hgne k0 hk0
 
-/-- Cas des tableaux. -/
+/-- Case of arrays. -/
 theorem rekey_arr : ∀ (cs : List (Sh ι)),
     (∀ c ∈ cs, ∀ x y, Rep c x → Rep c y → Within (2 * c.props) x y) →
     ∀ (pre xs ys : List (JVal ι)), RepL cs xs → RepL cs ys →
@@ -783,8 +783,8 @@ theorem Rep.rekey_aux (n : Nat) : ∀ (s : Sh ι) (v v' : JVal ι), s.size < n �
           exact Within.mono (by rw [hp]; omega)
             ((hw1.trans ⟨_, Nat.le_refl _, hs1⟩).trans ⟨_, Nat.le_refl _, hs2⟩)
 
-/-- Deux réalisations d'une même forme ne diffèrent que par leurs clés : on passe de l'une à l'autre
-en renommant, au plus deux fois chaque propriété. -/
+/-- Two realisations of the same shape differ only by their keys: one goes from one to the other
+by renaming, at most twice per property. -/
 theorem Rep.rekey {s : Sh ι} {v v' : JVal ι} (h : Rep s v) (h' : Rep s v') :
     Within (2 * s.props) v v' :=
   Rep.rekey_aux (s.size + 1) s v v' (Nat.lt_succ_self _) h h'

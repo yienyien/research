@@ -5,14 +5,14 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Receveurs : un receveur est une valeur finie ; verser une suite dans un trou revient à y mettre
-un tableau, puis à l'aplatir.
+Receivers: a receiver is a finite value; pouring a sequence into a hole amounts to putting an array
+there, then flattening it.
 -/
 import Finitude.Skeleton
 
 namespace Finitude
 
-/-! ### Finitude d'un document d'un schéma bien formé -/
+/-! ### Finiteness of a document of a well-formed schema -/
 
 theorem Rep.listChoice {ι : Type} {xs : List (JVal ι)} (h : ∀ x ∈ xs, ∃ s, Rep s x) :
     ∃ cs, RepL cs xs := by
@@ -31,7 +31,7 @@ theorem RepK.choice {ι : Type} {f : Key → Option (JVal ι)} :
     obtain ⟨cs, hcs⟩ := RepK.choice ks (fun k' hk' => h k' (by simp [hk']))
     exact ⟨s :: cs, .cons hv hs hcs⟩
 
-/-- Un document d'un schéma bien formé est fini. -/
+/-- A document of a well-formed schema is finite. -/
 theorem Mem.finite {w : Doc} {t : Ty} (h : Mem w t) (hT : t.WF) : ∃ s, Rep s w := by
   induction h with
   | sc _ => exact ⟨.sc _, .sc _⟩
@@ -67,9 +67,9 @@ theorem Mem.finite {w : Doc} {t : Ty} (h : Mem w t) (hT : t.WF) : ∃ s, Rep s w
   | unR _ ih => cases hT with | un _ hb => exact ih hb
 
 
-/-! ### Un receveur est fini -/
+/-! ### A receiver is finite -/
 
-/-- Les trous reçoivent la suite vide. -/
+/-- The holes receive the empty sequence. -/
 def σ₀ : Hole → List Doc := fun _ => []
 
 theorem fillL_cons_of_ne {ι κ : Type} (σ : ι → List (JVal κ)) (x : JVal ι) (xs : List (JVal ι))
@@ -134,13 +134,13 @@ theorem finO : ∀ (o : Option (JVal Hole)) (x : JVal Empty) (c : Sh Empty),
     exact ⟨s', v, rfl, hs'⟩
 end
 
-/-- Un receveur d'un schéma bien formé est une valeur finie. -/
+/-- A receiver of a well-formed schema is a finite value. -/
 theorem Recv.finite {T : Ty} (hT : T.WF) {V : JVal Hole} (h : Recv T V) : ∃ s, Rep s V := by
   have hm := h σ₀ (by intro i x hx; simp [σ₀] at hx)
   obtain ⟨s, hs⟩ := Mem.finite hm hT
   exact finV V s hs
 
-/-! ### Verser les suites dans les trous -/
+/-! ### Pouring the sequences into the holes -/
 
 mutual
 theorem fillBind (τ : Hole → List Doc) :
@@ -227,8 +227,8 @@ theorem fillBindK (τ : Hole → List Doc) :
       exact hw.trans ih
 end
 
-/-- Verser les suites dans les trous revient à y mettre des tableaux, puis à aplatir ceux qui sont
-placés parmi les éléments d'un tableau : au plus une opération par trou. -/
+/-- Pouring the sequences into the holes amounts to putting arrays there, then flattening those
+that sit among the elements of an array: at most one operation per hole. -/
 theorem Rep.fill_bind {s : Sh Hole} {V : JVal Hole} (h : Rep s V) (τ : Hole → List Doc) :
     Within s.size (bind (asArr τ) V) (fill τ V) :=
   fillBind τ s V h

@@ -5,9 +5,9 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Relèvement : une suite d'opérations sur un document obtenu en remplissant les trous d'une valeur se
-relève en une suite d'opérations sur la valeur à trous, une fois bouchés au plus autant de trous
-qu'il y a d'opérations.
+Lifting: a sequence of operations on a document obtained by filling the holes of a value lifts to a
+sequence of operations on the value with holes, once at most as many holes are plugged as there are
+operations.
 -/
 import Finitude.NecDefs
 import Finitude.BindRel
@@ -17,7 +17,7 @@ namespace LiftPlugAux
 
 variable {ι κ : Type}
 
-/-! ### Substitutions identité et lecture d'un document -/
+/-! ### Identity substitutions and reading a document -/
 
 mutual
 theorem bind_empty (τ : Empty → JVal Empty) : ∀ d : JVal Empty, bind τ d = d
@@ -56,10 +56,10 @@ theorem bindO_id : ∀ o : Option (JVal ι), bindO (fun i => JVal.var i) o = o
   | some v => by simp [bind_id v]
 end
 
-/-! ### La substitution de `plug` -/
+/-! ### The substitution of `plug` -/
 
 open Classical in
-/-- La substitution utilisée par `plug`. -/
+/-- The substitution used by `plug`. -/
 noncomputable def sub (ρ : ι → Doc) (P : List ι) (i : ι) : JVal ι :=
   if i ∈ P then lift (ρ i) else .var i
 
@@ -102,7 +102,7 @@ theorem plug_append (ρ : ι → Doc) (P₁ P₂ : List ι) (C : JVal ι) :
   · simp [sub, h1, bind_lift]
   · by_cases h2 : i ∈ P₂ <;> simp [sub, h1, h2]
 
-/-! ### Inversion de `bindL` et `bindO` -/
+/-! ### Inverting `bindL` and `bindO` -/
 
 theorem bindL_split (τ : ι → JVal κ) :
     ∀ (a b : List (JVal κ)) (cs : List (JVal ι)), bindL τ cs = a ++ b →
@@ -148,7 +148,7 @@ theorem upd_none_same {f : Key → Option (JVal ι)} {k : Key} (h : f k = none) 
   · subst ha; simp [upd, h]
   · simp [upd, ha]
 
-/-! ### Opérations à la racine, dans le sens direct -/
+/-! ### Operations at the root, in the forward direction -/
 
 theorem leaf_lift {d : Doc} (h : Leaf d) : Leaf (lift d : JVal ι) := Leaf.bind h _
 
@@ -225,7 +225,7 @@ theorem op_fwd {ρ : ι → Doc} {u w : Doc} (h : Op u w) (C : JVal ι) (hC : �
       refine ⟨.obj (group g q k), .op (.grpO q k hq'), ?_⟩
       simp [bindO_group]
 
-/-! ### Opérations à la racine, dans le sens inverse -/
+/-! ### Operations at the root, in the backward direction -/
 
 theorem leaf_arr_inv {xs : List (JVal ι)} (h : Leaf (.arr xs)) : xs = [] := by
   cases h; rfl
@@ -233,7 +233,7 @@ theorem leaf_arr_inv {xs : List (JVal ι)} (h : Leaf (.arr xs)) : xs = [] := by
 theorem leaf_obj_inv {f : Key → Option (JVal ι)} (h : Leaf (.obj f)) : f = emptyObj := by
   cases h; rfl
 
-/-- Un enfant dont la valeur est une feuille devient, une fois bouché au besoin, une feuille. -/
+/-- A child whose value is a leaf becomes, once plugged if needed, a leaf. -/
 theorem plug_leaf {ρ : ι → Doc} {c : JVal ι} (h : Leaf (bind ρ c)) :
     ∃ P : List ι, P.length ≤ 1 ∧ Leaf (plug ρ P c) := by
   cases c with
@@ -260,7 +260,7 @@ theorem plug_leaf {ρ : ι → Doc} {c : JVal ι} (h : Leaf (bind ρ c)) :
       exact bindO_none_inv ρ this
     rw [hf]; exact .obj
 
-/-- Un enfant dont la valeur est un tableau devient, une fois bouché au besoin, un tableau. -/
+/-- A child whose value is an array becomes, once plugged if needed, an array. -/
 theorem plug_arr {ρ : ι → Doc} {c : JVal ι} {seg : List Doc} (h : bind ρ c = .arr seg) :
     ∃ P : List ι, P.length ≤ 1 ∧ ∃ pseg : List (JVal ι),
       plug ρ P c = .arr pseg ∧ bindL ρ pseg = seg := by
@@ -278,7 +278,7 @@ theorem plug_arr {ρ : ι → Doc} {c : JVal ι} {seg : List Doc} (h : bind ρ c
     exact ⟨[], by simp, cs, by rw [plug_nil], h⟩
   | obj f => simp at h
 
-/-- Un enfant dont la valeur est un objet devient, une fois bouché au besoin, un objet. -/
+/-- A child whose value is an object becomes, once plugged if needed, an object. -/
 theorem plug_obj {ρ : ι → Doc} {c : JVal ι} {g : Key → Option Doc} (h : bind ρ c = .obj g) :
     ∃ P : List ι, P.length ≤ 1 ∧ ∃ pg : Key → Option (JVal ι),
       plug ρ P c = .obj pg ∧ (fun a => bindO ρ (pg a)) = g := by
@@ -505,7 +505,7 @@ theorem op_inv {ρ : ι → Doc} {u w : Doc} (h : Op w u) (C : JVal ι) (hC : �
             simp only [group, hxk, hqx, ite_false] at this
             simp [g', hqx, hxk, this]
 
-/-! ### Un pas -/
+/-! ### One step -/
 
 theorem step_var {ρ : ι → Doc} {j : ι} {w : Doc} (hs : Step (ρ j) w) :
     ∃ (P : List ι) (C' : JVal ι), P.length ≤ 1 ∧ Step (plug ρ P (.var j)) C' ∧ bind ρ C' = w := by

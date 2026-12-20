@@ -5,8 +5,8 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Ingrédients du document adverse : bornes d'un schéma, témoins de non-inclusion, répétition d'un
-bloc, et le fait qu'un squelette rempli correctement est un document du schéma.
+Ingredients of the adversarial document: bounds of a schema, witnesses of non-inclusion, repetition
+of a block, and the fact that a correctly filled skeleton is a document of the schema.
 -/
 import Finitude.NecDefs
 
@@ -120,7 +120,7 @@ theorem rep_succ (n : Nat) (B : List Doc) : rep (n + 1) B = B ++ rep n B := rfl
 
 end WitnessAux
 
-/-- Une borne commune à toutes les longueurs minimales et maximales qui figurent dans `T`. -/
+/-- A bound common to all the minimal and maximal lengths that occur in `T`. -/
 theorem Ty.bounds (T : Ty) :
     ∃ b : Nat, ∀ t' m M, SubTy (.arr t' m M) T → m ≤ b ∧ ∀ n, M = some n → n ≤ b := by
   refine ⟨WitnessAux.bnd T, fun t' m M h => ?_⟩
@@ -131,11 +131,11 @@ theorem Ty.bounds (T : Ty) :
   simp at this
   omega
 
-/-- Les types d'éléments des tableaux non bornés de `T` sont en nombre fini. -/
+/-- The item types of the unbounded arrays of `T` are finitely many. -/
 theorem Ty.uitems (T : Ty) : ∃ L : List Ty, ∀ θ m, SubTy (.arr θ m none) T → θ ∈ L := by
   exact ⟨WitnessAux.ul T, fun θ m h => WitnessAux.ul_sub h θ m rfl⟩
 
-/-- Un schéma bien formé a au moins un document. -/
+/-- A well-formed schema has at least one document. -/
 theorem Ty.WF.inhabited {t : Ty} (ht : t.WF) : ∃ v, Mem v t := by
   induction ht with
   | @sc s hs =>
@@ -169,8 +169,8 @@ theorem Ty.WF.inhabited {t : Ty} (ht : t.WF) : ∃ v, Mem v t := by
     obtain ⟨v, hv⟩ := iha
     exact ⟨v, .unL hv⟩
 
-/-- Témoins : un bloc non vide de documents de `ρ` tel que tout type de la liste qui contient le bloc
-contient tout `ρ`. -/
+/-- Witnesses: a non-empty block of documents of `ρ` such that every type of the list that contains
+the block contains all of `ρ`. -/
 theorem witnesses {ρ : Ty} (hρ : ρ.WF) (L : List Ty) :
     ∃ B : List Doc, B ≠ [] ∧ (∀ x, x ∈ B → Mem x ρ) ∧
       ∀ θ, θ ∈ L → (∀ x, x ∈ B → Mem x θ) → ∀ x, Mem x ρ → Mem x θ := by
@@ -212,7 +212,7 @@ theorem rep_mem {n : Nat} {B : List Doc} {x : Doc} (h : x ∈ rep n B) : x ∈ B
     · exact h
     · exact ih h
 
-/-- Toute plage assez longue de la répétition d'un bloc contient chaque élément du bloc. -/
+/-- Every long enough run of the repetition of a block contains each element of the block. -/
 theorem rep_window {n : Nat} {B : List Doc} {a ℓ : Nat} (hℓ : 2 * B.length ≤ ℓ)
     (ha : a + ℓ ≤ n * B.length) :
     ∀ x, x ∈ B → ∃ d, d < ℓ ∧ (rep n B)[a + d]? = some x := by
@@ -239,7 +239,7 @@ theorem rep_window {n : Nat} {B : List Doc} {a ℓ : Nat} (hℓ : 2 * B.length �
           Nat.add_sub_cancel_left, WitnessAux.rep_succ, List.getElem?_append_left hc']
         exact hc
 
-/-- Le type des éléments d'un trou d'un squelette d'un schéma bien formé est bien formé. -/
+/-- The item type of a hole of a skeleton of a well-formed schema is well-formed. -/
 theorem Skel.hole_wf {t : Ty} {p : Path} {S : JVal Hole} (h : Skel t p S) (ht : t.WF) {i : Hole}
     (hi : Occ i S) : i.ty.WF := by
   revert ht i hi
@@ -273,8 +273,8 @@ theorem Skel.hole_wf {t : Ty} {p : Path} {S : JVal Hole} (h : Skel t p S) (ht : 
     cases ht with
     | un _ h => exact ih h hi
 
-/-- Un squelette dont chaque trou reçoit une suite assez longue d'éléments du bon type est un document
-du schéma. -/
+/-- A skeleton whose holes each receive a long enough sequence of elements of the right type is a
+document of the schema. -/
 theorem Skel.sound {t : Ty} {p : Path} {S : JVal Hole} (h : Skel t p S) (τ : Hole → List Doc)
     (hτ : ∀ i, Occ i S → i.min ≤ (τ i).length ∧ ∀ x, x ∈ τ i → Mem x i.ty) :
     Mem (Finitude.bind (asArr τ) S) t := by

@@ -5,9 +5,9 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Substitution : remplacer chaque trou par une valeur. Les opérations ne regardent pas les trous,
-donc une suite d'opérations sur une valeur à trous reste une suite d'opérations, de même longueur,
-une fois les trous remplacés (`Steps.bind`).
+Substitution: replace each hole by a value. Operations do not inspect holes, so a sequence of
+operations on a value with holes remains a sequence of operations, of the same length, once the
+holes are replaced (`Steps.bind`).
 -/
 import Finitude.Basic
 
@@ -16,17 +16,17 @@ namespace Finitude
 variable {ι κ : Type}
 
 mutual
-/-- `bind τ v` : la valeur `v` où chaque trou `i` est remplacé par la valeur `τ i`. -/
+/-- `bind τ v`: the value `v` where each hole `i` is replaced by the value `τ i`. -/
 def bind (τ : ι → JVal κ) : JVal ι → JVal κ
   | .var i => τ i
   | .sc c => .sc c
   | .arr xs => .arr (bindL τ xs)
   | .obj f => .obj (fun k => bindO τ (f k))
-/-- Substitution dans les éléments d'un tableau. -/
+/-- Substitution in the elements of an array. -/
 def bindL (τ : ι → JVal κ) : List (JVal ι) → List (JVal κ)
   | [] => []
   | x :: xs => bind τ x :: bindL τ xs
-/-- Substitution dans la valeur d'une propriété. -/
+/-- Substitution in the value of a property. -/
 def bindO (τ : ι → JVal κ) : Option (JVal ι) → Option (JVal κ)
   | none => none
   | some v => some (bind τ v)
@@ -110,7 +110,7 @@ theorem Op.bind {u v : JVal ι} (h : Op u v) (τ : ι → JVal κ) : Op (bind τ
     have := Op.grpO (f := fun a => bindO τ (f a)) q k hq'
     simpa [bindO_group] using this
 
-/-- Une opération reste une opération une fois les trous remplacés. -/
+/-- An operation remains an operation once the holes are replaced. -/
 theorem Step.bind {u v : JVal ι} (h : Step u v) (τ : ι → JVal κ) : Step (bind τ u) (bind τ v) := by
   induction h with
   | op h => exact .op (h.bind τ)
@@ -120,8 +120,8 @@ theorem Step.bind {u v : JVal ι} (h : Step u v) (τ : ι → JVal κ) : Step (b
     have := Step.inObj (f := fun a => bindO τ (f a)) (k := k) (bindO_eq_some hk) ih
     simpa [bindO_upd] using this
 
-/-- Une suite d'opérations reste une suite d'opérations, de même longueur, une fois les trous
-remplacés. -/
+/-- A sequence of operations remains a sequence of operations, of the same length, once the holes
+are replaced. -/
 theorem Steps.bind {n : Nat} {u v : JVal ι} (h : Steps n u v) (τ : ι → JVal κ) :
     Steps n (bind τ u) (bind τ v) := by
   induction h with

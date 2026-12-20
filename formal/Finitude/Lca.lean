@@ -5,11 +5,11 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Lemme du conteneur commun (lemme 1 de `notes/preuve-finitude.md`).
+Common-container lemma (Lemma 1 of `notes/preuve-finitude.md`, in French).
 
-Les nœuds suivis sont les trous. Une opération ne crée ni ne supprime aucun trou (`Step.occ`),
-et elle conserve, pour toute paire de trous, la nature de leur plus petit ancêtre commun et l'ordre
-de leurs branches quand c'est un tableau (`Step.lca`).
+The tracked nodes are the holes. An operation neither creates nor deletes any hole (`Step.occ`),
+and, for every pair of holes, it preserves the kind of their lowest common ancestor and the order
+of their branches when it is an array (`Step.lca`).
 -/
 import Finitude.Basic
 
@@ -17,21 +17,21 @@ namespace Finitude
 
 variable {ι : Type}
 
-/-- `Occ i v` : le trou `i` apparaît dans `v`. -/
+/-- `Occ i v`: hole `i` occurs in `v`. -/
 inductive Occ (i : ι) : JVal ι → Prop
   | var : Occ i (.var i)
   | arr {xs : List (JVal ι)} {x : JVal ι} : x ∈ xs → Occ i x → Occ i (.arr xs)
   | obj {f : Key → Option (JVal ι)} {k : Key} {x : JVal ι} : f k = some x → Occ i x → Occ i (.obj f)
 
-/-- Nature du plus petit ancêtre commun de deux trous `i` et `j` : un objet, ou un tableau
-dans lequel la branche de `i` précède celle de `j`. -/
+/-- Kind of the lowest common ancestor of two holes `i` and `j`: an object, or an array
+in which the branch of `i` precedes that of `j`. -/
 inductive Rel where
   | objR
   | arrR
   deriving DecidableEq
 
-/-- `Lca i j r v` : dans `v`, une occurrence du trou `i` et une occurrence du trou `j` ont pour plus
-petit ancêtre commun un objet (`r = objR`), ou un tableau où la branche de `i` précède celle de `j`
+/-- `Lca i j r v`: in `v`, an occurrence of hole `i` and an occurrence of hole `j` have as lowest
+common ancestor an object (`r = objR`), or an array in which the branch of `i` precedes that of `j`
 (`r = arrR`). -/
 inductive Lca (i j : ι) : Rel → JVal ι → Prop
   | arrH {xs : List (JVal ι)} {x y : JVal ι} :
@@ -42,12 +42,12 @@ inductive Lca (i j : ι) : Rel → JVal ι → Prop
   | inObj {f : Key → Option (JVal ι)} {k : Key} {x : JVal ι} {r : Rel} :
       f k = some x → Lca i j r x → Lca i j r (.obj f)
 
-/-- `SameShape S V` : `S` et `V` ont les mêmes trous, et deux trous y sont réunis par des conteneurs
-de même nature, dans le même ordre quand ce sont des tableaux. -/
+/-- `SameShape S V`: `S` and `V` have the same holes, and two holes are joined in them by
+containers of the same kind, in the same order when these are arrays. -/
 def SameShape (S V : JVal ι) : Prop :=
   (∀ i, Occ i S ↔ Occ i V) ∧ (∀ i j r, Lca i j r S ↔ Lca i j r V)
 
-/-! ### Lemmes sur les listes -/
+/-! ### Lemmas on lists -/
 
 section Lists
 variable {α : Type}
@@ -61,8 +61,8 @@ theorem sub2_of_mem {p q : α} {a b : List α} (hp : p ∈ a) (hq : q ∈ b) :
   have h2 : List.Sublist [q] b := List.singleton_sublist.mpr hq
   exact h1.append h2
 
-/-- Deux éléments pris dans cet ordre dans `a ++ b` sont tous deux dans `a`, ou le premier dans `a`
-et le second dans `b`, ou tous deux dans `b`. -/
+/-- Two elements taken in this order in `a ++ b` are both in `a`, or the first in `a` and the
+second in `b`, or both in `b`. -/
 theorem sub2_append {p q : α} {a b : List α} (h : List.Sublist [p, q] (a ++ b)) :
     List.Sublist [p, q] a ∨ (p ∈ a ∧ q ∈ b) ∨ List.Sublist [p, q] b := by
   obtain ⟨s₁, s₂, he, h₁, h₂⟩ := List.sublist_append_iff.mp h
@@ -80,8 +80,8 @@ theorem sub2_append {p q : α} {a b : List α} (h : List.Sublist [p, q] (a ++ b)
   | _ :: _ :: _ :: _, he, _ =>
     simp at he
 
-/-- Deux éléments pris dans cet ordre dans `l₁ ++ x :: l₂` évitent `x`, ou le premier est `x`,
-ou le second est `x`. -/
+/-- Two elements taken in this order in `l₁ ++ x :: l₂` avoid `x`, or the first is `x`,
+or the second is `x`. -/
 theorem sub2_cases {p q x : α} {l₁ l₂ : List α} (h : List.Sublist [p, q] (l₁ ++ x :: l₂)) :
     List.Sublist [p, q] (l₁ ++ l₂) ∨ (p = x ∧ q ∈ l₂) ∨ (q = x ∧ p ∈ l₁) := by
   rcases sub2_append h with h | ⟨hp, hq⟩ | h
@@ -107,7 +107,7 @@ theorem sub2_last {p y : α} {l₁ : List α} (l₂ : List α) (hp : p ∈ l₁)
 
 end Lists
 
-/-! ### Une feuille ne contient aucun trou -/
+/-! ### A leaf contains no hole -/
 
 theorem Leaf.not_occ {x : JVal ι} (h : Leaf x) (i : ι) : ¬ Occ i x := by
   intro ho
@@ -133,10 +133,10 @@ theorem Lca.occ_right {i j : ι} {r : Rel} {v : JVal ι} (h : Lca i j r v) : Occ
 theorem Leaf.not_lca {x : JVal ι} (h : Leaf x) (i j : ι) (r : Rel) : ¬ Lca i j r x :=
   fun hl => h.not_occ i hl.occ_left
 
-/-! ### Changement de clés dans un objet -/
+/-! ### Changing keys in an object -/
 
-/-- Si chaque propriété de `f` qui contient un trou se retrouve dans `g`, alors tout trou de
-l'objet `f` est un trou de l'objet `g`. -/
+/-- If every property of `f` that contains a hole is found again in `g`, then every hole of
+the object `f` is a hole of the object `g`. -/
 theorem Occ.obj_reindex {i : ι} {f g : Key → Option (JVal ι)} (φ : Key → Key)
     (hφ : ∀ k x, f k = some x → Occ i x → g (φ k) = some x) :
     Occ i (.obj f) → Occ i (.obj g) := by
@@ -144,8 +144,8 @@ theorem Occ.obj_reindex {i : ι} {f g : Key → Option (JVal ι)} (φ : Key → 
   cases h with
   | obj hk ho => exact .obj (hφ _ _ hk ho) ho
 
-/-- Si les propriétés de `f` qui contiennent `i` ou `j` se retrouvent dans `g` sous des clés
-distinctes, alors la relation entre `i` et `j` passe de l'objet `f` à l'objet `g`. -/
+/-- If the properties of `f` that contain `i` or `j` are found again in `g` under distinct keys,
+then the relation between `i` and `j` carries over from the object `f` to the object `g`. -/
 theorem Lca.obj_reindex {i j : ι} {r : Rel} {f g : Key → Option (JVal ι)} (φ : Key → Key)
     (hφ : ∀ k x, f k = some x → (Occ i x ∨ Occ j x) → g (φ k) = some x)
     (hinj : ∀ k₁ k₂ x y, f k₁ = some x → f k₂ = some y → (Occ i x ∨ Occ j x) → (Occ i y ∨ Occ j y) →

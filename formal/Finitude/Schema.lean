@@ -5,27 +5,27 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Schémas du fragment J₁, appartenance d'un document à un schéma, finitude de la distance.
-Définitions informelles : `notes/preuve-finitude.md`, section 1.4.
+Schemas of the fragment J₁, membership of a document in a schema, finiteness of the distance.
+Informal definitions: `notes/preuve-finitude.md` (in French), section 1.4.
 -/
 import Finitude.Basic
 
 namespace Finitude
 
-/-- Schémas du fragment J₁ : pas de récursion, objets fermés. -/
+/-- Schemas of the fragment J₁: no recursion, closed objects. -/
 inductive Ty where
-  /-- Type scalaire : un ensemble de scalaires. -/
+  /-- Scalar type: a set of scalars. -/
   | sc (s : Scalar → Prop)
-  /-- Tableau d'éléments de type `t`, de longueur au moins `m` et, si `M = some n`, au plus `n`.
-  Avec `M = none` le tableau est non borné. -/
+  /-- Array of elements of type `t`, of length at least `m` and, if `M = some n`, at most `n`.
+  With `M = none` the array is unbounded. -/
   | arr (t : Ty) (m : Nat) (M : Option Nat)
-  /-- Objet fermé : la liste de ses propriétés permises, avec leur type ; `true` marque une
-  propriété requise. -/
+  /-- Closed object: the list of its allowed properties, with their type; `true` marks a
+  required property. -/
   | obj (ps : List (Key × Ty × Bool))
-  /-- Union de deux schémas. -/
+  /-- Union of two schemas. -/
   | un (a b : Ty)
 
-/-- Schéma bien formé : types scalaires non vides, bornes cohérentes, clés d'objet distinctes. -/
+/-- Well-formed schema: non-empty scalar types, consistent bounds, distinct object keys. -/
 inductive Ty.WF : Ty → Prop
   | sc {s : Scalar → Prop} : (∃ c, s c) → WF (.sc s)
   | arr {t : Ty} {m : Nat} {M : Option Nat} : WF t → (∀ n, M = some n → m ≤ n) → WF (.arr t m M)
@@ -33,10 +33,10 @@ inductive Ty.WF : Ty → Prop
       (ps.map (·.1)).Nodup → (∀ k t r, (k, t, r) ∈ ps → WF t) → WF (.obj ps)
   | un {a b : Ty} : WF a → WF b → WF (.un a b)
 
-/-- Un document est une valeur sans trou. -/
+/-- A document is a value without holes. -/
 abbrev Doc := JVal Empty
 
-/-- `Mem v t` : le document `v` est valide pour le schéma `t`. -/
+/-- `Mem v t`: document `v` is valid for schema `t`. -/
 inductive Mem : Doc → Ty → Prop
   | sc {s : Scalar → Prop} {c : Scalar} : s c → Mem (.sc c) (.sc s)
   | arr {t : Ty} {m : Nat} {M : Option Nat} {xs : List Doc} :
@@ -50,8 +50,8 @@ inductive Mem : Doc → Ty → Prop
   | unL {a b : Ty} {v : Doc} : Mem v a → Mem v (.un a b)
   | unR {a b : Ty} {v : Doc} : Mem v b → Mem v (.un a b)
 
-/-- `FiniteDist R T` : la distance de `R` à `T` est finie. Il existe une borne `K` telle que tout
-document de `R` est à distance au plus `K` d'un document de `T`. -/
+/-- `FiniteDist R T`: the distance from `R` to `T` is finite. There is a bound `K` such that every
+document of `R` is at distance at most `K` from a document of `T`. -/
 def FiniteDist (R T : Ty) : Prop :=
   ∃ K, ∀ u, Mem u R → ∃ v, Mem v T ∧ Within K u v
 

@@ -5,26 +5,26 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Deux conséquences concrètes du théorème, qui montrent qu'il tranche dans les deux sens.
+Two concrete consequences of the theorem, showing that it decides in both directions.
 
-* `wrap_finite`    : de « tableau de scalaires » à « `{0: tableau de scalaires}` », la distance est finie.
-* `merge_infinite` : de « `{0: tableau de scalaires, 1: tableau de scalaires}` » à « tableau de
-  scalaires », la distance est infinie.
+* `wrap_finite`    : from "array of scalars" to "`{0: array of scalars}`", the distance is finite.
+* `merge_infinite` : from "`{0: array of scalars, 1: array of scalars}`" to "array of scalars",
+  the distance is infinite.
 -/
 import Finitude.Main
 
 namespace Finitude
 
-/-- Le type « un scalaire quelconque ». -/
+/-- The type "any scalar". -/
 def anySc : Ty := .sc (fun _ => True)
 
-/-- Le schéma « tableau de scalaires, de longueur quelconque ». -/
+/-- The schema "array of scalars, of any length". -/
 def scArr : Ty := .arr anySc 0 none
 
-/-- Le schéma `{0: tableau de scalaires}`. -/
+/-- The schema `{0: array of scalars}`. -/
 def wrapped : Ty := .obj [(0, scArr, true)]
 
-/-- Le schéma `{0: tableau de scalaires, 1: tableau de scalaires}`. -/
+/-- The schema `{0: array of scalars, 1: array of scalars}`. -/
 def twoArrays : Ty := .obj [(0, scArr, true), (1, scArr, true)]
 
 theorem anySc_wf : anySc.WF := .sc ⟨.null, trivial⟩
@@ -44,8 +44,8 @@ theorem twoArrays_wf : twoArrays.WF := by
   simp at h
   rcases h with ⟨_, rfl, _⟩ | ⟨_, rfl, _⟩ <;> exact scArr_wf
 
-/-- **Emballer est une édition bornée.** La distance du schéma « tableau de scalaires » au schéma
-`{0: tableau de scalaires}` est finie. -/
+/-- **Wrapping is a bounded edit.** The distance from the schema "array of scalars" to the schema
+`{0: array of scalars}` is finite. -/
 theorem wrap_finite : FiniteDist scArr wrapped := by
   refine (finitude scArr_wf wrapped_wf).mpr ?_
   intro S hS
@@ -116,9 +116,9 @@ theorem mem_fillL {ι κ : Type} (σ : ι → List (JVal κ)) {x : JVal ι} :
       | arr zs => simp only [fillL]; exact List.mem_cons_of_mem _ ih
       | obj f => simp only [fillL]; exact List.mem_cons_of_mem _ ih
 
-/-- **Fusionner n'est pas une édition bornée.** La distance du schéma
-`{0: tableau de scalaires, 1: tableau de scalaires}` au schéma « tableau de scalaires » est infinie :
-aucune borne ne vaut pour tous les documents. -/
+/-- **Merging is not a bounded edit.** The distance from the schema
+`{0: array of scalars, 1: array of scalars}` to the schema "array of scalars" is infinite:
+no bound holds for all documents. -/
 theorem merge_infinite : ¬ FiniteDist twoArrays scArr := by
   intro hfin
   have hC := (finitude twoArrays_wf scArr_wf).mp hfin

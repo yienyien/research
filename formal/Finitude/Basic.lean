@@ -5,17 +5,17 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Modèle d'édition JSON : valeurs, opérations élémentaires, suites d'opérations.
-Définitions informelles : `notes/preuve-finitude.md`, section 1.
+JSON edit model: values, elementary operations, sequences of operations.
+Informal definitions: `notes/preuve-finitude.md` (in French), section 1.
 -/
 
 namespace Finitude
 
-/-- Clés des objets. Ce sont des noms abstraits : seuls comptent le fait qu'il y en a une infinité
-et que l'on sait décider si deux clés sont égales. On prend les entiers naturels. -/
+/-- Object keys. They are abstract names: all that matters is that there are infinitely many of
+them and that equality of keys is decidable. We take the natural numbers. -/
 abbrev Key := Nat
 
-/-- Scalaires JSON. -/
+/-- JSON scalars. -/
 inductive Scalar where
   | null
   | bool (b : Bool)
@@ -23,10 +23,10 @@ inductive Scalar where
   | str (s : String)
   deriving DecidableEq, Repr
 
-/-- Valeurs JSON avec trous. Un trou `var i` tient la place d'une sous-valeur que les opérations
-ne regardent pas. Un document ordinaire est un `JVal Empty` : il n'a aucun trou.
-Un objet est une fonction partielle des clés vers les valeurs : ses propriétés ne sont pas ordonnées
-et ses clés sont distinctes par construction. -/
+/-- JSON values with holes. A hole `var i` stands for a subvalue that operations do not inspect.
+An ordinary document is a `JVal Empty`: it has no hole.
+An object is a partial function from keys to values: its properties are unordered and its keys are
+distinct by construction. -/
 inductive JVal (ι : Type) where
   | var (i : ι)
   | sc (c : Scalar)
@@ -35,55 +35,54 @@ inductive JVal (ι : Type) where
 
 variable {ι : Type}
 
-/-- L'objet sans propriété. -/
+/-- The object without properties. -/
 def emptyObj : Key → Option (JVal ι) := fun _ => none
 
-/-- `upd f k o` : l'objet `f` où la clé `k` reçoit `o` (`none` retire la propriété). -/
+/-- `upd f k o`: the object `f` where key `k` receives `o` (`none` removes the property). -/
 def upd (f : Key → Option (JVal ι)) (k : Key) (o : Option (JVal ι)) : Key → Option (JVal ι) :=
   fun x => if x = k then o else f x
 
-/-- L'objet à une seule propriété `k : v`. -/
+/-- The object with a single property `k : v`. -/
 def single (k : Key) (v : JVal ι) : Key → Option (JVal ι) :=
   fun x => if x = k then some v else none
 
-/-- `group f q k` : l'objet `f` dont les propriétés de clé vérifiant `q` sont regroupées
-dans un nouvel objet placé sous la clé `k`. -/
+/-- `group f q k`: the object `f` whose properties with a key satisfying `q` are grouped
+into a new object placed under key `k`. -/
 def group (f : Key → Option (JVal ι)) (q : Key → Bool) (k : Key) : Key → Option (JVal ι) :=
   fun x => if x = k then some (.obj (fun y => if q y then f y else none))
            else if q x then none else f x
 
-/-- Feuilles : un scalaire, le tableau vide, l'objet vide. -/
+/-- Leaves: a scalar, the empty array, the empty object. -/
 inductive Leaf : JVal ι → Prop
   | sc (c : Scalar) : Leaf (.sc c)
   | arr : Leaf (.arr [])
   | obj : Leaf (.obj emptyObj)
 
-/-- Les opérations élémentaires appliquées à la racine d'une valeur, chacune dans un seul sens.
-Le sens inverse est fourni par `Step.inv`. -/
+/-- The elementary operations applied at the root of a value, each in one direction only.
+The inverse direction is provided by `Step.inv`. -/
 inductive Op : JVal ι → JVal ι → Prop
-  /-- E1 : changer un scalaire. -/
+  /-- E1: change a scalar. -/
   | chg {c c' : Scalar} : c ≠ c' → Op (.sc c) (.sc c')
-  /-- E2 : ajouter une feuille dans un tableau, à une position quelconque. -/
+  /-- E2: add a leaf to an array, at any position. -/
   | addA {l₁ l₂ : List (JVal ι)} {x : JVal ι} : Leaf x → Op (.arr (l₁ ++ l₂)) (.arr (l₁ ++ x :: l₂))
-  /-- E2 : ajouter une propriété feuille dans un objet qui n'a pas la clé. -/
+  /-- E2: add a leaf property to an object that does not have the key. -/
   | addO {f : Key → Option (JVal ι)} {k : Key} {x : JVal ι} :
       f k = none → Leaf x → Op (.obj f) (.obj (upd f k (some x)))
-  /-- E3 : renommer la clé `k` en `k'`, absente de l'objet. -/
+  /-- E3: rename key `k` into `k'`, absent from the object. -/
   | ren {f : Key → Option (JVal ι)} {k k' : Key} {x : JVal ι} :
       f k = some x → f k' = none → Op (.obj f) (.obj (upd (upd f k none) k' (some x)))
-  /-- E4 : emballer une valeur dans un tableau. -/
+  /-- E4: wrap a value into an array. -/
   | wrapA (x : JVal ι) : Op x (.arr [x])
-  /-- E4 : emballer une valeur dans un objet à une propriété. -/
+  /-- E4: wrap a value into an object with one property. -/
   | wrapO (k : Key) (x : JVal ι) : Op x (.obj (single k x))
-  /-- E5 : regrouper un segment contigu d'un tableau dans un sous-tableau. -/
+  /-- E5: group a contiguous segment of an array into a subarray. -/
   | grpA (l₁ seg l₂ : List (JVal ι)) : Op (.arr (l₁ ++ seg ++ l₂)) (.arr (l₁ ++ .arr seg :: l₂))
-  /-- E5 : regrouper des propriétés d'un objet sous une clé `k` qui n'est pas celle d'une
-  propriété restante. -/
+  /-- E5: group properties of an object under a key `k` that is not the key of a remaining
+  property. -/
   | grpO {f : Key → Option (JVal ι)} (q : Key → Bool) (k : Key) :
       (q k = true ∨ f k = none) → Op (.obj f) (.obj (group f q k))
 
-/-- Une opération élémentaire, dans un sens ou dans l'autre, appliquée à une sous-valeur
-située à une profondeur quelconque. -/
+/-- An elementary operation, in either direction, applied to a subvalue at any depth. -/
 inductive Step : JVal ι → JVal ι → Prop
   | op {u v : JVal ι} : Op u v → Step u v
   | inv {u v : JVal ι} : Op v u → Step u v
@@ -92,15 +91,15 @@ inductive Step : JVal ι → JVal ι → Prop
   | inObj {f : Key → Option (JVal ι)} {k : Key} {x y : JVal ι} :
       f k = some x → Step x y → Step (.obj f) (.obj (upd f k (some y)))
 
-/-- `Steps n u v` : une suite de `n` opérations mène de `u` à `v`. -/
+/-- `Steps n u v`: a sequence of `n` operations leads from `u` to `v`. -/
 inductive Steps : Nat → JVal ι → JVal ι → Prop
   | refl (u : JVal ι) : Steps 0 u u
   | cons {n : Nat} {u v w : JVal ι} : Step u v → Steps n v w → Steps (n + 1) u w
 
-/-- `Within K u v` : la distance de `u` à `v` est au plus `K`. -/
+/-- `Within K u v`: the distance from `u` to `v` is at most `K`. -/
 def Within (K : Nat) (u v : JVal ι) : Prop := ∃ n, n ≤ K ∧ Steps n u v
 
-/-! ### Chaque opération a un inverse de même coût -/
+/-! ### Every operation has an inverse of the same cost -/
 
 theorem upd_upd_self {f : Key → Option (JVal ι)} {k : Key} {x y : JVal ι} (h : f k = some x) :
     upd (upd f k (some y)) k (some x) = f := by

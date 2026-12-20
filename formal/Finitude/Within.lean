@@ -5,8 +5,7 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Outils sur les suites d'opérations : composition, symétrie, application à l'intérieur d'un tableau
-ou d'un objet.
+Tools on sequences of operations: composition, symmetry, application inside an array or an object.
 -/
 import Finitude.Basic
 
@@ -36,7 +35,7 @@ theorem Within.trans {a b : Nat} {u v w : JVal ι} (h₁ : Within a u v) (h₂ :
 theorem Within.of_eq {u v : JVal ι} (h : u = v) : Within 0 u v := by
   subst h; exact .refl u
 
-/-- Une suite d'opérations sur un élément d'un tableau est une suite d'opérations sur le tableau. -/
+/-- A sequence of operations on an element of an array is a sequence of operations on the array. -/
 theorem Steps.inArr {n : Nat} {x y : JVal ι} (h : Steps n x y) (l₁ l₂ : List (JVal ι)) :
     Steps n (.arr (l₁ ++ x :: l₂)) (.arr (l₁ ++ y :: l₂)) := by
   induction h with
@@ -60,7 +59,7 @@ theorem upd_upd {f : Key → Option (JVal ι)} {k : Key} {o o' : Option (JVal ι
   funext a
   by_cases ha : a = k <;> simp [upd, ha]
 
-/-- Une suite d'opérations sur la valeur d'une propriété est une suite d'opérations sur l'objet. -/
+/-- A sequence of operations on the value of a property is a sequence of operations on the object. -/
 theorem Steps.inObj {n : Nat} {x y : JVal ι} (h : Steps n x y) :
     ∀ {f : Key → Option (JVal ι)} {k : Key}, f k = some x →
       Steps n (.obj f) (.obj (upd f k (some y))) := by

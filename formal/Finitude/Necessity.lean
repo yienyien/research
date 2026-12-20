@@ -5,9 +5,9 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Nécessité : si la distance de `R` à `T` est finie, chaque squelette de `R` a un receveur de `T`
-de même forme. Preuve informelle : `notes/preuve-finitude.md`, section 5 ; plan de la preuve Lean : `formal/README.md`,
-« How necessity is assembled ».
+Necessity: if the distance from `R` to `T` is finite, every skeleton of `R` has a receiver of `T`
+of the same shape. Informal proof: `notes/preuve-finitude.md` (in French), section 5; plan of the
+Lean proof: `formal/README.md`, "How necessity is assembled".
 -/
 import Finitude.LiftPlug
 import Finitude.BindRel
@@ -23,10 +23,10 @@ namespace Finitude
 
 namespace NecessityAux
 
-/-! ### Le tableau explicite de la valeur de départ -/
+/-! ### The explicit array of the initial value -/
 
 open Classical in
-/-- Le remplacement des trous `(i, k)` : un trou bouché devient son document, les autres restent. -/
+/-- The replacement of the holes `(i, k)`: a plugged hole becomes its document, the others stay. -/
 noncomputable def θ (ρ : EH → Doc) (P : List EH) : EH → JVal EH :=
   fun h => if h ∈ P then lift (ρ h) else .var h
 
@@ -40,7 +40,7 @@ theorem θ_mem {ρ : EH → Doc} {P : List EH} {h : EH} (hh : h ∈ P) : θ ρ P
 theorem θ_not_mem {ρ : EH → Doc} {P : List EH} {h : EH} (hh : h ∉ P) : θ ρ P h = .var h := by
   simp [θ, hh]
 
-/-- Le tableau du trou `i` dans la valeur de départ, de longueur `L i`. -/
+/-- The array of hole `i` in the initial value, of length `L i`. -/
 noncomputable def ζ (ρ : EH → Doc) (P : List EH) (L : Hole → Nat) (i : Hole) : JVal EH :=
   .arr ((List.range (L i)).map (fun k => θ ρ P (i, k)))
 
@@ -135,12 +135,12 @@ theorem sibs_occ {ι : Type} {hs : List ι} {v : JVal ι} (h : Sibs hs v) {x : �
   | inArr hm _ ih => exact Occ.arr hm ih
   | inObj hk _ ih => exact Occ.obj hk ih
 
-/-! ### Le contexte de départ -/
+/-! ### The initial context -/
 
 section Start
 variable {S : JVal Hole} {ρ : EH → Doc} {P : List EH} {L : Hole → Nat}
 
-/-- Aucun trou n'est en relation avec lui-même. -/
+/-- No hole is related to itself. -/
 theorem start_noself (hirr : ∀ i r, ¬ Lca i i r S) (h : EH) (r : Rel) :
     ¬ Lca h h r (Finitude.bind (ζ ρ P L) S) := by
   intro hl
@@ -151,7 +151,7 @@ theorem start_noself (hirr : ∀ i r, ¬ Lca i i r S) (h : EH) (r : Rel) :
     rw [e1] at e2; subst e2
     exact hirr _ _ hl
 
-/-- Dans un même tableau, les éléments bons sont rangés dans l'ordre de leurs indices. -/
+/-- Within one array, the good elements are ordered by their indices. -/
 theorem start_ord (hirr : ∀ i r, ¬ Lca i i r S) {i : Hole} (hi : Occ i S) {k k' : Nat}
     (hk : k < k') (hk' : k' < L i) (hP : (i, k) ∉ P) (hP' : (i, k') ∉ P) :
     Lca (i, k) (i, k') .arrR (Finitude.bind (ζ ρ P L) S) ∧
@@ -167,7 +167,7 @@ theorem start_ord (hirr : ∀ i r, ¬ Lca i i r S) {i : Hole} (hi : Occ i S) {k 
       subst e1 e2
       exact hirr _ _ hl
 
-/-- Entre deux tableaux distincts, la relation de départ est celle du squelette. -/
+/-- Between two distinct arrays, the initial relation is that of the skeleton. -/
 theorem start_lca {i j : Hole} (hij : i ≠ j) {k k' : Nat}
     (hk : k < L i) (hk' : k' < L j) (hP : (i, k) ∉ P) (hP' : (j, k') ∉ P) (r : Rel) :
     Lca (i, k) (j, k') r (Finitude.bind (ζ ρ P L) S) ↔ Lca i j r S := by
@@ -185,7 +185,7 @@ theorem start_lca {i j : Hole} (hij : i ≠ j) {k k' : Nat}
   · intro hl
     exact (Lca.bind_iff _ _ _ _ _).mpr (.inr ⟨i, j, hl, occ_ζ.mpr ⟨rfl, hk, hP⟩, occ_ζ.mpr ⟨rfl, hk', hP'⟩⟩)
 
-/-- Deux éléments voisins bons sont éléments d'un même tableau. -/
+/-- Two good neighbouring elements are elements of one same array. -/
 theorem start_sibs {i : Hole} (hi : Occ i S) {k : Nat}
     (hk : k + 1 < L i) (hP : (i, k) ∉ P) (hP' : (i, k + 1) ∉ P) :
     Sibs [(i, k), (i, k + 1)] (Finitude.bind (ζ ρ P L) S) :=
@@ -193,7 +193,7 @@ theorem start_sibs {i : Hole} (hi : Occ i S) {k : Nat}
 
 end Start
 
-/-! ### Une longue plage d'éléments bons restés dans un même tableau -/
+/-! ### A long run of good elements left in one same array -/
 
 theorem window_exists {n : Nat} {C₀ C' : JVal EH} (hs : Steps n C₀ C') (i : Hole) (P : List EH)
     (hPn : P.length ≤ n) (L ℓ : Nat) (hℓ : 2 ≤ ℓ) (hL : (3 * n + 1) * ℓ ≤ L)
@@ -228,17 +228,17 @@ theorem window_exists {n : Nat} {C₀ C' : JVal EH} (hs : Steps n C₀ C') (i : 
 end NecessityAux
 
 open NecessityAux in
-/-- **Nécessité.** -/
+/-- **Necessity.** -/
 theorem necessity {R T : Ty} (hR : R.WF) (_hT : T.WF) : FiniteDist R T → CondC R T := by
   rintro ⟨K, hK⟩ S hS
-  -- Constantes
+  -- Constants
   obtain ⟨b, hb⟩ := Ty.bounds T
   obtain ⟨Lθ, hLθ⟩ := Ty.uitems T
   obtain ⟨Ls, hLs⟩ := Skel.enum hR []
   obtain ⟨s, hrep, hnd, -⟩ := hLs S hS
   have hocc : ∀ i, Occ i S ↔ i ∈ s.holes := hrep.occ
   have hirr : ∀ i r, ¬ Lca i i r S := fun i r h => LcaS.irrefl hnd i r ((hrep.lca i i r).mp h)
-  -- Blocs témoins
+  -- Witness blocks
   have hwit : ∀ i : Hole, ∃ B : List Doc, i.ty.WF → B ≠ [] ∧ (∀ x, x ∈ B → Mem x i.ty) ∧
       ∀ θ', θ' ∈ Lθ → (∀ x, x ∈ B → Mem x θ') → ∀ x, Mem x i.ty → Mem x θ' := by
     intro i
@@ -263,7 +263,7 @@ theorem necessity {R T : Ty} (hR : R.WF) (_hT : T.WF) : FiniteDist R T → CondC
   have hNL : ∀ i, Occ i S → N ≤ L i := by
     intro i hi
     rw [hL]; exact Nat.le_mul_of_pos_right _ (hBlen i hi).1
-  -- Document adverse
+  -- Adversarial document
   have hmem : Mem (Finitude.bind (asArr run) S) R := by
     refine Skel.sound hS run (fun i hi => ⟨?_, fun x hx => (hB i (hwf i hi)).2.1 x (rep_mem hx)⟩)
     have h1 : i.min ≤ mmax := hmmax i ((hocc i).mp hi)
@@ -271,7 +271,7 @@ theorem necessity {R T : Ty} (hR : R.WF) (_hT : T.WF) : FiniteDist R T → CondC
     show i.min ≤ L i
     omega
   obtain ⟨v, hv, n, hn, hst⟩ := hK _ hmem
-  -- Trous d'éléments
+  -- Element holes
   let ρ : EH → Doc := fun h => ((run h.1)[h.2]?).getD (.sc .null)
   let U : JVal EH := Finitude.bind
     (fun i => .arr ((List.range (L i)).map (fun k => (.var (i, k) : JVal EH)))) S
@@ -291,7 +291,7 @@ theorem necessity {R T : Ty} (hR : R.WF) (_hT : T.WF) : FiniteDist R T → CondC
   rw [hC0] at hsteps
   have hlin' : ∀ h r, ¬ Lca h h r C' :=
     fun h r hl => start_noself hirr h r ((hsteps.lca h h r).mpr hl)
-  -- Plages
+  -- Runs
   have hgood : ∀ i, Occ i S → ∃ a₀, a₀ + ℓ ≤ L i ∧ (∀ d, d < ℓ → (i, a₀ + d) ∉ P) ∧
       Sibs ((List.range ℓ).map (fun d => ((i, a₀ + d) : EH))) C' := by
     intro i hi

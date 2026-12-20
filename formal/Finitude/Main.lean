@@ -5,15 +5,15 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Théorème de finitude.
+Finiteness theorem.
 -/
 import Finitude.Necessity
 import Finitude.Sufficiency
 
 namespace Finitude
 
-/-- **Théorème de finitude.** La distance de `R` à `T` est finie si et seulement si chaque squelette
-de `R` a un receveur de `T` de même forme. -/
+/-- **Finiteness theorem.** The distance from `R` to `T` is finite if and only if every skeleton
+of `R` has a receiver of `T` of the same shape. -/
 theorem finitude {R T : Ty} (hR : R.WF) (hT : T.WF) : FiniteDist R T ↔ CondC R T :=
   ⟨necessity hR hT, sufficiency hR hT⟩
 

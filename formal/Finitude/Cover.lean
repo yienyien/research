@@ -5,13 +5,13 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Tout document de `R` est un squelette de `R` dont les trous sont remplis.
+Every document of `R` is a skeleton of `R` whose holes are filled.
 -/
 import Finitude.Skeleton
 
 namespace Finitude
 
-/-- La sous-valeur d'un document au bout d'un chemin, si elle existe. -/
+/-- The subvalue of a document at the end of a path, if it exists. -/
 def subAt : Doc → Path → Option Doc
   | v, [] => some v
   | .arr xs, .idx a :: p => (xs[a]?).bind (fun x => subAt x p)
@@ -54,8 +54,8 @@ theorem subAt_key {u₀ : Doc} {p : Path} {f : Key → Option Doc} {k : Key} {x 
   simp [subAt_append, h, subAt, hx]
 
 open Classical in
-/-- Les éléments du tableau situé au chemin du trou `i` dans le document `u₀`, s'ils ont tous le type
-annoncé par le trou ; la suite vide sinon. -/
+/-- The elements of the array located at the path of hole `i` in document `u₀`, if they all have
+the type announced by the hole; the empty sequence otherwise. -/
 noncomputable def elems (u₀ : Doc) (i : Hole) : List Doc :=
   match subAt u₀ i.path with
   | some (.arr xs) => if ∀ x, x ∈ xs → Mem x i.ty then xs else []
@@ -77,7 +77,7 @@ theorem elems_eq {u₀ : Doc} {p : Path} {t : Ty} {m : Nat} {xs : List Doc}
   simp only [elems, h']
   exact ite_eq_left hx
 
-/-- Choix le long d'une liste. -/
+/-- Choice along a list. -/
 theorem list_choice {α β : Type} (xs : List α) (P : Nat → α → β → Prop)
     (h : ∀ a x, xs[a]? = some x → ∃ y, P a x y) :
     ∃ ys : List β, ys.length = xs.length ∧
@@ -217,8 +217,8 @@ theorem cover_aux {u : Doc} {t : Ty} (h : Mem u t) :
       obtain ⟨S, hS, hb⟩ := ih hb' u₀ p hsub
       exact ⟨S, .unR hS, hb⟩
 
-/-- Tout document d'un schéma bien formé `R` s'obtient en remplissant les trous d'un squelette de
-`R` par des suites d'éléments du type annoncé. -/
+/-- Every document of a well-formed schema `R` is obtained by filling the holes of a skeleton of
+`R` with sequences of elements of the announced type. -/
 theorem Mem.cover {u : Doc} {R : Ty} (hR : R.WF) (h : Mem u R) :
     ∃ (S : JVal Hole) (τ : Hole → List Doc),
       Skel R [] S ∧ bind (asArr τ) S = u ∧ (∀ i x, x ∈ τ i → Mem x i.ty) := by

@@ -5,8 +5,8 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Unicité de la forme normale : deux formes normales qui ont les mêmes trous et les mêmes relations
-entre trous sont égales à l'ordre près des enfants des objets.
+Uniqueness of the normal form: two normal forms with the same holes and the same relations between
+holes are equal up to the order of the children of objects.
 -/
 import Finitude.Shape
 
@@ -14,7 +14,7 @@ namespace Finitude
 
 variable {ι : Type}
 
-/-! ### Trous d'une liste de formes -/
+/-! ### Holes of a list of shapes -/
 
 theorem holesL_cons (c : Sh ι) (cs : List (Sh ι)) : Sh.holesL (c :: cs) = c.holes ++ Sh.holesL cs := rfl
 
@@ -51,7 +51,7 @@ theorem holes_sub2 {x y : Sh ι} {cs : List (Sh ι)} (h : List.Sublist [x, y] cs
       have hy : y ∈ cs := List.singleton_sublist.mp hr
       exact (holes_sub hy).append_left _
 
-/-- Un trou d'une liste sans doublon appartient à un seul élément. -/
+/-- A hole of a duplicate-free list belongs to a single element. -/
 theorem owner {cs : List (Sh ι)} (hn : (Sh.holesL cs).Nodup) {x y : Sh ι} {i : ι}
     (hx : x ∈ cs) (hy : y ∈ cs) (hix : i ∈ x.holes) (hiy : i ∈ y.holes) : x = y := by
   induction cs with
@@ -67,7 +67,7 @@ theorem owner {cs : List (Sh ι)} (hn : (Sh.holesL cs).Nodup) {x y : Sh ι} {i :
       exact absurd rfl (hd i hiy i (mem_holesL.mpr ⟨x, hx', hix⟩))
     · exact ih hn2 hx' hy'
 
-/-- Deux éléments à des positions différentes ont des trous disjoints. -/
+/-- Two elements at different positions have disjoint holes. -/
 theorem disj {cs : List (Sh ι)} (hn : (Sh.holesL cs).Nodup) {x y : Sh ι} {i : ι}
     (h : List.Sublist [x, y] cs) (hi : i ∈ x.holes) : i ∉ y.holes := by
   intro hj
@@ -118,19 +118,19 @@ theorem antisym_holes {cs : List (Sh ι)} (hn : (Sh.holesL cs).Nodup) {x y : Sh 
     ((sub2_of_mem hj hi).trans (holes_sub2 h₂))
 
 
-/-! ### Conteneur de nature `k` -/
+/-! ### Container of kind `k` -/
 
-/-- Le conteneur de nature `k` (tableau pour `arrR`, objet pour `objR`) sur une liste d'enfants. -/
+/-- The container of kind `k` (array for `arrR`, object for `objR`) over a list of children. -/
 def Sh.mk : Rel → List (Sh ι) → Sh ι
   | .arrR, cs => .arr cs
   | .objR, cs => .obj cs
 
-/-- La forme est un conteneur de nature `k`. -/
+/-- The shape is a container of kind `k`. -/
 def Sh.isK : Rel → Sh ι → Bool
   | .arrR, c => c.isArr
   | .objR, c => c.isObj
 
-/-- La nature opposée. -/
+/-- The opposite kind. -/
 def Rel.opp : Rel → Rel
   | .arrR => .objR
   | .objR => .arrR
@@ -140,8 +140,8 @@ theorem Rel.opp_ne (k : Rel) : k.opp ≠ k := by cases k <;> decide
 theorem Sh.holes_mk (k : Rel) (cs : List (Sh ι)) : (Sh.mk k cs).holes = Sh.holesL cs := by
   cases k <;> rfl
 
-/-- Deux enfants `x` et `y` d'un conteneur de nature `k` : dans cet ordre pour un tableau, dans un
-ordre quelconque pour un objet. -/
+/-- Two children `x` and `y` of a container of kind `k`: in this order for an array, in any
+order for an object. -/
 def Pos (k : Rel) (x y : Sh ι) (cs : List (Sh ι)) : Prop :=
   List.Sublist [x, y] cs ∨ (k = .objR ∧ List.Sublist [y, x] cs)
 
@@ -252,7 +252,7 @@ theorem LcaS.restrict {k : Rel} {cs : List (Sh ι)} {c : Sh ι} {i j : ι} {r : 
     subst this
     exact hl
 
-/-- Deux enfants distincts : leurs trous sont reliés par la nature du conteneur. -/
+/-- Two distinct children: their holes are related by the kind of the container. -/
 theorem LcaS.E {k : Rel} {cs : List (Sh ι)} {x y : Sh ι} {a b : ι} (hx : x ∈ cs) (hy : y ∈ cs)
     (hne : x ≠ y) (ha : a ∈ x.holes) (hb : b ∈ y.holes) :
     LcaS a b k (Sh.mk k cs) ∨ LcaS b a k (Sh.mk k cs) := by
@@ -260,8 +260,8 @@ theorem LcaS.E {k : Rel} {cs : List (Sh ι)} {x y : Sh ι} {a b : ι} (hx : x �
   · exact .inl (LcaS.top (.inl h) ha hb)
   · exact .inr (LcaS.top (.inl h) hb ha)
 
-/-- Deux trous dans deux enfants distincts d'un conteneur sans doublon ne sont reliés que par la
-nature de ce conteneur, et, pour un tableau, dans l'ordre des enfants. -/
+/-- Two holes in two distinct children of a duplicate-free container are related only by the
+kind of this container, and, for an array, in the order of the children. -/
 theorem LcaS.U {k : Rel} {cs : List (Sh ι)} {x y : Sh ι} {a b : ι} {r : Rel}
     (hn : (Sh.holesL cs).Nodup) (hx : x ∈ cs) (hy : y ∈ cs) (hne : x ≠ y) (ha : a ∈ x.holes)
     (hb : b ∈ y.holes) (h : LcaS a b r (Sh.mk k cs)) :
@@ -281,7 +281,7 @@ theorem LcaS.U {k : Rel} {cs : List (Sh ι)} {x y : Sh ι} {a b : ι} {r : Rel}
     obtain ⟨h1, h2⟩ := hl.mem
     exact hne ((owner hn hx hx' ha h1).trans (owner hn hx' hy h2 hb))
 
-/-! ### Formes normales -/
+/-! ### Normal forms -/
 
 theorem holes_ne_of {cs : List (Sh ι)} (hl : 2 ≤ cs.length) (h : ∀ c ∈ cs, ∃ i, i ∈ c.holes) :
     ∃ i, i ∈ Sh.holesL cs := by
@@ -316,7 +316,7 @@ theorem Nrm.nonK {c : Sh ι} {k : Rel} (h : Nrm c) (hk : c.isK k = false) :
     subst this
     exact ⟨es, rfl, hl, hn, hk'⟩
 
-/-- Dans une liste sans doublon d'au moins deux formes normales, un trou n'appartenant pas à `e`. -/
+/-- In a duplicate-free list of at least two normal forms, a hole that does not belong to `e`. -/
 theorem other {es : List (Sh ι)} (hn : (Sh.holesL es).Nodup) (hl : 2 ≤ es.length)
     (hne : ∀ e ∈ es, Nrm e) {e : Sh ι} (he : e ∈ es) : ∃ g, g ∈ Sh.holesL es ∧ g ∉ e.holes := by
   rcases es with _ | ⟨e₀, _ | ⟨e₁, t⟩⟩
@@ -331,7 +331,8 @@ theorem other {es : List (Sh ι)} (hn : (Sh.holesL es).Nodup) (hl : 2 ≤ es.len
       exact ⟨b, mem_holesL.mpr ⟨e₁, by simp, hb⟩, fun h => disj hn hsub h hb⟩
     · exact ⟨a, mem_holesL.mpr ⟨e₀, by simp, ha⟩, fun h => hee (owner hn he (by simp) h ha)⟩
 
-/-- Une liste d'enfants d'un conteneur normal : sans doublon, enfants normaux et de l'autre nature. -/
+/-- A list of children of a normal container: duplicate-free, normal children of the other
+kind. -/
 structure LOK (k : Rel) (cs : List (Sh ι)) : Prop where
   nodup : (Sh.holesL cs).Nodup
   nrm : ∀ c ∈ cs, Nrm c
@@ -347,7 +348,7 @@ theorem LOK.rm {k : Rel} {l₁ l₂ : List (Sh ι)} {c : Sh ι} (h : LOK k (l₁
   nk c hc := h.nk c (mem_ins hc)
 
 
-/-! ### Un enfant et son correspondant -/
+/-! ### A child and its counterpart -/
 
 section Match
 variable {k : Rel} {cs ds : List (Sh ι)}
@@ -355,7 +356,7 @@ variable {k : Rel} {cs ds : List (Sh ι)}
 theorem sub_first (x y : Sh ι) (t : List (Sh ι)) : List.Sublist [x, y] (x :: y :: t) :=
   List.cons_sublist_cons.mpr (List.singleton_sublist.mpr (by simp))
 
-/-- Si `c` et `d` ont un trou commun, ils ont les mêmes trous. -/
+/-- If `c` and `d` have a common hole, they have the same holes. -/
 theorem star (hc : LOK k cs) (hd : LOK k ds) (ho : ∀ i, i ∈ Sh.holesL cs ↔ i ∈ Sh.holesL ds)
     (hr : ∀ i j r, LcaS i j r (Sh.mk k cs) ↔ LcaS i j r (Sh.mk k ds))
     {c d : Sh ι} (hcm : c ∈ cs) (hdm : d ∈ ds) {i : ι} (hi : i ∈ c.holes) (hid : i ∈ d.holes) :
@@ -407,7 +408,7 @@ theorem local_rel_aux (hd : LOK k ds)
   obtain ⟨hi, hj⟩ := h.mem
   exact LcaS.restrict hd.nodup hdm (hcd i hi) (hcd j hj) ((hr i j r).mp (LcaS.up hcm h))
 
-/-- Les relations de `c` sont celles de `d`. -/
+/-- The relations of `c` are those of `d`. -/
 theorem local_rel (hc : LOK k cs) (hd : LOK k ds)
     (hr : ∀ i j r, LcaS i j r (Sh.mk k cs) ↔ LcaS i j r (Sh.mk k ds))
     {c d : Sh ι} (hcm : c ∈ cs) (hdm : d ∈ ds) (hcd : ∀ h, h ∈ c.holes ↔ h ∈ d.holes) :
@@ -415,7 +416,7 @@ theorem local_rel (hc : LOK k cs) (hd : LOK k ds)
   fun _ _ _ => ⟨local_rel_aux hd hr hcm hdm (fun h => (hcd h).mp),
     local_rel_aux hc (fun i j r => (hr i j r).symm) hdm hcm (fun h => (hcd h).mpr)⟩
 
-/-- Dans un tableau, le correspondant du premier enfant est le premier enfant. -/
+/-- In an array, the counterpart of the first child is the first child. -/
 theorem head_nil {c : Sh ι} {cs' : List (Sh ι)} {d : Sh ι} {ds₁ ds₂ : List (Sh ι)}
     (hc : LOK .arrR (c :: cs')) (hd : LOK .arrR (ds₁ ++ d :: ds₂))
     (ho : ∀ i, i ∈ Sh.holesL (c :: cs') ↔ i ∈ Sh.holesL (ds₁ ++ d :: ds₂))
@@ -464,7 +465,7 @@ theorem mem_holes_ins {l₁ l₂ : List (Sh ι)} {c : Sh ι} {i : ι} :
   simp only [holesL_append, holesL_cons, List.mem_append]
   constructor <;> rintro (h | h | h) <;> simp [h]
 
-/-- Une fois `c` et `d` appariés, le reste vérifie les mêmes hypothèses. -/
+/-- Once `c` and `d` are matched, the rest satisfies the same assumptions. -/
 theorem tail_data {c d : Sh ι} {cs' ds₁ ds₂ : List (Sh ι)} (hc : LOK k (c :: cs'))
     (hd : LOK k (ds₁ ++ d :: ds₂))
     (ho : ∀ i, i ∈ Sh.holesL (c :: cs') ↔ i ∈ Sh.holesL (ds₁ ++ d :: ds₂))
@@ -508,7 +509,7 @@ theorem tail_data {c d : Sh ι} {cs' ds₁ ds₂ : List (Sh ι)} (hc : LOK k (c 
 
 end Match
 
-/-! ### Les natures de la racine coïncident -/
+/-! ### The kinds of the roots coincide -/
 
 theorem kind_mismatch {k k' : Rel} (hne : k ≠ k') {cs ds : List (Sh ι)} (hlc : 2 ≤ cs.length)
     (hld : 2 ≤ ds.length) (hc : LOK k cs) (hd : LOK k' ds)
@@ -551,7 +552,7 @@ theorem var_mk {cs : List (Sh ι)} {i : ι} (hl : 2 ≤ cs.length) (hc : ∀ c �
     (ho b (mem_holesL.mpr ⟨c₁, by simp, hb⟩)).symm)
 
 
-/-! ### Doublons et auto-relations -/
+/-! ### Duplicates and self-relations -/
 
 theorem LcaS.dup {i : ι} {r : Rel} {s : Sh ι} (h : LcaS i i r s) : ¬ s.holes.Nodup := by
   induction h with
@@ -563,8 +564,8 @@ theorem LcaS.dup {i : ι} {r : Rel} {s : Sh ι} (h : LcaS i i r s) : ¬ s.holes.
   | inArr hx _ ih => exact fun hn => ih (hn.sublist (holes_sub hx))
   | inObj hx _ ih => exact fun hn => ih (hn.sublist (holes_sub hx))
 
--- Un trou répété : un enfant a déjà un trou répété, ou deux enfants à des positions différentes
--- partagent un trou.
+-- A repeated hole: a child already has a repeated hole, or two children at different positions
+-- share a hole.
 mutual
 theorem dupS : ∀ (s : Sh ι), ¬ s.holes.Nodup → ∃ i r, LcaS i i r s
   | .var i, h => absurd (by simp [Sh.holes]) h
@@ -600,15 +601,15 @@ theorem dupL : ∀ (cs : List (Sh ι)), ¬ (Sh.holesL cs).Nodup →
       exact .inl ⟨i, r, c, by simp, hl⟩
 end
 
-/-- Un trou répété est en relation avec lui-même. -/
+/-- A repeated hole is related to itself. -/
 theorem LcaS.of_dup {s : Sh ι} (hs : ¬ s.holes.Nodup) : ∃ i r, LcaS i i r s :=
   dupS s hs
 
-/-- Dans une forme sans trou répété, un trou n'est pas en relation avec lui-même. -/
+/-- In a shape without repeated holes, a hole is not related to itself. -/
 theorem LcaS.irrefl {s : Sh ι} (hs : s.holes.Nodup) (i : ι) (r : Rel) : ¬ LcaS i i r s :=
   fun h => h.dup hs
 
-/-! ### Unicité -/
+/-! ### Uniqueness -/
 
 mutual
 theorem uniq : ∀ (s₁ s₂ : Sh ι), Nrm s₁ → Nrm s₂ → s₁.holes.Nodup → s₂.holes.Nodup →
@@ -687,7 +688,7 @@ theorem uniqP : ∀ (cs ds : List (Sh ι)), LOK .objR cs → LOK .objR ds →
       (local_rel hc hd hr (by simp) hdm hcd)) (uniqP cs' (ds₁ ++ ds₂) hc' hd' ho' hr')
 end
 
-/-- **Unicité de la forme normale.** -/
+/-- **Uniqueness of the normal form.** -/
 theorem Nrm.uniq {s₁ s₂ : Sh ι} (h₁ : Nrm s₁) (h₂ : Nrm s₂)
     (hl₁ : s₁.holes.Nodup) (hl₂ : s₂.holes.Nodup)
     (ho : ∀ i, i ∈ s₁.holes ↔ i ∈ s₂.holes)

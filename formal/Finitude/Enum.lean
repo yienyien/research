@@ -5,7 +5,7 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Les squelettes d'un schéma sont des valeurs finies et, aux scalaires près, en nombre fini.
+The skeletons of a schema are finite values and, up to scalars, finitely many.
 -/
 import Finitude.Skeleton
 
@@ -13,8 +13,8 @@ namespace Finitude
 
 namespace EnumAux
 
-/-- Énoncé renforcé : la liste `L` couvre les squelettes de `t` en `p`, et les trous de la forme
-trouvée ont `p` pour préfixe. -/
+/-- Strengthened statement: the list `L` covers the skeletons of `t` at `p`, and the holes of the
+shape found have `p` as a prefix. -/
 def Good (t : Ty) (p : Path) (L : List (Sh Hole)) : Prop :=
   ∀ S, Skel t p S → ∃ s, Rep s S ∧ s.holes.Nodup ∧ s.eraseSc ∈ L ∧
     ∀ i ∈ s.holes, ∃ q, i.path = p ++ q
@@ -24,7 +24,7 @@ theorem step_inj {p : Path} {x y : PStep} {u v : Path}
   simp at h
   exact h.1
 
-/-- Les listes de formes de longueur `n` dont l'élément en position `a + j` est dans `Lp (a + j)`. -/
+/-- The lists of shapes of length `n` whose element at position `a + j` is in `Lp (a + j)`. -/
 def genL (Lp : Nat → List (Sh Hole)) : Nat → Nat → List (List (Sh Hole))
   | _, 0 => [[]]
   | a, n + 1 => (Lp a).flatMap fun c => (genL Lp (a + 1) n).map (c :: ·)
@@ -257,8 +257,8 @@ theorem aux {t : Ty} (ht : t.WF) : ∀ p, ∃ L, Good t p L := by
 
 end EnumAux
 
-/-- Les squelettes d'un schéma bien formé, placés à un chemin donné, sont des valeurs finies sans
-trou répété ; une fois leurs scalaires effacés, leurs formes sont en nombre fini. -/
+/-- The skeletons of a well-formed schema, placed at a given path, are finite values without
+repeated holes; once their scalars are erased, their shapes are finitely many. -/
 theorem Skel.enum {t : Ty} (ht : t.WF) (p : Path) :
     ∃ L : List (Sh Hole), ∀ S, Skel t p S → ∃ s, Rep s S ∧ s.holes.Nodup ∧ s.eraseSc ∈ L := by
   obtain ⟨L, hL⟩ := EnumAux.aux ht p

@@ -5,7 +5,7 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Trous et relations entre trous après substitution.
+Holes and relations between holes after substitution.
 -/
 import Finitude.NecDefs
 import Finitude.Lca
@@ -210,13 +210,13 @@ theorem bind_lift {ι κ : Type} (ξ : ι → JVal κ) (d : Doc) : Finitude.bind
   funext e
   exact e.elim
 
-/-- Un trou de la valeur substituée vient d'un trou de la valeur de départ. -/
+/-- A hole of the substituted value comes from a hole of the original value. -/
 theorem Occ.bind_iff {ι κ : Type} (ζ : ι → JVal κ) (C : JVal ι) (h : κ) :
     Occ h (Finitude.bind ζ C) ↔ ∃ i, Occ i C ∧ Occ h (ζ i) :=
   BindRelAux.occ_bind_iff ζ C h
 
-/-- Deux trous de la valeur substituée sont en relation soit à l'intérieur d'une même valeur
-substituée, soit parce que les trous qu'elles remplacent le sont. -/
+/-- Two holes of the substituted value are related either inside one substituted value, or because
+the holes that these values replace are related. -/
 theorem Lca.bind_iff {ι κ : Type} (ζ : ι → JVal κ) (C : JVal ι) (h h' : κ) (r : Rel) :
     Lca h h' r (Finitude.bind ζ C) ↔
       (∃ i, Occ i C ∧ Lca h h' r (ζ i)) ∨ (∃ i j, Lca i j r C ∧ Occ h (ζ i) ∧ Occ h' (ζ j)) :=

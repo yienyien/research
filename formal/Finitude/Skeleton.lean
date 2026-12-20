@@ -5,8 +5,7 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Outils communs aux squelettes et aux receveurs : remplissage des trous par des tableaux, effacement
-des scalaires d'une forme.
+Tools shared by skeletons and receivers: filling holes with arrays, erasing the scalars of a shape.
 -/
 import Finitude.Statement
 import Finitude.Subst
@@ -17,13 +16,13 @@ namespace Finitude
 
 variable {ι : Type}
 
-/-- Remplir chaque trou par le tableau de sa suite. -/
+/-- Fill each hole with the array of its sequence. -/
 def asArr (τ : Hole → List Doc) : Hole → Doc := fun i => .arr (τ i)
 
 namespace Sh
 
 mutual
-/-- La forme où chaque scalaire est remplacé par `null`. -/
+/-- The shape where every scalar is replaced by `null`. -/
 def eraseSc : Sh ι → Sh ι
   | .var i => .var i
   | .sc _ => .sc .null
@@ -42,7 +41,7 @@ theorem Sh.eraseScL_eq_map (cs : List (Sh ι)) : Sh.eraseScL cs = cs.map Sh.eras
   | cons c cs ih => simp [Sh.eraseScL, ih]
 
 mutual
-/-- Effacer les scalaires ne change pas les trous. -/
+/-- Erasing scalars does not change the holes. -/
 theorem Sh.holes_eraseSc : ∀ (s : Sh ι), s.eraseSc.holes = s.holes
   | .var i => by simp [Sh.eraseSc]
   | .sc c => by simp [Sh.eraseSc, Sh.holes]
@@ -54,7 +53,7 @@ theorem Sh.holesL_eraseScL : ∀ (cs : List (Sh ι)), Sh.holesL (Sh.eraseScL cs)
 end
 
 mutual
-/-- Effacer les scalaires ne change pas la taille. -/
+/-- Erasing scalars does not change the size. -/
 theorem Sh.size_eraseSc : ∀ (s : Sh ι), s.eraseSc.size = s.size
   | .var i => by simp [Sh.eraseSc]
   | .sc c => by simp [Sh.eraseSc, Sh.size]
@@ -89,7 +88,7 @@ theorem LcaS.eraseSc_mp {i j : ι} {r : Rel} {s : Sh ι} (h : LcaS i j r s) :
     simp only [Sh.eraseSc, Sh.eraseScL_eq_map]
     exact .inObj (List.mem_map_of_mem hm) ih
 
-/-- Une sous-liste à deux éléments de l'image d'une liste vient d'une sous-liste à deux éléments. -/
+/-- A two-element sublist of the image of a list comes from a two-element sublist. -/
 theorem sub2_map {α β : Type} {f : α → β} {p q : β} {l : List α}
     (h : List.Sublist [p, q] (l.map f)) :
     ∃ x y, List.Sublist [x, y] l ∧ p = f x ∧ q = f y := by
@@ -144,7 +143,7 @@ theorem LcaS.eraseSc_mprL {i j : ι} {r : Rel} :
       exact LcaS.eraseSc_mprL cs x hm' h
 end
 
-/-- Effacer les scalaires ne change pas les relations entre trous. -/
+/-- Erasing scalars does not change the relations between holes. -/
 theorem LcaS.eraseSc_iff (s : Sh ι) (i j : ι) (r : Rel) : LcaS i j r s.eraseSc ↔ LcaS i j r s :=
   ⟨LcaS.eraseSc_mpr s, LcaS.eraseSc_mp⟩
 

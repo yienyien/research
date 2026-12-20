@@ -5,8 +5,8 @@ at the root of this repository.
 SPDX-License-Identifier: Apache-2.0
 -/
 /-
-Séparations : une suite de `n` opérations sépare au plus `2 * n` paires d'éléments voisins d'un
-même tableau. On en tire une longue plage d'éléments restés dans un même tableau.
+Separations: a sequence of `n` operations separates at most `2 * n` pairs of neighbouring elements
+of one same array. A long run of elements left in one same array follows.
 -/
 import Finitude.NecDefs
 import Finitude.Container
@@ -98,7 +98,7 @@ theorem sibs_extend {x y : ι} {rest : List ι} {C : JVal ι} (h1 : Sibs [x, y] 
         have o' : Occ y e' := sibs_occ hs' (by simp)
         exact hlin _ (.objH hkk hk hk' o o')
 
-/-- liste des trous de la plage -/
+/-- list of the holes of the run -/
 def win (g : Nat → ι) : Nat → Nat → List ι
   | _, 0 => []
   | a, m + 1 => g a :: win g (a + 1) m
@@ -146,7 +146,7 @@ theorem upd_ne {f : Key → Option (JVal ι)} {k a : Key} {o : Option (JVal ι)}
 theorem upd_eq {f : Key → Option (JVal ι)} {k : Key} {o : Option (JVal ι)} :
     upd f k o k = o := by simp [upd]
 
-/-! ### Opérations qui conservent les voisins -/
+/-! ### Operations that preserve neighbours -/
 
 theorem fwd_addA {hs : List ι} {l₁ l₂ : List (JVal ι)} {x : JVal ι}
     (h : Sibs hs (.arr (l₁ ++ l₂))) : Sibs hs (.arr (l₁ ++ x :: l₂)) := by
@@ -541,7 +541,7 @@ theorem step_sibs (g : Nat → ι) (G : Nat → Prop)
       (fun a b ha hb hab hl => hord a b ha hb hab (.inObj hk hl))
     exact ⟨bad, hl, fun a ha ha' hab hs => inObj_pres hk (hb a ha ha' hab) hs⟩
 
-/-- Plusieurs étapes : la liste de départ `bad₀` est étendue de `2` indices par opération. -/
+/-- Several steps: the initial list `bad₀` is extended by `2` indices per operation. -/
 theorem steps_sibs (g : Nat → ι) (G : Nat → Prop)
     (hinj : ∀ a b, G a → G b → g a = g b → a = b) {n : Nat} {u w : JVal ι} (hs : Steps n u w) :
     ∀ (bad₀ : List Nat),
@@ -567,9 +567,9 @@ theorem steps_sibs (g : Nat → ι) (G : Nat → Prop)
 
 end SiblingsAux
 
-/-- Les trous `g a`, pour `a` dans `G`, sont rangés dans l'ordre de leurs indices et deux voisins sont
-éléments d'un même tableau. Après `n` opérations, tous les voisins le sont encore, sauf ceux d'une
-liste d'au plus `2 * n` indices. -/
+/-- The holes `g a`, for `a` in `G`, are ordered by their indices and two neighbours are elements
+of one same array. After `n` operations, all neighbours still are, except those of a list of at most
+`2 * n` indices. -/
 theorem sib_run {ι : Type} {n : Nat} {C₀ C' : JVal ι} (hs : Steps n C₀ C')
     (g : Nat → ι) (G : Nat → Prop)
     (hlin : ∀ a, G a → ∀ r, ¬ Lca (g a) (g a) r C₀)
